@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
+import * as SecureStore from 'expo-secure-store';
 import { createAuthService } from './authServiceCore.js';
 import { api, isRemoteApiConfigured, setApiToken } from './apiService.js';
 
 const authService = createAuthService({ storage: AsyncStorage, crypto: Crypto });
-const TOKEN_KEY = '@sprache/api/token-v1';
+const TOKEN_KEY = 'sprache_api_token_v1';
 const REMOTE_USER_KEY = '@sprache/api/user-v1';
 
 function normalizeRemoteUser(user) {
@@ -37,7 +38,7 @@ export async function cacheRemoteUser(user, { preserveDraft = false } = {}) {
 
 async function saveRemoteSession({ token, user }) {
   setApiToken(token);
-  await AsyncStorage.setItem(TOKEN_KEY, token);
+  await SecureStore.setItemAsync(TOKEN_KEY, token);
   return cacheRemoteUser(user);
 }
 
@@ -59,7 +60,7 @@ async function login(credentials) {
 
 async function restoreSession() {
   if (!isRemoteApiConfigured) return authService.restoreSession();
-  const token = await AsyncStorage.getItem(TOKEN_KEY);
+  const token = await SecureStore.getItemAsync(TOKEN_KEY);
   if (!token) return null;
   setApiToken(token);
   try {
@@ -67,7 +68,8 @@ async function restoreSession() {
     return cacheRemoteUser(response.user, { preserveDraft: true });
   } catch (error) {
     if (error.status === 401) {
-      await AsyncStorage.multiRemove([TOKEN_KEY, REMOTE_USER_KEY]);
+      await SecureStore.deleteItemAsync(TOKEN_KEY);
+      await AsyncStorage.removeItem(REMOTE_USER_KEY);
       setApiToken(null);
       return null;
     }
@@ -84,7 +86,8 @@ async function updateStoredUser(update) {
 
 async function logout() {
   if (!isRemoteApiConfigured) return authService.logout();
-  await AsyncStorage.multiRemove([TOKEN_KEY, REMOTE_USER_KEY]);
+  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  await AsyncStorage.removeItem(REMOTE_USER_KEY);
   setApiToken(null);
 }
 

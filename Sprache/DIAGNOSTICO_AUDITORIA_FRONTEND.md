@@ -1,5 +1,7 @@
 # Diagnóstico de auditoría del frontend Sprache
 
+**⚠️ ESTE DOCUMENTO ESTÁ OBSOLETO.** Consulte `/AUDITORIA_REQUISITOS.md` para el estado actual de la auditoría y los hallazgos priorizados. Este documento se conserva solo como referencia histórica.
+
 **Fecha:** 24 de octubre de 2026
 **Alcance:** código fuente, recursos, configuración, pruebas y documentación de `Sprache/`, incluido `Informe_Frontend_Sprache_APA.docx`.
 **Propósito:** registrar el estado que se puede demostrar en el código y las pruebas disponibles; no se modificó el comportamiento de la aplicación.

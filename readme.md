@@ -25,14 +25,12 @@ Sprache/
 │   ├── theme.js             # Sistema de diseño, colores y tipografía
 │   └── README.md            # Documentación técnica del frontend
 │
-└── backend-to-ktor/         # Kit temporal de migración hacia Ktor (Kotlin)
+└── backend-to-ktor/         # Backend REST en Kotlin/Ktor con persistencia H2
     ├── api-specification.md # Especificación completa de rutas, endpoints y contratos REST
-    ├── ktor-guide.md        # Guía de implementación Ktor 3.x, DTOs en Kotlin y Exposed ORM
-    ├── data/                # Semillas de base de datos
-    │   ├── json/            # Archivos JSON listos para importar con kotlinx.serialization
-    │   └── *.js             # Archivos JavaScript originales de referencia
-    ├── services/            # Algoritmos de negocio de referencia (a portar a Kotlin)
-    └── README.md            # Índice del kit de migración
+    ├── data/                # Semillas de base de datos en JSON
+    │   └── json/            # Archivos JSON listos para importar con kotlinx.serialization
+    ├── src/                 # Código fuente Kotlin (Application.kt, UserDatabase.kt, etc.)
+    └── README.md            # Documentación del backend
 ```
 
 ---
@@ -59,7 +57,7 @@ npm run ios      # Simulador o dispositivo iOS
 ```bash
 npm test
 ```
-*La suite completa contiene 30 tests de flujos críticos, cálculos de progreso, sistema de diseño y accesibilidad WCAG.*
+*La suite completa contiene 35 tests de flujos críticos, cálculos de progreso, sistema de diseño y accesibilidad WCAG.*
 
 ---
 

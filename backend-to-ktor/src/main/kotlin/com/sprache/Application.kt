@@ -47,6 +47,22 @@ val apiJson = Json {
     explicitNulls = false
 }
 
+// Default timezone for streak calculations - UTC for consistency across servers
+private val DEFAULT_TIMEZONE = ZoneId.of("UTC")
+
+private fun getUserTimezone(user: JsonObject): ZoneId {
+    val tzString = user.stringOrNull("timezone")
+    return if (tzString != null) {
+        try {
+            ZoneId.of(tzString)
+        } catch (e: Exception) {
+            DEFAULT_TIMEZONE
+        }
+    } else {
+        DEFAULT_TIMEZONE
+    }
+}
+
 private fun longestStreak(sessions: List<JsonObject>, zone: ZoneId): Int {
     val dates = sessions.mapNotNull { session ->
         runCatching { Instant.parse(session.string("completedAt")).atZone(zone).toLocalDate() }.getOrNull()
@@ -76,11 +92,10 @@ fun Application.module() {
     val applicationLog = environment.log
 
     val configuredSecret = System.getProperty("JWT_SECRET") ?: System.getenv("JWT_SECRET")
-    val isProduction = (System.getenv("KTOR_ENV") ?: "development").equals("production", ignoreCase = true)
-    if (isProduction && configuredSecret.isNullOrBlank()) {
-        throw IllegalStateException("JWT_SECRET must be configured when KTOR_ENV=production.")
+    if (configuredSecret.isNullOrBlank()) {
+        throw IllegalStateException("JWT_SECRET must be configured. Set it via environment variable or system property.")
     }
-    val secret = configuredSecret ?: "development-only-change-this-secret-before-deploying"
+    val secret = configuredSecret
     val algorithm = Algorithm.HMAC256(secret)
     val issuer = System.getProperty("JWT_ISSUER") ?: System.getenv("JWT_ISSUER") ?: "sprache-api"
     val tokenLifetimeSeconds = System.getenv("JWT_TTL_SECONDS")?.toLongOrNull() ?: 86_400L
@@ -290,90 +305,99 @@ private fun Route.lessonRoutes(database: UserDatabase, content: ContentCatalog) 
             val lessonId = call.parameters["id"] ?: throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Falta el ID de la lección.")
             val userEmail = call.authenticatedEmail()
             val body = call.receive<JsonObject>()
-            val lesson = when (lessonId) {
-                "spaced-review", "failed-words-review" -> {
-                    val user = database.findByEmail(userEmail)?.user
-                        ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
-                    val reviewQuestions = if (lessonId == "spaced-review") {
-                        val dueTerms = (user["wordProgress"] as? JsonObject).orEmpty()
-                            .filterValues { progress ->
-                                val dueAt = (progress as? JsonObject)?.stringOrNull("nextReviewAt")
-                                dueAt == null || runCatching { Instant.parse(dueAt).isBefore(Instant.now()) }.getOrDefault(false)
+            val idempotencyKey = call.request.header("Idempotency-Key")
+                ?: throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Se requiere el header Idempotency-Key.")
+
+            val responseJson = database.getOrCreateIdempotentResponse(idempotencyKey, userEmail, lessonId) {
+                val lesson = when (lessonId) {
+                    "spaced-review", "failed-words-review" -> {
+                        val user = database.findByEmail(userEmail)?.user
+                            ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
+                        val reviewQuestions = if (lessonId == "spaced-review") {
+                            val dueTerms = (user["wordProgress"] as? JsonObject).orEmpty()
+                                .filterValues { progress ->
+                                    val dueAt = (progress as? JsonObject)?.stringOrNull("nextReviewAt")
+                                    dueAt == null || runCatching { Instant.parse(dueAt).isBefore(Instant.now()) }.getOrDefault(false)
+                                }
+                                .entries
+                                .sortedBy { (it.value as? JsonObject)?.stringOrNull("nextReviewAt") ?: "" }
+                                .take(5)
+                            dueTerms.mapNotNull { entry ->
+                                val term = entry.key
+                                content.questions.firstOrNull { question ->
+                                    question.stringOrNull("word").equals(term, true)
+                                        || question.nestedString("vocabulary", "term").equals(term, true)
+                                }
                             }
-                            .entries
-                            .sortedBy { (it.value as? JsonObject)?.stringOrNull("nextReviewAt") ?: "" }
-                            .take(5)
-                        dueTerms.mapNotNull { entry ->
-                            val term = entry.key
-                            content.questions.firstOrNull { question ->
-                                question.stringOrNull("word").equals(term, true)
-                                    || question.nestedString("vocabulary", "term").equals(term, true)
-                            }
+                        } else {
+                            (user["failedWords"] as? JsonObject).orEmpty().values.mapNotNull {
+                                ((it as? JsonObject)?.get("question") as? JsonObject)
+                            }.take(10)
                         }
-                    } else {
-                        (user["failedWords"] as? JsonObject).orEmpty().values.mapNotNull {
-                            ((it as? JsonObject)?.get("question") as? JsonObject)
-                        }.take(10)
+                        reviewLesson(
+                            lessonId,
+                            if (lessonId == "spaced-review") "Repaso de palabras" else "Repasar palabras",
+                            reviewQuestions,
+                        )
                     }
-                    reviewLesson(
-                        lessonId,
-                        if (lessonId == "spaced-review") "Repaso de palabras" else "Repasar palabras",
-                        reviewQuestions,
-                    )
+                    else -> content.lessons.firstOrNull { it.stringOrNull("id") == lessonId }
+                        ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró la lección.")
                 }
-                else -> content.lessons.firstOrNull { it.stringOrNull("id") == lessonId }
-                    ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró la lección.")
-            }
-            val questions = (lesson["questions"] as? JsonArray).orEmpty()
-            val answers = (body["answers"] as? JsonArray).orEmpty()
-            if (answers.size != questions.size) {
-                throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Debe enviarse una respuesta por cada pregunta.")
-            }
-            val hints = (body["hintsUsed"] as? JsonArray).orEmpty()
-            val results = questions.mapIndexed { index, questionElement ->
-                val question = questionElement as? JsonObject ?: JsonObject(emptyMap())
-                val answer = (answers.getOrNull(index) as? JsonPrimitive)?.contentOrNull
-                val expected = question.stringOrNull("answer")
-                    ?: ((question["questions"] as? JsonArray)?.firstOrNull() as? JsonObject)
-                        ?.stringOrNull("correctAnswer")
-                val correct = expected != null && answer != null &&
-                    if (question.stringOrNull("type") in setOf("dictation", "fill-blanks", "write-response")) {
-                        expected.trim().equals(answer.trim(), true)
-                    } else expected == answer
-                val usedHint = (hints.getOrNull(index) as? JsonPrimitive)?.contentOrNull == "true"
-                val term = question.nestedString("vocabulary", "term") ?: question.stringOrNull("word")
-                val translation = question.nestedString("vocabulary", "translation").orEmpty()
-                buildJsonObject {
-                    term?.let { put("term", JsonPrimitive(it)) }
-                    put("translation", JsonPrimitive(translation))
-                    put("correct", JsonPrimitive(correct))
-                    put("hintUsed", JsonPrimitive(usedHint))
+                val questions = (lesson["questions"] as? JsonArray).orEmpty()
+                val answers = (body["answers"] as? JsonArray).orEmpty()
+                if (answers.size != questions.size) {
+                    throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Debe enviarse una respuesta por cada pregunta.")
                 }
+                val hints = (body["hintsUsed"] as? JsonArray).orEmpty()
+                val results = questions.mapIndexed { index, questionElement ->
+                    val question = questionElement as? JsonObject ?: JsonObject(emptyMap())
+                    val answer = (answers.getOrNull(index) as? JsonPrimitive)?.contentOrNull
+                    val expected = question.stringOrNull("answer")
+                        ?: ((question["questions"] as? JsonArray)?.firstOrNull() as? JsonObject)
+                            ?.stringOrNull("correctAnswer")
+                    val correct = expected != null && answer != null &&
+                        if (question.stringOrNull("type") in setOf("dictation", "fill-blanks", "write-response")) {
+                            expected.trim().equals(answer.trim(), true)
+                        } else expected == answer
+                    val usedHint = (hints.getOrNull(index) as? JsonPrimitive)?.contentOrNull == "true"
+                    val term = question.nestedString("vocabulary", "term") ?: question.stringOrNull("word")
+                    val translation = question.nestedString("vocabulary", "translation").orEmpty()
+                    buildJsonObject {
+                        term?.let { put("term", JsonPrimitive(it)) }
+                        put("translation", JsonPrimitive(translation))
+                        put("correct", JsonPrimitive(correct))
+                        put("hintUsed", JsonPrimitive(usedHint))
+                    }
+                }
+                val correctCount = results.count { it["correct"]?.jsonPrimitive?.contentOrNull == "true" }
+                val duration = body.intOrNull("durationSeconds") ?: 0
+                if (duration !in 0..86_400) {
+                    throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "La duración de la sesión no es válida.")
+                }
+                val activityId = body.stringOrNull("activityId") ?: lesson.stringOrNull("activityId") ?: lessonId
+                val session = buildJsonObject {
+                    put("activityId", JsonPrimitive(activityId))
+                    put("completedAt", JsonPrimitive(Instant.now().toString()))
+                    put("durationSeconds", JsonPrimitive(duration))
+                    put("correctAnswers", JsonPrimitive(correctCount))
+                    put("totalQuestions", JsonPrimitive(questions.size))
+                    put("scorePercentage", JsonPrimitive(if (questions.isEmpty()) 0 else correctCount * 100 / questions.size))
+                    put("wordResults", JsonArray(results))
+                }
+                val updated = database.update(userEmail) { existing ->
+                    addCompletedSession(existing, session, lesson, results)
+                }
+                apiJson.encodeToString(buildJsonObject {
+                    put("session", session)
+                    put("updatedUser", updated)
+                    // Limit duration to 20 minutes per session for XP calculation (same as frontend)
+                    val xpMinutes = minOf(duration / 60, 20)
+                    put("xpGained", JsonPrimitive(20 + correctCount * 10 + xpMinutes))
+                    put("unlockedAchievements", JsonArray(emptyList()))
+                })
             }
-            val correctCount = results.count { it["correct"]?.jsonPrimitive?.contentOrNull == "true" }
-            val duration = body.intOrNull("durationSeconds") ?: 0
-            if (duration !in 0..86_400) {
-                throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "La duración de la sesión no es válida.")
-            }
-            val activityId = body.stringOrNull("activityId") ?: lesson.stringOrNull("activityId") ?: lessonId
-            val session = buildJsonObject {
-                put("activityId", JsonPrimitive(activityId))
-                put("completedAt", JsonPrimitive(Instant.now().toString()))
-                put("durationSeconds", JsonPrimitive(duration))
-                put("correctAnswers", JsonPrimitive(correctCount))
-                put("totalQuestions", JsonPrimitive(questions.size))
-                put("scorePercentage", JsonPrimitive(if (questions.isEmpty()) 0 else correctCount * 100 / questions.size))
-                put("wordResults", JsonArray(results))
-            }
-            val updated = database.update(userEmail) { existing ->
-                addCompletedSession(existing, session, lesson, results)
-            }
-            call.respond(buildJsonObject {
-                put("session", session)
-                put("updatedUser", updated)
-                put("xpGained", JsonPrimitive(20 + correctCount * 10 + duration / 60))
-                put("unlockedAchievements", JsonArray(emptyList()))
-            })
+
+            call.respond(apiJson.decodeFromString(JsonObject.serializer(), responseJson))
         }
         get("/{id}") {
             val id = call.parameters["id"] ?: throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Falta el ID de la lección.")
@@ -501,7 +525,8 @@ private fun Route.achievementRoutes(database: UserDatabase) {
             (it.intOrNull("totalQuestions") ?: 0) > 0
                 && it.intOrNull("correctAnswers") == it.intOrNull("totalQuestions")
         }
-        val longestStreak = longestStreak(sessions, ZoneId.systemDefault())
+        val userTimezone = getUserTimezone(user)
+        val longestStreak = longestStreak(sessions, userTimezone)
         val earned = listOf(
             Triple("first-session", "Primer paso", sessions.isNotEmpty()),
             Triple("ten-sessions", "Constancia", sessions.size >= 10),
@@ -699,6 +724,7 @@ private fun newUser(
             put("notificationsEnabled", JsonPrimitive(false))
             put("hapticsEnabled", JsonPrimitive(false))
         })
+        put("timezone", JsonPrimitive("UTC"))
         put("createdAt", JsonPrimitive(now.toString()))
         put("lastActiveDate", JsonPrimitive(day))
     }
@@ -949,7 +975,7 @@ private fun deriveMascot(user: JsonObject, sessions: JsonArray): JsonObject {
     return buildJsonObject {
         put("mascot", nextMascot)
         put("longestStreak", JsonPrimitive(maxOf(longest, user.intOrNull("longestStreak") ?: 0)))
-        put("streak", JsonPrimitive(currentStreak(sessions.mapNotNull { it as? JsonObject }, LocalDate.now(), ZoneId.systemDefault())))
+        put("streak", JsonPrimitive(currentStreak(sessions.mapNotNull { it as? JsonObject }, LocalDate.now(), getUserTimezone(user))))
     }
 }
 

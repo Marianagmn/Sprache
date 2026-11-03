@@ -26,6 +26,18 @@ class UserDatabase(
                     )
                     """.trimIndent(),
                 )
+                statement.executeUpdate(
+                    """
+                    CREATE TABLE IF NOT EXISTS lesson_completions (
+                        idempotency_key VARCHAR(128) PRIMARY KEY,
+                        user_email VARCHAR(254) NOT NULL,
+                        lesson_id VARCHAR(128) NOT NULL,
+                        completed_at TIMESTAMP NOT NULL,
+                        response_json CLOB NOT NULL,
+                        FOREIGN KEY (user_email) REFERENCES users(email) ON DELETE CASCADE
+                    )
+                    """.trimIndent(),
+                )
             }
         }
     }
@@ -92,6 +104,56 @@ class UserDatabase(
                 }
                 connection.commit()
                 updated
+            } catch (error: Throwable) {
+                connection.rollback()
+                throw error
+            } finally {
+                connection.autoCommit = true
+            }
+        }
+    }
+
+    fun getOrCreateIdempotentResponse(
+        idempotencyKey: String,
+        userEmail: String,
+        lessonId: String,
+        computeResponse: () -> String,
+    ): String = synchronized(lock) {
+        connection().use { connection ->
+            connection.autoCommit = false
+            try {
+                // Check if this idempotency key already exists
+                connection.prepareStatement(
+                    "SELECT response_json FROM lesson_completions WHERE idempotency_key = ?",
+                ).use { statement ->
+                    statement.setString(1, idempotencyKey)
+                    statement.executeQuery().use { result ->
+                        if (result.next()) {
+                            connection.commit()
+                            return@synchronized result.getString("response_json")
+                        }
+                    }
+                }
+
+                // Compute the response
+                val responseJson = computeResponse()
+
+                // Store the idempotent response
+                connection.prepareStatement(
+                    """
+                    INSERT INTO lesson_completions (idempotency_key, user_email, lesson_id, completed_at, response_json)
+                    VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setString(1, idempotencyKey)
+                    statement.setString(2, userEmail)
+                    statement.setString(3, lessonId)
+                    statement.setString(4, responseJson)
+                    statement.executeUpdate()
+                }
+
+                connection.commit()
+                responseJson
             } catch (error: Throwable) {
                 connection.rollback()
                 throw error

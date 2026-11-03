@@ -204,7 +204,7 @@ export default function LessonScreen({ navigation, route }) {
     if (typeof word === 'string' && word.trim()) {
       setWordSaveError('');
       try {
-        await saveWordAttempt(question, isCorrect);
+        await saveWordAttempt(question, isCorrect, isRemoteLesson);
       } catch (error) {
         console.error('No se pudo guardar la palabra para repasar.', error);
         setWordSaveError('No pudimos guardar esta palabra para repasar. Comprueba tu conexión e inténtalo de nuevo.');
@@ -246,15 +246,19 @@ export default function LessonScreen({ navigation, route }) {
         const updatedUser = await completeActivity(completion);
         const previousExperience = getExperience(previousSessions);
         const currentExperience = getExperience(updatedUser.sessions);
+        // Use server-calculated XP for remote mode to ensure consistency
+        const earnedXp = isRemoteLesson && updatedUser.xpGained !== undefined
+          ? updatedUser.xpGained
+          : currentExperience.xp - previousExperience.xp;
         const sessionNotice = {
           id: 'practice-completed',
           title: '¡Un paso más en tu camino!',
-          message: `Completaste tu práctica: +${currentExperience.xp - previousExperience.xp} XP por dedicarte, intentarlo y aprender.`,
+          message: `Completaste tu práctica: +${earnedXp} XP por dedicarte, intentarlo y aprender.`,
           icon: 'heart',
         };
         setSessionSummary({
           ...completion,
-          earnedXp: currentExperience.xp - previousExperience.xp,
+          earnedXp,
           practiceMinutes: Math.floor(durationSeconds / 60),
           celebrations: [sessionNotice, ...getNewlyUnlockedAchievements(previousSessions, updatedUser.sessions)],
         });

@@ -40,13 +40,12 @@ En un teléfono físico, reemplaza `localhost` por la dirección IP accesible de
 | `SPRACHE_DB_URL` | `jdbc:h2:file:./data/sprache;DB_CLOSE_ON_EXIT=FALSE` | URL JDBC; H2 mantiene los datos en `backend-to-ktor/data/` al ejecutar desde el proyecto |
 | `SPRACHE_DB_USER` | `sa` | Usuario de la base |
 | `SPRACHE_DB_PASSWORD` | vacío | Contraseña de la base local |
-| `JWT_SECRET` | Secreto solo de desarrollo | Clave de firma JWT; obligatoria en producción |
+| `JWT_SECRET` | **OBLIGATORIO** | Clave de firma JWT; debe ser un secreto fuerte (mínimo 32 caracteres) |
 | `JWT_ISSUER` | `sprache-api` | Emisor JWT |
 | `JWT_TTL_SECONDS` | `86400` | Vigencia del token (60–2592000 segundos) |
-| `KTOR_ENV` | `development` | Al usar `production`, el servidor exige `JWT_SECRET` |
 | `CORS_ORIGINS` | Sin orígenes web permitidos | Lista de hosts permitidos separada por comas |
 
-No uses el secreto predeterminado en producción. Configura TLS y secretos mediante el entorno de despliegue. CORS no reemplaza autenticación ni es un control de acceso para clientes móviles.
+**JWT_SECRET es obligatorio en todos los entornos.** Configura TLS y secretos mediante el entorno de despliegue. CORS no reemplaza autenticación ni es un control de acceso para clientes móviles.
 
 ## Rutas
 

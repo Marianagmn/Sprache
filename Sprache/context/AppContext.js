@@ -7,6 +7,12 @@ import { updateLearningProgress } from '../services/learningProgressService';
 import { selectMascotAccessory } from '../services/mascotRewardsService';
 import { api, isRemoteApiConfigured } from '../services/apiService';
 import { cacheRemoteUser } from '../services/authService';
+import {
+  validateLessonCompletionResponse,
+  validateFailedWordsResponse,
+  validateMascotResponse,
+  validateProfileUpdateResponse,
+} from '../services/apiSchemaValidation';
 
 const AppContext = createContext(null);
 
@@ -58,9 +64,11 @@ export function AppProvider({ children }) {
         `/lessons/${encodeURIComponent(session.lessonId)}/complete`,
         session,
       );
+      validateLessonCompletionResponse(response);
       const updatedUser = await cacheRemoteUser(response.updatedUser);
       setUser(updatedUser);
-      return updatedUser;
+      // Return response with server-calculated XP for consistency
+      return { ...updatedUser, xpGained: response.xpGained };
     }
     const updatedUser = await persistUserUpdate((currentUser) => recordActivity(currentUser, session));
     setUser(updatedUser);
@@ -79,6 +87,7 @@ export function AppProvider({ children }) {
   const saveWordAttempt = useCallback(async (question, correct, persistRemotely = false) => {
     if (isRemoteApiConfigured && persistRemotely) {
       const response = await api.post('/progress/failed-word', { question, correct });
+      validateFailedWordsResponse(response);
       const updatedUser = await persistUserUpdate((currentUser) => ({
         ...currentUser,
         failedWords: response.failedWords,
@@ -92,7 +101,7 @@ export function AppProvider({ children }) {
     }));
     setUser(updatedUser);
     return updatedUser;
-  }, [persistUserUpdate]);
+  }, [persistUserUpdate, isRemoteApiConfigured]);
 
   const saveLearningProgress = useCallback(async (section, key, progress) => {
     if (isRemoteApiConfigured) {
@@ -119,6 +128,7 @@ export function AppProvider({ children }) {
   const saveMascotAccessory = useCallback(async (slot, accessoryId) => {
     if (isRemoteApiConfigured) {
       const response = await api.put('/mascot/accessories', { slot, accessoryId });
+      validateMascotResponse(response);
       const updatedUser = await persistUserUpdate((currentUser) => ({
         ...currentUser,
         mascot: response.mascot,
@@ -137,6 +147,7 @@ export function AppProvider({ children }) {
   const dismissMascotRewardNotice = useCallback(async () => {
     if (isRemoteApiConfigured) {
       const response = await api.post('/mascot/dismiss-reward');
+      validateMascotResponse(response);
       const updatedUser = await persistUserUpdate((currentUser) => ({
         ...currentUser,
         mascot: response.mascot,
@@ -170,6 +181,7 @@ export function AppProvider({ children }) {
         ...changes,
         dailyGoalMinutes: changes.dailyGoal ?? changes.dailyGoalMinutes,
       });
+      validateProfileUpdateResponse(response);
       const updatedUser = await cacheRemoteUser(response.user);
       setUser(updatedUser);
       return updatedUser;

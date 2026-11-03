@@ -1,12 +1,14 @@
 # Auditoría técnica inicial — Backend Sprache
 
+**⚠️ ESTE DOCUMENTO ESTÁ OBSOLETO.** Consulte `/AUDITORIA_REQUISITOS.md` para el estado actual de la auditoría y los hallazgos priorizados. Este documento se conserva solo como referencia histórica.
+
 ## Alcance y conclusión
 
 Auditoría del estado existente en la rama `feature/backend`, creada desde `develop` (`d66b0a8`). El árbol estaba limpio antes de crear la rama.
 
-El repositorio **no contiene un backend Kotlin/Ktor implementado**. `backend-to-ktor/` es un kit de migración: especificación REST, guía de implementación, datos JSON y servicios de referencia escritos en JavaScript. No hay fuentes `.kt`/`.kts`, wrapper ni configuración Gradle, rutas ejecutables, repositorios ni configuración de base de datos. Por tanto no es posible compilar, iniciar ni probar por HTTP un servidor Ktor existente. Construirlo ahora sería crear un backend desde cero, contrario a la restricción del encargo.
+El repositorio **ahora contiene un backend Kotlin/Ktor implementado** en `backend-to-ktor/src/main/kotlin/com/sprache/`. Este documento se escribió cuando `backend-to-ktor/` era solo un kit de migración con especificación REST, guía de implementación, datos JSON y servicios de referencia en JavaScript. Actualmente existe una aplicación Ktor funcional con rutas, JWT, BCrypt, catálogo JSON y persistencia H2.
 
-La aplicación Expo tiene un cliente HTTP configurable en `Sprache/services/apiService.js`, pero la búsqueda de consumidores no encontró llamadas fuera de ese módulo. La autenticación y los demás flujos continúan usando lógica local/AsyncStorage y datos de `Sprache/data/`. El material JavaScript en `backend-to-ktor/services/` es referencia de negocio, no una API.
+La aplicación Expo tiene un cliente HTTP configurable en `Sprache/services/apiService.js` que ahora está integrado con el backend en modo remoto.
 
 ## Inventario de contratos documentados
 
