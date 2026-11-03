@@ -60,3 +60,4 @@ Las respuestas de error usan JSON `{ "error": "...", "message": "..." }`. Consul
 - Los datos de actividades, lecciones, lecturas y teoría se cargan de los JSON versionados en `data/json/`.
 - `src/test/kotlin/` incluye pruebas HTTP con una base H2 en memoria.
 - `./gradlew clean` elimina solo productos de compilación; no elimina la base H2 guardada en `data/`.
+- **Control de concurrencia:** La tabla `users` incluye un campo `version` para optimistic locking. Las actualizaciones concurrentes generan error 409 Conflict si el registro fue modificado por otra operación. Ver `CI_INSTRUCTIONS.md` para ejecutar tests con JDK 21.

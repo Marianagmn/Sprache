@@ -6,7 +6,7 @@ Esta especificación detalla todos los contratos HTTP (endpoints, métodos, payl
 
 ## Convenciones Generales
 
-En el servidor implementado, las rutas privadas requieren la cabecera `Authorization` con esquema Bearer y JWT firmado. Solo registro, inicio de sesión y evaluación inicial son públicos. Las solicitudes sin token válido reciben HTTP 401.
+En el servidor implementado, las rutas privadas requieren la cabecera `Authorization` con esquema Bearer y JWT firmado. Solo registro, inicio de sesión, evaluación inicial y health check son públicos. Las solicitudes sin token válido reciben HTTP 401.
 
 - **Base URL:** `http://localhost:8080/api` (en desarrollo)
 - **Content-Type:** `application/json`
@@ -16,6 +16,21 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   {
     "error": "BAD_REQUEST",
     "message": "Descripción legible del error."
+  }
+  ```
+
+---
+
+## 0. Health Check (`/api/health`)
+
+### 0.1 Verificar Estado del Servidor
+- **Método:** `GET`
+- **Ruta:** `/api/health`
+- **Público:** Sí
+- **Response (200 OK):**
+  ```json
+  {
+    "status": "ok"
   }
   ```
 
@@ -174,6 +189,9 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 - **Método:** `POST`
 - **Ruta:** `/api/lessons/{id}/complete`
 - **Público:** No (Bearer Token)
+- **Headers requeridos:**
+  - `Authorization: Bearer <jwt_token>`
+  - `Idempotency-Key: <uuid>` (Clave única para evitar duplicados por reintentos)
 - **Request Body:**
   ```json
   {
@@ -207,6 +225,7 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
     "unlockedAchievements": []
   }
   ```
+- **Nota:** Si se envía el mismo `Idempotency-Key` en múltiples solicitudes, el servidor retorna la respuesta original sin duplicar la sesión. El cliente HTTP genera automáticamente este header.
 
 ---
 
@@ -322,12 +341,13 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 - **Response (200 OK):**
   ```json
   {
-    "recommendedLevel": "A1",
+    "recommendedLevel": "A2",
     "score": 3,
     "total": 3,
-    "analysis": "Se recomienda comenzar en el nivel A1 para reforzar las bases."
+    "analysis": "Se recomienda comenzar en el nivel A2. Con 2 o más aciertos se sugiere un nivel intermedio."
   }
   ```
+- **Nota:** La lógica de evaluación recomienda A2 con 2 o más aciertos de 3, A1 con 0-1 aciertos.
 
 ---
 

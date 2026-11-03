@@ -22,7 +22,8 @@ class UserDatabase(
                     CREATE TABLE IF NOT EXISTS users (
                         email VARCHAR(254) PRIMARY KEY,
                         password_hash VARCHAR(100) NOT NULL,
-                        user_json CLOB NOT NULL
+                        user_json CLOB NOT NULL,
+                        version BIGINT NOT NULL DEFAULT 0
                     )
                     """.trimIndent(),
                 )
@@ -94,16 +95,28 @@ class UserDatabase(
                         "UNAUTHORIZED",
                         "La sesión ya no es válida.",
                     )
+                val currentVersion = current.intOrNull("version") ?: 0
                 val updated = transform(current.user)
-                connection.prepareStatement("UPDATE users SET user_json = ? WHERE email = ?").use { statement ->
-                    statement.setString(1, apiJson.encodeToString(JsonObject.serializer(), updated))
-                    statement.setString(2, email)
+                val updatedVersion = currentVersion + 1
+                val updatedWithVersion = buildJsonObject {
+                    putAll(updated)
+                    put("version", JsonPrimitive(updatedVersion))
+                }
+                connection.prepareStatement("UPDATE users SET user_json = ?, version = ? WHERE email = ? AND version = ?").use { statement ->
+                    statement.setString(1, apiJson.encodeToString(JsonObject.serializer(), updatedWithVersion))
+                    statement.setLong(2, updatedVersion)
+                    statement.setString(3, email)
+                    statement.setLong(4, currentVersion)
                     if (statement.executeUpdate() != 1) {
-                        throw IllegalStateException("The user row disappeared while updating it.")
+                        throw ApiException(
+                            io.ktor.http.HttpStatusCode.Conflict,
+                            "CONFLICT",
+                            "El usuario fue modificado por otra operación. Por favor, reintenta.",
+                        )
                     }
                 }
                 connection.commit()
-                updated
+                updatedWithVersion
             } catch (error: Throwable) {
                 connection.rollback()
                 throw error
