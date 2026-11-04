@@ -90,6 +90,14 @@ export default function RegisterScreen({ navigation }) {
       return false;
     }
 
+    if (currentStep.id === 'goal') {
+      const goalMinutes = parseInt(time) || 0;
+      if (goalMinutes < 1 || goalMinutes > 240) {
+        setError('La meta debe estar entre 1 y 240 minutos.');
+        return false;
+      }
+    }
+
     setError('');
     return true;
   };

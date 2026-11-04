@@ -14,7 +14,9 @@ import AppButton from '../components/common/AppButton';
 
 export default function HomeScreen({ navigation }) {
   const { user } = useApp();
-  const recommendation = getRecommendedActivity(user.sessions);
+  // Usar la meta diaria como tiempo disponible para recomendación, restando tiempo ya cumplido
+  const remainingGoalMinutes = Math.max(0, (user.dailyGoal || 10) - Math.floor((user.todaySeconds || 0) / 60));
+  const recommendation = getRecommendedActivity(user.sessions, remainingGoalMinutes);
   const reviewLesson = getSpacedReviewLesson(user.wordProgress || {});
   const failedWordsLesson = getFailedWordsReviewLesson(user.failedWords || {});
   const activeLessonProgress = user.activeLessonProgress;

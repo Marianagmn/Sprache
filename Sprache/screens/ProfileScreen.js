@@ -26,6 +26,9 @@ export default function ProfileScreen({ navigation }) {
   const reduceMotion = useReduceMotion();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(user.name);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const studiedTime = user.studiedSeconds >= 60
     ? `${Math.floor(user.studiedSeconds / 60)} min ${user.studiedSeconds % 60} s`
     : `${user.studiedSeconds || 0} s`;
@@ -38,8 +41,19 @@ export default function ProfileScreen({ navigation }) {
     if (!name.trim()) {
       return;
     }
-    await editProfile({ name });
-    setIsEditing(false);
+    setIsSaving(true);
+    setSaveError('');
+    setSaveSuccess(false);
+    try {
+      await editProfile({ name });
+      setIsEditing(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    } catch (error) {
+      setSaveError(error.message || 'No se pudo guardar el perfil. Inténtalo de nuevo.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleResetProgress = () => {
@@ -92,7 +106,7 @@ export default function ProfileScreen({ navigation }) {
           <SettingsSection title="Experiencia">
             <SettingsSwitchRow
               title="Respuesta háptica"
-              description="Vibración breve al comprobar respuestas. Puedes desactivarla cuando quieras."
+              description={`Vibración breve al comprobar respuestas. ${user.preferences?.hapticsEnabled === undefined ? '(Por defecto)' : ''}`}
               value={Boolean(user.preferences?.hapticsEnabled)}
               onValueChange={handleHapticsChange}
             />
@@ -126,8 +140,10 @@ export default function ProfileScreen({ navigation }) {
               accessibilityHint="Escribe el nuevo nombre que se mostrará en tu perfil."
               returnKeyType="done"
             />
-            <AppButton title="Guardar" onPress={handleSaveProfile} disabled={!name.trim()} style={styles.modalButton} />
-            <AppButton title="Cancelar" variant="secondary" onPress={() => setIsEditing(false)} />
+            {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
+            {saveSuccess ? <Text style={styles.successText}>✓ Guardado correctamente</Text> : null}
+            <AppButton title={isSaving ? 'Guardando...' : 'Guardar'} onPress={handleSaveProfile} disabled={!name.trim() || isSaving} style={styles.modalButton} />
+            <AppButton title="Cancelar" variant="secondary" onPress={() => setIsEditing(false)} disabled={isSaving} />
           </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -147,4 +163,6 @@ const styles = StyleSheet.create({
   modalTitle: { color: colors.black, fontSize: typography.subtitle, fontWeight: typography.bold, marginBottom: spacing.lg },
   nameInput: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, padding: 14, fontSize: typography.body, color: colors.black, marginBottom: spacing.lg },
   modalButton: { marginBottom: spacing.sm },
+  errorText: { color: colors.red, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
+  successText: { color: colors.green, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
 });

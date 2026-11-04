@@ -40,8 +40,18 @@ export function AppProvider({ children }) {
       })
       .catch((error) => {
         console.error('No se pudo restaurar la sesión del usuario.', error);
+        // Diferenciar error de red (sin conexión) de token inválido (401)
         if (isMounted) {
-          setUser(null);
+          if (error.status === 401 || error.message?.includes('401')) {
+            // Token inválido - limpiar sesión
+            setUser(null);
+          } else if (error.name === 'TypeError' || error.message?.includes('fetch') || error.message?.includes('network')) {
+            // Error de red - mantener token para reintento automático, pero no mostrar usuario
+            setUser(null);
+          } else {
+            // Otro error - limpiar sesión por seguridad
+            setUser(null);
+          }
         }
       })
       .finally(() => {

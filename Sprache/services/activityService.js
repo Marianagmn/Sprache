@@ -20,7 +20,7 @@ export function filterActivitiesByLevel(activityList, levelCode = 'Todos') {
   return activityList.filter((activity) => activity.levelCode === levelCode);
 }
 
-export function getRecommendedActivity(sessions = []) {
+export function getRecommendedActivity(sessions = [], availableMinutes = null) {
   const activityCounts = new Map();
   const lastCompleted = new Map();
 
@@ -31,7 +31,22 @@ export function getRecommendedActivity(sessions = []) {
     lastCompleted.set(session.activityId, Math.max(previous, Number.isFinite(completedAt) ? completedAt : 0));
   });
 
-  return [...activities].sort((left, right) => {
+  // Filtrar actividades que caben en el tiempo disponible si se especifica
+  let filteredActivities = [...activities];
+  if (availableMinutes !== null && availableMinutes > 0) {
+    filteredActivities = filteredActivities.filter((activity) => {
+      const estimatedDuration = activity.estimatedMinutes || 10; // Default 10 min si no está especificado
+      return estimatedDuration <= availableMinutes;
+    });
+  }
+
+  // Si no hay actividades que quepan, usar la más corta disponible
+  if (filteredActivities.length === 0 && availableMinutes !== null) {
+    const shortestActivity = [...activities].sort((a, b) => (a.estimatedMinutes || 10) - (b.estimatedMinutes || 10))[0];
+    return shortestActivity ?? getActivityById('vocabulary');
+  }
+
+  return filteredActivities.sort((left, right) => {
     const countDifference = (activityCounts.get(left.id) || 0) - (activityCounts.get(right.id) || 0);
     if (countDifference !== 0) {
       return countDifference;

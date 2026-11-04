@@ -131,8 +131,8 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
       wordProgress: {},
       failedWords: {},
       preferences: {
-        notificationsEnabled: false,
-        hapticsEnabled: false,
+        notificationsEnabled: false, // Default: not set by user
+        hapticsEnabled: false, // Default: not set by user
       },
     };
     const account = {
