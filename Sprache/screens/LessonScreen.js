@@ -91,6 +91,7 @@ export default function LessonScreen({ navigation, route }) {
   const exitSaveInProgress = useRef(false);
   const allowNextRemoval = useRef(false);
   const completionId = useRef(resumedProgress?.completionId || `${Date.now()}-${Math.random().toString(36).slice(2, 15)}`);
+  const completionPayload = useRef(null);
   const elapsedActiveMs = useRef(resumedProgress?.elapsedActiveMs || 0);
   const activeSinceMs = useRef(Date.now());
 
@@ -225,8 +226,12 @@ export default function LessonScreen({ navigation, route }) {
     let isValid = false;
     switch (questionType) {
       case 'multiple-choice':
-      case 'listening':
         isValid = Boolean(selectedAnswer);
+        break;
+      case 'listening':
+        isValid = question.questions?.length > 0 && question.questions.every((_, index) => (
+          typeof selectedAnswer?.[String(index)] === 'string' && selectedAnswer[String(index)].length > 0
+        ));
         break;
       case 'dictation':
       case 'fill-blanks':
@@ -276,18 +281,23 @@ export default function LessonScreen({ navigation, route }) {
       setIsCompleting(true);
       setCompletionError('');
       try {
-        const activeDurationMs = elapsedActiveMs.current + (
-          activeSinceMs.current === null ? 0 : Math.max(0, Date.now() - activeSinceMs.current)
-        );
-        const durationSeconds = Math.floor(activeDurationMs / 1000);
-        const completion = buildLessonCompletion(
-          lesson,
-          submittedAnswers,
-          route.params?.activityId,
-          hintUsage,
-          durationSeconds,
-        );
-        completion.completionId = completionId.current;
+        if (!completionPayload.current) {
+          const activeDurationMs = elapsedActiveMs.current + (
+            activeSinceMs.current === null ? 0 : Math.max(0, Date.now() - activeSinceMs.current)
+          );
+          const durationSeconds = Math.floor(activeDurationMs / 1000);
+          completionPayload.current = {
+            ...buildLessonCompletion(
+              lesson,
+              submittedAnswers,
+              route.params?.activityId,
+              hintUsage,
+              durationSeconds,
+            ),
+            completionId: completionId.current,
+          };
+        }
+        const completion = completionPayload.current;
         const previousSessions = user.sessions || [];
         const updatedUser = await completeActivity(completion);
         const previousExperience = getExperience(previousSessions);
@@ -365,8 +375,10 @@ export default function LessonScreen({ navigation, route }) {
     setOrderedWords([]);
   };
 
-  const handleSelectAnswer = (answer) => {
-    setSelectedAnswer(answer);
+  const handleSelectAnswer = (answer, questionIndexForListening = null) => {
+    setSelectedAnswer((current) => questionType === 'listening'
+      ? { ...(current && typeof current === 'object' ? current : {}), [String(questionIndexForListening)]: answer }
+      : answer);
     setAnswerFeedbackCorrect(null);
   };
 
@@ -482,7 +494,7 @@ export default function LessonScreen({ navigation, route }) {
             questions={question.questions}
             answered={answered}
             selectedAnswer={selectedAnswer}
-            onSelectAnswer={handleSelectAnswer}
+            onSelectAnswer={(listeningQuestionIndex, answer) => handleSelectAnswer(answer, listeningQuestionIndex)}
             isCorrect={isCorrect}
             answerFeedbackCorrect={answerFeedbackCorrect}
           />

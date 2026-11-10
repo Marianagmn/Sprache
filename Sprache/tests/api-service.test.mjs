@@ -23,10 +23,32 @@ test('el cliente agrega el token y serializa el cuerpo JSON', async () => {
     assert.equal(request.options.method, 'POST');
     assert.equal(request.options.headers.Authorization, 'Bearer test-jwt');
     assert.equal(request.options.headers['Content-Type'], 'application/json');
+    assert.ok(request.options.headers['Idempotency-Key']);
     assert.deepEqual(JSON.parse(request.options.body), { name: 'Usuario' });
   } finally {
     globalThis.fetch = originalFetch;
     setApiToken(null);
+  }
+});
+
+test('el cliente conserva la clave de idempotencia explícita para reintentos', async () => {
+  const originalFetch = globalThis.fetch;
+  let request;
+  globalThis.fetch = async (url, options) => {
+    request = { url, options };
+    return new Response('{"ok":true}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+
+  try {
+    await api.post('/lessons/example/complete', { answers: ['Antwort'] }, {
+      headers: { 'Idempotency-Key': 'stable-completion-id' },
+    });
+    assert.equal(request.options.headers['Idempotency-Key'], 'stable-completion-id');
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });
 

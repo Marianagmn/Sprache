@@ -31,6 +31,19 @@ class ApiIntegrationTest {
         assertTrue(activityItems.isNotEmpty())
         assertTrue(activityItems.all { it.jsonObject["levelCode"]?.jsonPrimitive?.content == "A1" })
 
+        val combinedActivities = client.get("/api/activities?level=a1&category=lectura")
+        assertEquals(HttpStatusCode.OK, combinedActivities.status)
+        val combinedItems = Json.parseToJsonElement(combinedActivities.bodyAsText()).jsonArray
+        assertTrue(combinedItems.isNotEmpty())
+        assertTrue(combinedItems.all {
+            it.jsonObject["levelCode"]?.jsonPrimitive?.content == "A1" &&
+                it.jsonObject["category"]?.jsonPrimitive?.content == "Lectura"
+        })
+
+        val emptyActivities = client.get("/api/activities?level=A1&category=not-a-category")
+        assertEquals(HttpStatusCode.OK, emptyActivities.status)
+        assertTrue(Json.parseToJsonElement(emptyActivities.bodyAsText()).jsonArray.isEmpty())
+
         val readings = client.get("/api/readings?level=A2")
         assertEquals(HttpStatusCode.OK, readings.status)
         assertTrue(Json.parseToJsonElement(readings.bodyAsText()).jsonArray.isNotEmpty())
@@ -133,6 +146,7 @@ class ApiIntegrationTest {
         val token = Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content
         val complete = client.post("/api/lessons/vocabulary-basics/complete") {
             header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", "complete-vocabulary-${UUID.randomUUID()}")
             jsonBody(
                 """{"activityId":"vocabulary","durationSeconds":93,"answers":["Haus","Libro","Morgen"],"hintsUsed":[false,false,true]}""",
             )
@@ -144,16 +158,43 @@ class ApiIntegrationTest {
         val progress = client.get("/api/progress") { header(HttpHeaders.Authorization, "Bearer $token") }
         assertTrue(progress.bodyAsText().contains("\"studiedMinutes\":1"))
 
+        val idempotencyKey = "stable-completion-${UUID.randomUUID()}"
+        val completionBody = """{"activityId":"vocabulary","durationSeconds":93,"answers":["Haus","Libro","Morgen"],"hintsUsed":[false,false,true]}"""
+        val firstAttempt = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", idempotencyKey)
+            jsonBody(completionBody)
+        }
+        assertEquals(HttpStatusCode.OK, firstAttempt.status)
+        val repeatedAttempt = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", idempotencyKey)
+            jsonBody(completionBody)
+        }
+        assertEquals(HttpStatusCode.OK, repeatedAttempt.status)
+        assertEquals(firstAttempt.bodyAsText(), repeatedAttempt.bodyAsText())
+        val progressAfterRetry = client.get("/api/progress") { header(HttpHeaders.Authorization, "Bearer $token") }
+        assertTrue(progressAfterRetry.bodyAsText().contains("\"totalSessions\":2"))
+
+        val reusedKey = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", idempotencyKey)
+            jsonBody("""{"activityId":"vocabulary","durationSeconds":1,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        assertEquals(HttpStatusCode.Conflict, reusedKey.status)
+
         val invalid = client.post("/api/lessons/vocabulary-basics/complete") {
             header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", "invalid-completion-${UUID.randomUUID()}")
             jsonBody("""{"answers":["Haus"],"durationSeconds":0}""")
         }
         assertEquals(HttpStatusCode.BadRequest, invalid.status)
 
         val listening = client.post("/api/lessons/listening-basics/complete") {
             header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", "listening-completion-${UUID.randomUUID()}")
             jsonBody(
-                """{"durationSeconds":30,"answers":["Thomas","De España","Una mesa para dos"]}""",
+                """{"durationSeconds":30,"answers":[{"0":"Thomas"},{"0":"De España"},{"0":"Una mesa para dos"}]}""",
             )
         }
         assertEquals(HttpStatusCode.OK, listening.status)

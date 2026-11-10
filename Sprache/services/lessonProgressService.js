@@ -12,13 +12,20 @@ export function calculateSessionSummary(correctAnswers, totalQuestions) {
 }
 
 export function isQuestionAnswerCorrect(question, submittedAnswer) {
-  if (!question || typeof submittedAnswer !== 'string') {
+  if (!question) {
     return false;
   }
 
-  const expectedAnswer = question.type === 'listening'
-    ? question.questions?.[0]?.correctAnswer
-    : question.answer;
+  if (question.type === 'listening') {
+    const subquestions = Array.isArray(question.questions) ? question.questions : [];
+    return subquestions.length > 0 && subquestions.every((subquestion, index) => (
+      typeof submittedAnswer?.[String(index)] === 'string'
+      && submittedAnswer[String(index)] === subquestion.correctAnswer
+    ));
+  }
+
+  if (typeof submittedAnswer !== 'string') return false;
+  const expectedAnswer = question.answer;
 
   if (typeof expectedAnswer !== 'string') {
     return false;
@@ -34,7 +41,7 @@ export function isQuestionAnswerCorrect(question, submittedAnswer) {
 
 export function getCorrectAnswerFeedback(question) {
   const answer = question?.type === 'listening'
-    ? question.questions?.[0]?.correctAnswer
+    ? question.questions?.map((item) => item.correctAnswer).filter(Boolean).join(' · ')
     : question?.answer;
 
   if (!question || typeof answer !== 'string') {
@@ -51,9 +58,11 @@ export function getCorrectAnswerFeedback(question) {
 
   switch (question.type || 'multiple-choice') {
     case 'listening': {
-      const listeningQuestion = question.questions?.[0]?.text || prompt;
       const audioContext = question.audioPhrase || question.scenario || prompt;
-      return `¡Correcto! En «${audioContext}», la expresión «${term}» significa «${translation || term}»; por eso «${answer}» responde a «${listeningQuestion}».`;
+      const listeningQuestions = (question.questions || [])
+        .map((item) => `«${item.text}»: «${item.correctAnswer}»`)
+        .join('; ');
+      return `¡Correcto! En «${audioContext}», las respuestas ${listeningQuestions} demuestran que comprendiste el escenario. «${term}» significa «${translation || term}».`;
     }
     case 'dictation':
       return `¡Correcto! «${answer}» significa «${translation || term}» y coincide con lo que se escucha en «${question.audioPhrase || prompt}».`;

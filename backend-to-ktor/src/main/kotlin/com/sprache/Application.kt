@@ -366,14 +366,25 @@ private fun Route.lessonRoutes(database: UserDatabase, content: ContentCatalog) 
                 val hints = (body["hintsUsed"] as? JsonArray).orEmpty()
                 val results = questions.mapIndexed { index, questionElement ->
                     val question = questionElement as? JsonObject ?: JsonObject(emptyMap())
-                    val answer = (answers.getOrNull(index) as? JsonPrimitive)?.contentOrNull
-                    val expected = question.stringOrNull("answer")
-                        ?: ((question["questions"] as? JsonArray)?.firstOrNull() as? JsonObject)
-                            ?.stringOrNull("correctAnswer")
-                    val correct = expected != null && answer != null &&
-                        if (question.stringOrNull("type") in setOf("dictation", "fill-blanks", "write-response")) {
-                            expected.trim().equals(answer.trim(), true)
-                        } else expected == answer
+                    val submittedAnswer = answers.getOrNull(index)
+                    val answer = (submittedAnswer as? JsonPrimitive)?.contentOrNull
+                    val correct = if (question.stringOrNull("type") == "listening") {
+                        val subquestions = (question["questions"] as? JsonArray).orEmpty()
+                        val selectedAnswers = submittedAnswer as? JsonObject
+                        subquestions.isNotEmpty() && subquestions.indices.all { subquestionIndex ->
+                            val subquestion = subquestions[subquestionIndex] as? JsonObject ?: JsonObject(emptyMap())
+                            val selected = selectedAnswers?.get(subquestionIndex.toString())
+                                ?.jsonPrimitive?.contentOrNull
+                            val expected = subquestion.stringOrNull("correctAnswer")
+                            selected != null && expected != null && selected == expected
+                        }
+                    } else {
+                        val expected = question.stringOrNull("answer")
+                        expected != null && answer != null &&
+                            if (question.stringOrNull("type") in setOf("dictation", "fill-blanks", "write-response")) {
+                                expected.trim().equals(answer.trim(), true)
+                            } else expected == answer
+                    }
                     val usedHint = (hints.getOrNull(index) as? JsonPrimitive)?.contentOrNull == "true"
                     val term = question.nestedString("vocabulary", "term") ?: question.stringOrNull("word")
                     val translation = question.nestedString("vocabulary", "translation").orEmpty()

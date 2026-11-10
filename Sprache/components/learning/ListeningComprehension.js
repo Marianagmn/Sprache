@@ -24,9 +24,10 @@ export default function ListeningComprehension({
         <View key={index} style={styles.questionBlock}>
           <Text style={styles.questionText}>{question.text}</Text>
           {question.options.map((option) => {
-            const isSelected = selectedAnswer === option;
+            const selectedValue = selectedAnswer?.[String(index)];
+            const isSelected = selectedValue === option;
             const isCorrectOption = option === question.correctAnswer;
-            const isWrongSelection = answerFeedbackCorrect === false && isSelected;
+            const isWrongSelection = answerFeedbackCorrect === false && isSelected && !isCorrectOption;
 
             return (
               <TouchableOpacity
@@ -37,8 +38,11 @@ export default function ListeningComprehension({
                   answered && isCorrect && isCorrectOption && styles.correctOption,
                   isWrongSelection && styles.incorrectOption,
                 ]}
-                onPress={() => !answered && onSelectAnswer(option)}
+                onPress={() => !answered && onSelectAnswer(index, option)}
                 disabled={answered}
+                accessibilityRole="radio"
+                accessibilityLabel={option}
+                accessibilityState={{ selected: isSelected, disabled: answered }}
               >
                 <Text style={[
                   styles.optionText,

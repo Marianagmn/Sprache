@@ -323,7 +323,9 @@ test('el resumen de sesión refleja resultados, duración y experiencia guardado
 });
 
 test('las respuestas correctas se validan igual en las lecciones y al guardar la sesión', () => {
-  const answers = listeningLesson.questions.map((question) => question.questions[0].correctAnswer);
+  const answers = listeningLesson.questions.map((question) => Object.fromEntries(
+    question.questions.map((subquestion, index) => [String(index), subquestion.correctAnswer]),
+  ));
   const completion = buildLessonCompletion(listeningLesson, answers);
 
   assert.ok(listeningLesson.questions.every((question, index) => (
@@ -332,6 +334,16 @@ test('las respuestas correctas se validan igual en las lecciones y al guardar la
   assert.equal(completion.correctAnswers, listeningLesson.questions.length);
   assert.ok(completion.wordResults.every((result) => result.correct));
   assert.equal(isQuestionAnswerCorrect({ type: 'write-response', answer: 'Ich lerne Deutsch' }, ' ich lerne deutsch '), true);
+  const listeningQuestion = listeningLesson.questions.find((question) => question.questions.length > 1);
+  const completeListeningAnswer = Object.fromEntries(
+    listeningQuestion.questions.map((subquestion, index) => [String(index), subquestion.correctAnswer]),
+  );
+  const incompleteListeningAnswer = { ...completeListeningAnswer };
+  delete incompleteListeningAnswer[String(listeningQuestion.questions.length - 1)];
+  assert.equal(isQuestionAnswerCorrect(listeningQuestion, completeListeningAnswer), true);
+  assert.equal(isQuestionAnswerCorrect(listeningQuestion, incompleteListeningAnswer), false);
+  assert.equal(isQuestionAnswerCorrect(listeningQuestion, 'legacy-single-answer'), false);
+  assert.equal(isQuestionAnswerCorrect({ type: 'multiple-choice', answer: 'Haus' }, ''), false);
 });
 
 test('cada ejercicio explica el significado de su respuesta dentro del contexto y sin mostrar la pista', () => {
