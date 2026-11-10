@@ -5,9 +5,9 @@ import ProgressBar from '../common/ProgressBar';
 import { getAchievements, getExperience, getWeeklyChallenges } from '../../services/achievementService.js';
 import { colors, elevation, radii, spacing, typography } from '../../theme';
 
-export default function AchievementPanel({ sessions = [], compact = false }) {
+export default function AchievementPanel({ sessions = [], profile = {}, compact = false }) {
   const experience = getExperience(sessions);
-  const challenges = getWeeklyChallenges(sessions);
+  const challenges = getWeeklyChallenges(sessions, new Date(), profile);
   const achievements = getAchievements(sessions);
   const shownChallenges = compact ? challenges.slice(0, 2) : challenges;
   const shownBadges = compact ? achievements.filter((badge) => badge.earned).slice(0, 3) : achievements;

@@ -112,7 +112,7 @@ export default function ProfileScreen({ navigation }) {
     },
     resetPreferences: {
       title: 'Restablecer ajustes',
-      message: 'Los ajustes de experiencia (tiempo por sesión, animaciones y respuesta háptica) vuelven a sus valores iniciales. Tu progreso, tu meta diaria y tu cuenta no cambian.',
+      message: 'Los ajustes de experiencia (tiempo por sesión, orden de los repasos, animaciones y respuesta háptica) vuelven a sus valores iniciales. Tu progreso, tu meta diaria y tu cuenta no cambian.',
       confirmLabel: 'Restablecer ajustes',
       onConfirm: () => editProfile({ preferences: DEFAULT_PREFERENCES }),
     },
@@ -173,6 +173,14 @@ export default function ProfileScreen({ navigation }) {
             />
             <Text style={styles.settingHint}>Inicio te recomienda prácticas que quepan en este tiempo.</Text>
           </View>
+          <SettingsSwitchRow
+            title="Mezclar temas en los repasos"
+            description={user.preferences?.reviewOrder === 'priority'
+              ? 'Ahora los repasos van por urgencia: primero lo más atrasado.'
+              : 'Los repasos alternan vocabulario, gramática y demás, en vez de agrupar por tema.'}
+            value={user.preferences?.reviewOrder !== 'priority'}
+            onValueChange={(mixed) => savePreference({ reviewOrder: mixed ? 'interleaved' : 'priority' })}
+          />
           <SettingsSwitchRow
             title="Reducir animaciones"
             description={reduceMotion && !user.preferences?.reduceMotion

@@ -29,5 +29,5 @@ export const initialUser = {
   failedWords: {},
   learningProgress: { readings: {}, theory: {}, pronunciation: {} },
   activeLessonProgress: null,
-  preferences: { notificationsEnabled: false, hapticsEnabled: false, reduceMotion: false, sessionMinutes: null },
+  preferences: { notificationsEnabled: false, hapticsEnabled: false, reduceMotion: false, sessionMinutes: null, reviewOrder: 'interleaved' },
 };

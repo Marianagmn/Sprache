@@ -662,6 +662,85 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.Unauthorized, client.get("/api/auth/export").status)
     }
 
+    @Test
+    fun `reviews are graded as shown by the app and can be interleaved or by priority`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Mix","email":"mix-${UUID.randomUUID()}@example.com","password":"SecurePass123"}""")
+        }
+        val authHeader = "Bearer ${Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content}"
+        suspend fun fail(lessonId: String) {
+            val lesson = Json.parseToJsonElement(client.get("/api/lessons/$lessonId").bodyAsText()).jsonObject
+            lesson["questions"]!!.jsonArray.take(2).forEach { question ->
+                client.post("/api/progress/failed-word") {
+                    header(HttpHeaders.Authorization, authHeader)
+                    jsonBody("""{"question":$question,"correct":false}""")
+                }
+            }
+        }
+        // Dos palabras de vocabulario y después dos de gramática: por prioridad saldrían V V G G.
+        fail("vocabulary-basics")
+        fail("word-order-basics")
+        suspend fun reviewTerms(): List<String> = Json.parseToJsonElement(
+            client.get("/api/lessons/failed-words-review") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+        ).jsonObject["questions"]!!.jsonArray.map { question ->
+            (question.jsonObject["vocabulary"]?.jsonObject?.get("term") ?: question.jsonObject["word"])!!.jsonPrimitive.content
+        }
+        val interleaved = reviewTerms()
+        assertEquals(4, interleaved.size)
+        client.put("/api/auth/profile") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"preferences":{"reviewOrder":"priority"}}""")
+        }
+        val byPriority = reviewTerms()
+        assertEquals(listOf(byPriority[0], byPriority[2], byPriority[1], byPriority[3]), interleaved)
+        assertEquals(HttpStatusCode.BadRequest, client.put("/api/auth/profile") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"preferences":{"reviewOrder":"azar"}}""")
+        }.status)
+
+        // El reto de repaso aparece porque hay palabras por reforzar.
+        suspend fun challenges() = Json.parseToJsonElement(
+            client.get("/api/achievements") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+        ).jsonObject["weeklyChallenges"]!!.jsonArray.associate { it.jsonObject["id"]!!.jsonPrimitive.content to it.jsonObject }
+        assertEquals("false", challenges()["review-words"]!!["completed"]!!.jsonPrimitive.content)
+
+        // La app repasa solo dos palabras, en su propio orden: el servidor corrige exactamente esas.
+        suspend fun completeReview(terms: String, answers: String, key: String) = client.post("/api/lessons/failed-words-review/complete") {
+            header(HttpHeaders.Authorization, authHeader)
+            header("Idempotency-Key", key)
+            jsonBody("""{"durationSeconds":20,"reviewTerms":$terms,"answers":$answers}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, completeReview("""["palabra-ajena"]""", """["x"]""", "r0").status)
+        val firstVocabulary = Json.parseToJsonElement(client.get("/api/lessons/vocabulary-basics").bodyAsText())
+            .jsonObject["questions"]!!.jsonArray.first().jsonObject
+        val vocabularyTerm = (firstVocabulary["vocabulary"]?.jsonObject?.get("term") ?: firstVocabulary["word"])!!.jsonPrimitive.content
+        val done = completeReview(
+            """["ins Kino gehen","$vocabularyTerm"]""",
+            """["Ich gehe heute ins Kino","${firstVocabulary["answer"]!!.jsonPrimitive.content}"]""",
+            "r1",
+        )
+        assertEquals(HttpStatusCode.OK, done.status, done.bodyAsText())
+        val completion = Json.parseToJsonElement(done.bodyAsText()).jsonObject
+        assertEquals(2, completion["session"]!!.jsonObject["correctAnswers"]!!.jsonPrimitive.content.toInt())
+        assertEquals(2, completion["updatedUser"]!!.jsonObject["failedWords"]!!.jsonObject.size)
+        assertTrue(completion["unlockedAchievements"]!!.jsonArray.any { it.jsonObject["id"]!!.jsonPrimitive.content == "challenge-review-words" })
+        assertEquals("true", challenges()["review-words"]!!["completed"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `weekly challenges adapt to the daily goal and to last week`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Reto","email":"reto-${UUID.randomUUID()}@example.com","password":"SecurePass123","dailyGoalMinutes":30}""")
+        }
+        val authHeader = "Bearer ${Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content}"
+        val targets = Json.parseToJsonElement(
+            client.get("/api/achievements") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+        ).jsonObject["weeklyChallenges"]!!.jsonArray.associate {
+            it.jsonObject["id"]!!.jsonPrimitive.content to it.jsonObject["target"]!!.jsonPrimitive.content.toInt()
+        }
+        assertEquals(mapOf("practice-days" to 3, "completed-sessions" to 3, "practice-time" to 45, "new-words" to 5), targets)
+    }
+
     private fun withTestServer(
         databaseUrl: String = "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1",
         block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,

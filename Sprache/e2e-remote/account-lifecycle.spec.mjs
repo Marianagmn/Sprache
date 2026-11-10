@@ -168,7 +168,9 @@ test('los seis formatos de ejercicio se completan en pantalla y el servidor los 
     await page.getByRole('radio', { name: 'Filtrar por nivel: Todos los niveles' }).click();
     const card = page.getByRole('button', { name: new RegExp(`^${lesson.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`) }).first();
     if (!(await card.isVisible())) {
-      for (const more of await page.getByRole('button', { name: /^Mostrar las \d+ lecciones/ }).all()) await more.click();
+      // Al desplegar una sección su botón cambia de nombre, así que se pulsa siempre el primero que quede.
+      const more = page.getByRole('button', { name: /^Mostrar las \d+ lecciones/ });
+      while (await more.count() > 0) await more.first().click();
     }
     await card.click();
     await expect(page.getByText(`Pregunta 1 de ${lesson.questions.length}`).first()).toBeVisible();
@@ -277,4 +279,61 @@ test('la sesión se recupera al recargar, avisa sin conexión y se cierra si el 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Crear cuenta' })).toBeVisible();
   await expect(page.getByText(/Hola, Sesión/)).toHaveCount(0);
+});
+
+test('un repaso de palabras falladas se corrige en el servidor tal como se mostró y completa su reto', async ({ page, request }) => {
+  const { email, token } = await registerThroughApi(request, 'Repaso');
+  const auth = { headers: { Authorization: `Bearer ${token}` } };
+  const vocabulary = (await (await request.get(`${API}/lessons/vocabulary-basics`)).json()).questions.slice(0, 2);
+  const grammar = (await (await request.get(`${API}/lessons/by-activity/grammar-articles`)).json()).questions
+    .filter((question) => (question.type || 'multiple-choice') === 'multiple-choice').slice(0, 2);
+  expect(grammar).toHaveLength(2);
+  for (const question of [...vocabulary, ...grammar]) {
+    expect((await request.post(`${API}/progress/failed-word`, { ...auth, data: { question, correct: false } })).ok()).toBeTruthy();
+  }
+
+  await signIn(page, email);
+  // El orden de repaso es un ajuste guardado en el servidor.
+  await page.getByRole('tab', { name: /Perfil/ }).click();
+  const mixSwitch = page.getByRole('switch', { name: 'Mezclar temas en los repasos' }).first();
+  await expect(mixSwitch).toBeChecked();
+  await mixSwitch.click();
+  await expect.poll(async () => (await (await request.get(`${API}/auth/me`, auth)).json()).user.preferences.reviewOrder).toBe('priority');
+  await mixSwitch.click();
+  await expect.poll(async () => (await (await request.get(`${API}/auth/me`, auth)).json()).user.preferences.reviewOrder).toBe('interleaved');
+
+  await page.getByRole('tab', { name: /Inicio/ }).click();
+  await page.getByRole('button', { name: /Practica tus errores/ }).click();
+  const pending = [...vocabulary, ...grammar];
+  const shownOrder = [];
+  for (let index = 0; index < 4; index += 1) {
+    await expect(page.getByText(`Pregunta ${index + 1} de 4`).last()).toBeVisible();
+    let current = null;
+    for (const question of pending) {
+      if (await page.getByRole('heading', { name: question.word, exact: true }).isVisible()) current = question;
+    }
+    expect(current, `pregunta ${index + 1} reconocible`).not.toBeNull();
+    pending.splice(pending.indexOf(current), 1);
+    shownOrder.push(vocabulary.includes(current) ? 'V' : 'G');
+    await page.getByRole('radio', { name: current.answer, exact: true }).click();
+    await checkAndContinue(page);
+  }
+  // Con el intercalado activo las categorías se alternan en pantalla.
+  expect(shownOrder.join('')).toMatch(/^(VGVG|GVGV)$/);
+  await expect(page.getByText('100%')).toBeVisible();
+  await expect(page.getByText(/Reto completado: Segunda oportunidad/)).toBeVisible();
+  await page.getByRole('button', { name: 'Volver' }).click();
+
+  const user = (await (await request.get(`${API}/auth/me`, auth)).json()).user;
+  expect(user.sessions).toHaveLength(1);
+  expect(user.sessions[0].activityId).toBe('failed-words-review');
+  expect(user.sessions[0].correctAnswers).toBe(4);
+  expect(Object.keys(user.failedWords)).toHaveLength(0);
+  const challenges = (await (await request.get(`${API}/achievements`, auth)).json()).weeklyChallenges;
+  expect(challenges.find((challenge) => challenge.id === 'review-words').completed).toBe(true);
+  // Progreso muestra los mismos retos que calcula el servidor.
+  await page.getByRole('tab', { name: /Progreso/ }).click();
+  for (const challenge of challenges) {
+    await expect(page.getByText(challenge.description, { exact: true })).toBeVisible();
+  }
 });

@@ -52,7 +52,7 @@ export default function ProgressScreen({ navigation }) {
           totalSessions={user.totalSessions || 0}
         />
 
-        <AchievementPanel sessions={user.sessions} />
+        <AchievementPanel sessions={user.sessions} profile={user} />
 
         <Text style={styles.sectionTitle} accessibilityRole="header">Lecturas y teoría</Text>
         <View style={styles.learningCard}>

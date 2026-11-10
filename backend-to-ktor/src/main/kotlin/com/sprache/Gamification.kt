@@ -134,12 +134,34 @@ internal fun achievements(sessions: List<JsonObject>, zone: ZoneId): List<JsonOb
 
 internal fun weekStart(today: LocalDate): LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
-internal fun weeklyChallenges(sessions: List<JsonObject>, today: LocalDate, zone: ZoneId): List<JsonObject> {
+private val REVIEW_ACTIVITY_IDS = setOf("spaced-review", "failed-words-review")
+
+/**
+ * Retos de la semana, personalizados con reglas simples y explicables (deben coincidir con
+ * `getWeeklyChallenges` en la app):
+ * - días y prácticas: un paso más que la semana anterior, entre 3 y 5 días y entre 3 y 7 prácticas;
+ * - tiempo: 1,5 veces la meta diaria, entre 15 y 90 minutos;
+ * - repaso: solo aparece si hay palabras por reforzar (o ya se repasó esta semana).
+ * Los objetivos dependen de la semana anterior y del perfil, así que no cambian durante la semana.
+ */
+internal fun weeklyChallenges(
+    sessions: List<JsonObject>,
+    today: LocalDate,
+    zone: ZoneId,
+    profile: JsonObject? = null,
+): List<JsonObject> {
     val monday = weekStart(today)
-    val sunday = monday.plusDays(6)
-    val weekly = sessions.filter { session ->
-        sessionDate(session, zone)?.let { !it.isBefore(monday) && !it.isAfter(sunday) } == true
-    }
+    fun inWeek(session: JsonObject, start: LocalDate) =
+        sessionDate(session, zone)?.let { !it.isBefore(start) && it.isBefore(start.plusDays(7)) } == true
+    val weekly = sessions.filter { inWeek(it, monday) }
+    val previous = sessions.filter { inWeek(it, monday.minusDays(7)) }
+    val dailyGoal = (profile?.intOrNull("dailyGoalMinutes") ?: profile?.intOrNull("dailyGoal") ?: 10).coerceIn(1, 240)
+    val daysTarget = (previous.mapNotNull { sessionDate(it, zone) }.distinct().size + 1).coerceIn(3, 5)
+    val sessionsTarget = (previous.size + 1).coerceIn(3, 7)
+    val minutesTarget = ((dailyGoal * 3 + 1) / 2).coerceIn(15, 90)
+    val reviewsDone = weekly.count { it.stringOrNull("activityId") in REVIEW_ACTIVITY_IDS }
+    val hasWordsToReview = profile?.objectOrEmpty("failedWords")?.isNotEmpty() == true
+
     fun challenge(id: String, title: String, description: String, current: Int, target: Int) = buildJsonObject {
         put("id", JsonPrimitive(id))
         put("title", JsonPrimitive(title))
@@ -149,13 +171,16 @@ internal fun weeklyChallenges(sessions: List<JsonObject>, today: LocalDate, zone
         put("target", JsonPrimitive(target))
         put("completed", JsonPrimitive(current >= target))
     }
-    return listOf(
-        challenge("practice-days", "Ritmo propio", "Practica en 3 días distintos",
-            weekly.mapNotNull { sessionDate(it, zone) }.distinct().size, 3),
-        challenge("completed-sessions", "Pequeños pasos", "Completa 3 prácticas", weekly.size, 3),
-        challenge("practice-time", "Tiempo para ti", "Dedica 15 minutos a practicar",
-            weekly.sumOf { it.seconds() } / 60, 15),
+    return listOfNotNull(
+        challenge("practice-days", "Ritmo propio", "Practica en $daysTarget días distintos",
+            weekly.mapNotNull { sessionDate(it, zone) }.distinct().size, daysTarget),
+        challenge("completed-sessions", "Pequeños pasos", "Completa $sessionsTarget prácticas", weekly.size, sessionsTarget),
+        challenge("practice-time", "Tiempo para ti", "Dedica $minutesTarget minutos a practicar",
+            weekly.sumOf { it.seconds() } / 60, minutesTarget),
         challenge("new-words", "Nuevas palabras", "Aprende 5 palabras distintas", learnedWordCount(weekly), 5),
+        if (hasWordsToReview || reviewsDone > 0) {
+            challenge("review-words", "Segunda oportunidad", "Haz un repaso de tus palabras", reviewsDone, 1)
+        } else null,
     )
 }
 
@@ -165,6 +190,7 @@ internal fun newlyUnlockedNotices(
     after: List<JsonObject>,
     today: LocalDate,
     zone: ZoneId,
+    profile: JsonObject? = null,
 ): List<JsonObject> {
     fun unlockedIds(items: List<JsonObject>, flag: String) =
         items.filter { it.booleanOrNull(flag) == true }.mapNotNull { it.stringOrNull("id") }.toSet()
@@ -180,8 +206,8 @@ internal fun newlyUnlockedNotices(
                 put("icon", JsonPrimitive(badge.string("icon")))
             }
         }
-    val previousChallenges = unlockedIds(weeklyChallenges(before, today, zone), "completed")
-    val challengeNotices = weeklyChallenges(after, today, zone)
+    val previousChallenges = unlockedIds(weeklyChallenges(before, today, zone, profile), "completed")
+    val challengeNotices = weeklyChallenges(after, today, zone, profile)
         .filter { it.booleanOrNull("completed") == true && it.stringOrNull("id") !in previousChallenges }
         .map { challenge ->
             buildJsonObject {
@@ -247,4 +273,19 @@ internal fun deriveMascot(user: JsonObject, sessions: List<JsonObject>, today: L
         put("learningDayKeys", JsonArray(learningDays.map(::JsonPrimitive)))
         put("totalLearningDays", JsonPrimitive(maxOf(user.intOrNull("totalLearningDays") ?: 0, learningDays.size)))
     }
+}
+
+
+/**
+ * Intercala elementos de distintas categorías por turnos, respetando la prioridad dentro de cada
+ * una: A1 A2 B1 A3 → A1 B1 A2 A3. Misma regla que `interleaveByCategory` en la app.
+ */
+internal fun <T> interleaveByCategory(items: List<T>, category: (T) -> String): List<T> {
+    val groups = LinkedHashMap<String, ArrayDeque<T>>()
+    items.forEach { groups.getOrPut(category(it)) { ArrayDeque() }.addLast(it) }
+    val result = ArrayList<T>(items.size)
+    while (groups.values.any { it.isNotEmpty() }) {
+        groups.values.forEach { queue -> queue.removeFirstOrNull()?.let(result::add) }
+    }
+    return result
 }

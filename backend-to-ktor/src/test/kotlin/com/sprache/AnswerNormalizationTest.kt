@@ -99,4 +99,34 @@ class AnswerNormalizationTest {
         assertEquals(null, tokens.emailFromToken(TokenService("otra-clave-distinta-de-mas-de-32-caracteres", "sprache-test", 60).issue("ada@example.com")))
         assertEquals(null, tokens.emailFromToken("no-es-un-jwt"))
     }
+
+    @Test
+    fun `personal weekly targets follow last week and never exceed their limits`() {
+        val zone = java.time.ZoneId.of("UTC")
+        val today = java.time.LocalDate.of(2026, 10, 15) // jueves; la semana empieza el lunes 12
+        fun session(day: Int, activity: String = "vocabulary") = buildJsonObject {
+            put("activityId", JsonPrimitive(activity))
+            put("completedAt", JsonPrimitive("2026-10-%02dT12:00:00Z".format(day)))
+            put("durationSeconds", JsonPrimitive(600))
+        }
+        fun targets(sessions: List<JsonObject>, profile: JsonObject? = null) =
+            weeklyChallenges(sessions, today, zone, profile).associate { it.string("id") to it.intOrNull("target") }
+
+        assertEquals(mapOf("practice-days" to 3, "completed-sessions" to 3, "practice-time" to 15, "new-words" to 5), targets(emptyList()))
+        // Semana anterior: 4 días y 5 prácticas → un paso más, con tope de 5 días y 7 prácticas.
+        val lastWeek = listOf(session(5), session(6), session(7), session(8), session(8))
+        assertEquals(5, targets(lastWeek)["practice-days"])
+        assertEquals(6, targets(lastWeek)["completed-sessions"])
+        val busyWeek = (5..11).flatMap { listOf(session(it), session(it)) }
+        assertEquals(5, targets(busyWeek)["practice-days"])
+        assertEquals(7, targets(busyWeek)["completed-sessions"])
+        // Los objetivos no cambian al practicar esta semana.
+        assertEquals(targets(lastWeek), targets(lastWeek + session(12) + session(13)))
+        fun goal(minutes: Int) = buildJsonObject { put("dailyGoalMinutes", JsonPrimitive(minutes)) }
+        assertEquals(listOf(15, 15, 30, 45, 90), listOf(5, 10, 20, 30, 240).map { targets(emptyList(), goal(it))["practice-time"] })
+        val withMistakes = buildJsonObject { put("failedWords", buildJsonObject { put("haus", buildJsonObject { }) }) }
+        assertEquals(1, targets(emptyList(), withMistakes)["review-words"])
+        assertEquals(1, targets(listOf(session(13, "spaced-review")))["review-words"])
+        assertEquals(listOf("a1", "b1", "a2", "a3"), interleaveByCategory(listOf("a1", "a2", "b1", "a3")) { it.take(1) })
+    }
 }

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
-import { getLessonByActivityId } from '../services/lessonService';
+import { getLessonByActivityId, getReviewTerms } from '../services/lessonService';
 import {
   buildLessonCompletion,
   getCorrectAnswerFeedback,
@@ -293,6 +293,8 @@ function LessonSession({ navigation, route, lesson, isRemoteLesson, lessonLoadEr
               durationSeconds,
             ),
             completionId: completionId.current,
+            // En los repasos el servidor corrige las palabras que se mostraron, en este mismo orden.
+            ...(route.params?.reviewLesson ? { reviewTerms: getReviewTerms(lesson) } : {}),
           };
         }
         const completion = completionPayload.current;
@@ -320,7 +322,7 @@ function LessonSession({ navigation, route, lesson, isRemoteLesson, lessonLoadEr
           practiceMinutes: Math.floor((completion.durationSeconds || 0) / 60),
           celebrations: [
             sessionNotice,
-            ...(updatedUser.unlockedAchievements ?? getNewlyUnlockedAchievements(previousSessions, updatedUser.sessions)),
+            ...(updatedUser.unlockedAchievements ?? getNewlyUnlockedAchievements(previousSessions, updatedUser.sessions, new Date(), user)),
           ],
         });
         setFinished(true);

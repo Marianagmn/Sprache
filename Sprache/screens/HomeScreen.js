@@ -63,6 +63,8 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.sectionTitle} accessibilityRole="header">
           {practice.kind === 'resume'
             ? 'Retoma tu lección'
+            : practice.kind === 'reinforce'
+              ? 'Refuerza antes de seguir'
             : practice.kind === 'spaced-review'
               ? 'Tu repaso pendiente'
               : practice.kind === 'learning-path'
@@ -78,6 +80,19 @@ export default function HomeScreen({ navigation }) {
           iconName={practice.iconName}
           onPress={() => navigation.navigate('Lesson', practice.navigationParams)}
         />
+
+        {practice.stretch && (
+          <View>
+            <Text style={styles.sectionTitle} accessibilityRole="header">¿Con ganas de más?</Text>
+            <RecommendationCard
+              title={practice.stretch.title}
+              description={practice.stretch.description}
+              time={practice.stretch.time}
+              iconName="trophy-outline"
+              onPress={() => navigation.navigate('Lesson', practice.stretch.navigationParams)}
+            />
+          </View>
+        )}
 
         {failedWordsLesson && (
           <View>

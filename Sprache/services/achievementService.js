@@ -12,12 +12,8 @@ export const XP_RULES = {
   perLevel: 100,
 };
 
-const WEEKLY_CHALLENGES = [
-  { id: 'practice-days', title: 'Ritmo propio', description: 'Practica en 3 días distintos', target: 3 },
-  { id: 'completed-sessions', title: 'Pequeños pasos', description: 'Completa 3 prácticas', target: 3 },
-  { id: 'practice-time', title: 'Tiempo para ti', description: 'Dedica 15 minutos a practicar', target: 15 },
-  { id: 'new-words', title: 'Nuevas palabras', description: 'Aprende 5 palabras distintas', target: 5 },
-];
+const REVIEW_ACTIVITY_IDS = new Set(['spaced-review', 'failed-words-review']);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 function validSessions(sessions) {
   return (Array.isArray(sessions) ? sessions : []).filter((session) => (
@@ -85,19 +81,30 @@ export function getExperience(sessions = []) {
   };
 }
 
-export function getWeeklyChallenges(sessions = [], now = new Date()) {
+/**
+ * Retos de la semana, personalizados con reglas simples y explicables (deben coincidir con
+ * `weeklyChallenges` en backend-to-ktor/.../Gamification.kt):
+ * - días y prácticas: un paso más que la semana anterior, entre 3 y 5 días y entre 3 y 7 prácticas;
+ * - tiempo: 1,5 veces la meta diaria, entre 15 y 90 minutos;
+ * - repaso: solo aparece si hay palabras por reforzar (o ya se repasó esta semana).
+ * Los objetivos dependen de la semana anterior y del perfil, así que no cambian durante la semana.
+ */
+export function getWeeklyChallenges(sessions = [], now = new Date(), profile = {}) {
   const valid = validSessions(sessions);
   const week = getWeeklyActivity(valid, now);
-  const activeDays = week.filter((day) => day.sessions > 0).length;
+  const previousWeekDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7, 12);
+  const previousWeek = getWeeklyActivity(valid, previousWeekDay);
   const weekDates = new Set(week.map((day) => day.date));
   let completedSessions = 0;
   let practicedSeconds = 0;
+  let reviewsDone = 0;
   const learnedTerms = new Set();
 
   valid.forEach((session) => {
     if (!weekDates.has(sessionDateKey(session))) return;
 
     completedSessions += 1;
+    if (REVIEW_ACTIVITY_IDS.has(session.activityId)) reviewsDone += 1;
     practicedSeconds += Number.isFinite(session.durationSeconds) ? Math.max(0, session.durationSeconds) : 0;
     (session.learnedWords || []).forEach((word) => {
       const term = typeof word === 'string' ? word : word?.term;
@@ -105,21 +112,30 @@ export function getWeeklyChallenges(sessions = [], now = new Date()) {
     });
   });
 
-  const values = {
-    'practice-days': activeDays,
-    'completed-sessions': completedSessions,
-    'practice-time': Math.floor(practicedSeconds / 60),
-    'new-words': learnedTerms.size,
-  };
+  const dailyGoal = clamp(Number.isFinite(profile?.dailyGoal) ? profile.dailyGoal : (profile?.dailyGoalMinutes ?? 10), 1, 240);
+  const daysTarget = clamp(previousWeek.filter((day) => day.sessions > 0).length + 1, 3, 5);
+  const sessionsTarget = clamp(previousWeek.reduce((total, day) => total + day.sessions, 0) + 1, 3, 7);
+  const minutesTarget = clamp(Math.floor((dailyGoal * 3 + 1) / 2), 15, 90);
+  const hasWordsToReview = Object.keys(profile?.failedWords || {}).length > 0;
 
-  return WEEKLY_CHALLENGES.map((challenge) => ({
+  const challenges = [
+    { id: 'practice-days', title: 'Ritmo propio', description: `Practica en ${daysTarget} días distintos`, target: daysTarget, value: week.filter((day) => day.sessions > 0).length },
+    { id: 'completed-sessions', title: 'Pequeños pasos', description: `Completa ${sessionsTarget} prácticas`, target: sessionsTarget, value: completedSessions },
+    { id: 'practice-time', title: 'Tiempo para ti', description: `Dedica ${minutesTarget} minutos a practicar`, target: minutesTarget, value: Math.floor(practicedSeconds / 60) },
+    { id: 'new-words', title: 'Nuevas palabras', description: 'Aprende 5 palabras distintas', target: 5, value: learnedTerms.size },
+  ];
+  if (hasWordsToReview || reviewsDone > 0) {
+    challenges.push({ id: 'review-words', title: 'Segunda oportunidad', description: 'Haz un repaso de tus palabras', target: 1, value: reviewsDone });
+  }
+
+  return challenges.map(({ value, ...challenge }) => ({
     ...challenge,
-    progress: Math.min(values[challenge.id], challenge.target),
-    completed: values[challenge.id] >= challenge.target,
+    progress: Math.min(value, challenge.target),
+    completed: value >= challenge.target,
   }));
 }
 
-export function getNewlyUnlockedAchievements(previousSessions = [], currentSessions = [], now = new Date()) {
+export function getNewlyUnlockedAchievements(previousSessions = [], currentSessions = [], now = new Date(), profile = {}) {
   const previousBadges = new Set(
     getAchievements(previousSessions).filter((badge) => badge.earned).map((badge) => badge.id),
   );
@@ -133,9 +149,9 @@ export function getNewlyUnlockedAchievements(previousSessions = [], currentSessi
     }));
 
   const previousChallenges = new Set(
-    getWeeklyChallenges(previousSessions, now).filter((challenge) => challenge.completed).map((challenge) => challenge.id),
+    getWeeklyChallenges(previousSessions, now, profile).filter((challenge) => challenge.completed).map((challenge) => challenge.id),
   );
-  const newChallenges = getWeeklyChallenges(currentSessions, now)
+  const newChallenges = getWeeklyChallenges(currentSessions, now, profile)
     .filter((challenge) => challenge.completed && !previousChallenges.has(challenge.id))
     .map((challenge) => ({
       id: `challenge-${challenge.id}`,

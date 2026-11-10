@@ -154,6 +154,11 @@ private fun validatedPreferences(preferences: JsonObject): JsonObject = buildJso
             put(key, JsonPrimitive(flag))
         }
     }
+    preferences["reviewOrder"]?.let { value ->
+        val order = (value as? JsonPrimitive)?.contentOrNull?.takeIf { it in setOf("interleaved", "priority") }
+            ?: throw badRequest("reviewOrder debe ser interleaved o priority.")
+        put("reviewOrder", JsonPrimitive(order))
+    }
     preferences["sessionMinutes"]?.let { value ->
         if (value is JsonNull) {
             put("sessionMinutes", JsonNull)
@@ -204,6 +209,30 @@ internal fun Route.catalogRoutes(content: ContentCatalog) {
 private const val SPACED_REVIEW = "spaced-review"
 private const val FAILED_WORDS_REVIEW = "failed-words-review"
 
+private fun termOf(question: JsonObject): String? =
+    (question.nestedString("vocabulary", "term") ?: question.stringOrNull("word"))?.trim()?.lowercase(Locale.ROOT)
+
+private fun catalogQuestionFor(term: String, content: ContentCatalog): JsonObject? =
+    content.questions.firstOrNull { question ->
+        question.stringOrNull("word").equals(term, true) || question.nestedString("vocabulary", "term").equals(term, true)
+    }
+
+/** Categoría de la actividad a la que pertenece la pregunta; sirve para intercalar los repasos. */
+private fun categoryOf(question: JsonObject, content: ContentCatalog): String {
+    val id = question.stringOrNull("id")
+    val term = termOf(question)
+    val lesson = content.lessons.firstOrNull { lesson ->
+        lesson.objectList("questions").any { it.stringOrNull("id") == id || (term != null && termOf(it) == term) }
+    }
+    return content.activities.firstOrNull { it.stringOrNull("id") == lesson?.stringOrNull("activityId") }?.stringOrNull("category")
+        ?: question.stringOrNull("type") ?: "multiple-choice"
+}
+
+/** `preferences.reviewOrder`: "interleaved" (por defecto) alterna categorías; "priority" deja primero lo más urgente. */
+private fun orderReview(questions: List<JsonObject>, user: JsonObject, content: ContentCatalog): List<JsonObject> =
+    if (user.objectOrEmpty("preferences").stringOrNull("reviewOrder") == "priority") questions
+    else interleaveByCategory(questions) { categoryOf(it, content) }
+
 /** Hasta 5 palabras cuyo repaso espaciado ya venció, de la más atrasada a la más reciente. */
 private fun spacedReviewQuestions(user: JsonObject, content: ContentCatalog, now: Instant): List<JsonObject> =
     user.objectOrEmpty("wordProgress").entries
@@ -213,10 +242,7 @@ private fun spacedReviewQuestions(user: JsonObject, content: ContentCatalog, now
         }
         .sortedBy { (it.value as? JsonObject)?.stringOrNull("nextReviewAt") ?: "" }
         .mapNotNull { (term, _) ->
-            content.questions.firstOrNull { question ->
-                question.stringOrNull("word").equals(term, true) ||
-                    question.nestedString("vocabulary", "term").equals(term, true)
-            }?.withFields(buildJsonObject { put("id", JsonPrimitive("review-$term")) })
+            catalogQuestionFor(term, content)?.withFields(buildJsonObject { put("id", JsonPrimitive("review-$term")) })
         }
         .take(5)
 
@@ -230,8 +256,28 @@ private fun failedWordsQuestions(user: JsonObject): List<JsonObject> =
         }
         .take(10)
 
-private fun reviewLesson(id: String, user: JsonObject, content: ContentCatalog): JsonObject {
-    val questions = if (id == SPACED_REVIEW) spacedReviewQuestions(user, content, Instant.now()) else failedWordsQuestions(user)
+/**
+ * Preguntas de un repaso. Si la app indica `reviewTerms` (las palabras que mostró, en su orden),
+ * se corrige exactamente ese repaso: cada palabra debe pertenecer al progreso del usuario.
+ */
+private fun reviewLesson(id: String, user: JsonObject, content: ContentCatalog, reviewTerms: List<String>? = null): JsonObject {
+    val questions = when {
+        reviewTerms != null -> {
+            if (reviewTerms.isEmpty() || reviewTerms.size > 20) throw badRequest("reviewTerms debe tener entre 1 y 20 palabras.")
+            val source = user.objectOrEmpty(if (id == SPACED_REVIEW) "wordProgress" else "failedWords")
+            reviewTerms.map { rawTerm ->
+                val key = rawTerm.trim().lowercase(Locale.ROOT)
+                val question = if (id == SPACED_REVIEW) {
+                    catalogQuestionFor(key, content).takeIf { key in source }
+                } else {
+                    source.objectOrEmpty(key)["question"] as? JsonObject
+                }
+                question ?: throw badRequest("La palabra «$rawTerm» no forma parte de tus repasos.")
+            }
+        }
+        id == SPACED_REVIEW -> orderReview(spacedReviewQuestions(user, content, Instant.now()), user, content)
+        else -> orderReview(failedWordsQuestions(user), user, content)
+    }
     return buildJsonObject {
         put("id", JsonPrimitive(id))
         put("title", JsonPrimitive(if (id == SPACED_REVIEW) "Repaso de palabras" else "Repasar palabras"))
@@ -342,7 +388,10 @@ internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, 
             ) { userBefore ->
                 val now = Instant.now()
                 val lesson = when (lessonId) {
-                    SPACED_REVIEW, FAILED_WORDS_REVIEW -> reviewLesson(lessonId, userBefore, content)
+                    SPACED_REVIEW, FAILED_WORDS_REVIEW -> reviewLesson(
+                        lessonId, userBefore, content,
+                        (body["reviewTerms"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
+                    )
                     else -> content.lessons.firstOrNull { it.stringOrNull("id") == lessonId }
                         ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró la lección.")
                 }
@@ -393,7 +442,7 @@ internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, 
                     put("xpGained", JsonPrimitive(calculateXp(sessionsAfter) - calculateXp(sessionsBefore)))
                     put("experience", experienceSummary(sessionsAfter))
                     put("unlockedAchievements", JsonArray(
-                        newlyUnlockedNotices(sessionsBefore, sessionsAfter, now.atZone(zone).toLocalDate(), zone),
+                        newlyUnlockedNotices(sessionsBefore, sessionsAfter, now.atZone(zone).toLocalDate(), zone, userBefore),
                     ))
                 })
                 IdempotentUserMutation(updated, responseJson)
@@ -546,7 +595,7 @@ internal fun Route.achievementRoutes(database: UserRepository, tokens: TokenServ
         call.respond(buildJsonObject {
             put("experience", experienceSummary(sessions))
             put("achievements", JsonArray(achievements(sessions, zone)))
-            put("weeklyChallenges", JsonArray(weeklyChallenges(sessions, Instant.now().atZone(zone).toLocalDate(), zone)))
+            put("weeklyChallenges", JsonArray(weeklyChallenges(sessions, Instant.now().atZone(zone).toLocalDate(), zone, user)))
         })
     }
 }

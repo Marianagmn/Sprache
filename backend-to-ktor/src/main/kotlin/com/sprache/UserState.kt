@@ -56,6 +56,7 @@ internal fun newUser(
             put("hapticsEnabled", JsonPrimitive(false))
             put("reduceMotion", JsonPrimitive(false))
             put("sessionMinutes", JsonNull)
+            put("reviewOrder", JsonPrimitive("interleaved"))
         })
         put("timezone", JsonPrimitive(timezone ?: "UTC"))
         put("createdAt", JsonPrimitive(Instant.now().toString()))
@@ -91,6 +92,7 @@ internal fun migrateUser(user: JsonObject): JsonObject {
         put("hapticsEnabled", JsonPrimitive(false))
         put("reduceMotion", JsonPrimitive(false))
         put("sessionMinutes", JsonNull)
+        put("reviewOrder", JsonPrimitive("interleaved"))
     }
     return user.withFields(buildJsonObject {
         put("schemaVersion", JsonPrimitive(USER_SCHEMA_VERSION))

@@ -1,4 +1,5 @@
 import { getActivityMinutes, getRecommendedActivity } from './activityService.js';
+import { getActivityById } from '../data/Activities.js';
 import {
   getFailedWordsReviewLesson,
   getLessonByActivityId,
@@ -16,6 +17,29 @@ export const SESSION_TIME_OPTIONS = [
   { value: null, label: 'Sin límite' },
 ];
 
+const ADAPTIVE_WINDOW = 3;
+
+/**
+ * Señal de dificultad a partir de las últimas prácticas con preguntas:
+ * - 'reinforce': en las 3 últimas se acertó menos del 60 % en conjunto → conviene afianzar;
+ * - 'stretch': en las 3 últimas se acertó al menos el 90 % en cada una → se puede subir el reto;
+ * - 'steady': en cualquier otro caso (o con menos de 3 prácticas).
+ */
+export function getDifficultySignal(sessions = []) {
+  const recent = (Array.isArray(sessions) ? sessions : [])
+    .filter((session) => Number.isFinite(session?.totalQuestions) && session.totalQuestions > 0)
+    .slice(-ADAPTIVE_WINDOW);
+  const total = recent.reduce((sum, session) => sum + session.totalQuestions, 0);
+  const correct = recent.reduce((sum, session) => sum + Math.max(0, session.correctAnswers || 0), 0);
+  const accuracy = total > 0 ? correct / total : null;
+  let level = 'steady';
+  if (recent.length >= ADAPTIVE_WINDOW) {
+    if (accuracy < 0.6) level = 'reinforce';
+    else if (recent.every((session) => (session.correctAnswers || 0) / session.totalQuestions >= 0.9)) level = 'stretch';
+  }
+  return { level, accuracy: accuracy === null ? null : Math.round(accuracy * 100), sessions: recent.length, recent };
+}
+
 export function getSessionMinutes(user = {}) {
   const minutes = user.preferences?.sessionMinutes;
   return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
@@ -26,12 +50,14 @@ export function getHomePracticeState(user = {}) {
   const activeLessonProgress = user.activeLessonProgress;
   const wordProgress = user.wordProgress || {};
   const failedWords = user.failedWords || {};
+  const reviewOrder = user.preferences?.reviewOrder === 'priority' ? 'priority' : 'interleaved';
+  const difficulty = getDifficultySignal(sessions);
   const spacedReviewLesson = activeLessonProgress?.activityId === 'spaced-review'
-    ? activeLessonProgress.reviewLesson || getSpacedReviewLesson(wordProgress)
-    : getSpacedReviewLesson(wordProgress);
+    ? activeLessonProgress.reviewLesson || getSpacedReviewLesson(wordProgress, new Date(), 5, reviewOrder)
+    : getSpacedReviewLesson(wordProgress, new Date(), 5, reviewOrder);
   const failedWordsLesson = activeLessonProgress?.activityId === 'failed-words-review'
-    ? activeLessonProgress.reviewLesson || getFailedWordsReviewLesson(failedWords)
-    : getFailedWordsReviewLesson(failedWords);
+    ? activeLessonProgress.reviewLesson || getFailedWordsReviewLesson(failedWords, 10, reviewOrder)
+    : getFailedWordsReviewLesson(failedWords, 10, reviewOrder);
   const activeLesson = activeLessonProgress?.activityId === 'spaced-review'
     ? spacedReviewLesson
     : activeLessonProgress?.activityId === 'failed-words-review'
@@ -72,6 +98,57 @@ export function getHomePracticeState(user = {}) {
     };
   }
 
+  // Dificultad adaptativa: si las últimas prácticas costaron, primero se afianza lo fallado.
+  if (difficulty.level === 'reinforce') {
+    const reason = `En tus últimas ${difficulty.sessions} prácticas acertaste el ${difficulty.accuracy} %.`;
+    if (failedWordsLesson) {
+      const count = failedWordsLesson.questions.length;
+      return {
+        kind: 'reinforce',
+        title: 'Afianza lo que costó',
+        description: `${reason} Repasa ${count === 1 ? 'la palabra que falló' : `las ${count} palabras que fallaron`} antes de seguir avanzando.`,
+        time: '',
+        iconName: 'refresh',
+        activityId: failedWordsLesson.activityId,
+        lesson: failedWordsLesson,
+        navigationParams: { activityId: failedWordsLesson.activityId, reviewLesson: failedWordsLesson },
+        difficulty,
+        failedWordsLesson: null,
+      };
+    }
+    const hardest = [...difficulty.recent].reverse()
+      .filter((session) => session.correctAnswers / session.totalQuestions < 0.6)
+      .map((session) => getActivityById(session.activityId))
+      .find((activity) => activity && getLessonByActivityId(activity.id));
+    if (hardest) {
+      return {
+        kind: 'reinforce',
+        title: hardest.title,
+        description: `${reason} Repetir esta práctica te ayudará a afianzarla antes de seguir.`,
+        time: hardest.time,
+        iconName: hardest.iconName,
+        activityId: hardest.id,
+        lesson: getLessonByActivityId(hardest.id),
+        navigationParams: { activityId: hardest.id },
+        difficulty,
+        failedWordsLesson,
+      };
+    }
+  }
+
+  // Y si van sobradas, se ofrece además el reto del nivel (sin quitar la recomendación habitual).
+  const completedIds = new Set(sessions.map((session) => session.activityId));
+  const currentLevel = learningPath.levels.find((level) => level.code === (nextPathLesson?.levelCode || learningPath.recommendedLevel));
+  const challengeLesson = difficulty.level === 'stretch'
+    ? (currentLevel?.lessons || []).find((lesson) => lesson.id.startsWith('challenge-') && !completedIds.has(lesson.id) && getLessonByActivityId(lesson.id))
+    : null;
+  const stretch = challengeLesson ? {
+    title: challengeLesson.title,
+    description: `Tus últimas ${difficulty.sessions} prácticas salieron casi perfectas. Si te apetece algo más exigente, prueba el reto de ${currentLevel.code}.`,
+    time: challengeLesson.time,
+    navigationParams: { activityId: challengeLesson.id },
+  } : null;
+
   if (hasReview) {
     return {
       kind: 'spaced-review',
@@ -89,6 +166,8 @@ export function getHomePracticeState(user = {}) {
   if (hasPathLesson) {
     return {
       kind: 'learning-path',
+      difficulty,
+      stretch,
       title: nextPathLesson.title,
       description: `Es el siguiente paso de tu ruta de nivel ${nextPathLesson.levelCode}. ${nextPathLesson.time}`,
       time: nextPathLesson.time,
@@ -105,6 +184,8 @@ export function getHomePracticeState(user = {}) {
     const fits = recommendation.fitsAvailableTime !== false;
     return {
       kind: 'time-fit',
+      difficulty,
+      stretch,
       title: recommendation.title,
       description: fits
         ? `Cabe en tus ${sessionMinutes} min. ${nextPathLesson ? `Tu ruta sigue con “${nextPathLesson.title}” (${nextPathLesson.time}) cuando tengas más tiempo.` : recommendation.description}`
@@ -121,6 +202,8 @@ export function getHomePracticeState(user = {}) {
 
   return {
     kind: 'recommendation',
+    difficulty,
+    stretch,
     title: recommendation.title,
     description: recommendation.description,
     time: recommendation.time,
