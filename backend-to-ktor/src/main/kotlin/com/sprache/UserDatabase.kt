@@ -6,16 +6,14 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
 
-data class UserRecord(val email: String, val passwordHash: String, val user: JsonObject, val version: Long = 0)
-
 class UserDatabase(
     private val jdbcUrl: String,
     private val username: String,
     private val password: String,
-) {
+) : UserRepository {
     private val lock = Any()
 
-    fun initialize() {
+    override fun initialize() {
         DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
             connection.createStatement().use { statement ->
                 statement.executeUpdate(
@@ -51,11 +49,11 @@ class UserDatabase(
         }
     }
 
-    fun findByEmail(email: String): UserRecord? = synchronized(lock) {
+    override fun findByEmail(email: String): UserRecord? = synchronized(lock) {
         connection().use { connection -> connection.readUser(email) }
     }
 
-    fun create(email: String, passwordHash: String, user: JsonObject) = synchronized(lock) {
+    override fun create(email: String, passwordHash: String, user: JsonObject) = synchronized(lock) {
         connection().use { connection ->
             connection.prepareStatement(
                 "INSERT INTO users (email, password_hash, user_json) VALUES (?, ?, ?)",
@@ -79,7 +77,7 @@ class UserDatabase(
         }
     }
 
-    fun update(email: String, transform: (JsonObject) -> JsonObject): JsonObject = synchronized(lock) {
+    override fun update(email: String, transform: (JsonObject) -> JsonObject): JsonObject = synchronized(lock) {
         connection().use { connection ->
             connection.autoCommit = false
             try {
@@ -95,7 +93,7 @@ class UserDatabase(
         }
     }
 
-    fun update(connection: Connection, email: String, transform: (JsonObject) -> JsonObject): JsonObject {
+    private fun update(connection: Connection, email: String, transform: (JsonObject) -> JsonObject): JsonObject {
         val current = connection.readUser(email)
             ?: throw ApiException(
                 io.ktor.http.HttpStatusCode.Unauthorized,
@@ -122,12 +120,12 @@ class UserDatabase(
         return updatedWithVersion
     }
 
-    fun getOrCreateIdempotentResponse(
+    override fun getOrCreateIdempotentResponse(
         idempotencyKey: String,
         userEmail: String,
         lessonId: String,
         requestHash: String,
-        computeResponse: (Connection) -> String,
+        computeMutation: (JsonObject) -> IdempotentUserMutation,
     ): String = synchronized(lock) {
         connection().use { connection ->
             connection.autoCommit = false
@@ -156,7 +154,14 @@ class UserDatabase(
                 }
 
                 // Compute the response
-                val responseJson = computeResponse(connection)
+                val current = connection.readUser(userEmail)
+                    ?: throw ApiException(
+                        io.ktor.http.HttpStatusCode.Unauthorized,
+                        "UNAUTHORIZED",
+                        "La sesión ya no es válida.",
+                    )
+                val mutation = computeMutation(current.user)
+                update(connection, userEmail) { mutation.updatedUser }
 
                 // Store the idempotent response
                 connection.prepareStatement(
@@ -168,13 +173,13 @@ class UserDatabase(
                     statement.setString(1, idempotencyKey)
                     statement.setString(2, userEmail)
                     statement.setString(3, lessonId)
-                    statement.setString(4, responseJson)
+                    statement.setString(4, mutation.responseJson)
                     statement.setString(5, requestHash)
                     statement.executeUpdate()
                 }
 
                 connection.commit()
-                responseJson
+                mutation.responseJson
             } catch (error: Throwable) {
                 connection.rollback()
                 throw error

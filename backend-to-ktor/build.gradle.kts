@@ -12,8 +12,10 @@ repositories {
 }
 
 val ktorVersion = "3.6.1"
+val firestoreVersion = "3.43.1"
 
 dependencies {
+    implementation("com.google.cloud:google-cloud-firestore:$firestoreVersion")
     implementation("io.ktor:ktor-server-core-jvm:$ktorVersion")
     implementation("io.ktor:ktor-server-netty-jvm:$ktorVersion")
     implementation("io.ktor:ktor-server-content-negotiation-jvm:$ktorVersion")

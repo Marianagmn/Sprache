@@ -1,6 +1,6 @@
 # Backend Sprache — Kotlin y Ktor
 
-Backend REST ejecutable de Sprache, desarrollado con Kotlin, Ktor 3, H2 y JWT. Lee el catálogo existente de `data/json/`, conserva cuentas y progreso en una base H2 local y expone las rutas descritas en [api-specification.md](./api-specification.md).
+Backend REST ejecutable de Sprache, desarrollado con Kotlin, Ktor 3, H2 (desarrollo) o Cloud Firestore (configurable) y JWT propio. Lee el catálogo existente de `data/json/` y expone las rutas descritas en [api-specification.md](./api-specification.md). La app Expo sigue hablando únicamente con Ktor; las credenciales de servicio Firebase nunca se distribuyen en el cliente.
 
 ## Requisitos
 
@@ -39,9 +39,12 @@ En un teléfono físico, reemplaza `localhost` por la dirección IP accesible de
 | Variable | Predeterminado | Uso |
 |---|---|---|
 | `PORT` | `8080` | Puerto HTTP |
+| `SPRACHE_DATABASE_PROVIDER` | `h2` | Backend de persistencia: `h2` o `firestore` |
 | `SPRACHE_DB_URL` | `jdbc:h2:file:./data/sprache;DB_CLOSE_ON_EXIT=FALSE` | URL JDBC; H2 mantiene los datos en `backend-to-ktor/data/` al ejecutar desde el proyecto |
 | `SPRACHE_DB_USER` | `sa` | Usuario de la base |
 | `SPRACHE_DB_PASSWORD` | vacío | Contraseña de la base local |
+| `FIREBASE_PROJECT_ID` | — | Proyecto de Google Cloud/Firebase; obligatorio con `SPRACHE_DATABASE_PROVIDER=firestore` |
+| `FIRESTORE_EMULATOR_HOST` | — | Opcional, por ejemplo `127.0.0.1:8085`; habilita el emulador local y credenciales sin autenticación |
 | `JWT_SECRET` | Clave local generada en desarrollo | Clave de firma JWT (mínimo 32 caracteres). **Obligatoria con `SPRACHE_ENV=production`** |
 | `SPRACHE_ENV` | vacío | Con `production` el servidor no arranca sin `JWT_SECRET` |
 | `JWT_ISSUER` | `sprache-api` | Emisor JWT |
@@ -49,6 +52,20 @@ En un teléfono físico, reemplaza `localhost` por la dirección IP accesible de
 | `CORS_ORIGINS` | `localhost:8081`, `127.0.0.1:8081`, `localhost:19006` (Expo web local) | Lista de hosts permitidos separada por comas |
 
 Al desplegar define `SPRACHE_ENV=production`, `JWT_SECRET` y `CORS_ORIGINS`. Configura TLS y secretos mediante el entorno de despliegue. CORS no reemplaza autenticación ni es un control de acceso para clientes móviles.
+
+## H2 y Firebase Firestore
+
+H2 sigue siendo el predeterminado para desarrollo y tests. Para habilitar Firestore:
+
+1. Crea un proyecto Firebase/Google Cloud, habilita **Cloud Firestore** y crea su base de datos en la ubicación elegida.
+2. Concede a la identidad del servidor el rol IAM mínimo necesario para leer/escribir Firestore. En Google Cloud usa una service account asociada al servicio o Workload Identity; localmente usa Application Default Credentials (`gcloud auth application-default login`) o el emulador.
+3. Configura `SPRACHE_DATABASE_PROVIDER=firestore` y `FIREBASE_PROJECT_ID`. Para pruebas locales, inicia Firebase Emulator Suite y establece `FIRESTORE_EMULATOR_HOST=127.0.0.1:8085`.
+4. No guardes service-account JSON en el repo ni en `Sprache/`, no lo publiques como secreto Expo y no deshabilites Firestore Security Rules como sustituto de autorización. El SDK Admin/servidor tiene acceso privilegiado y las reglas de Firestore no autorizan esas peticiones: Ktor valida JWT y permisos.
+5. Inicia el mismo backend Ktor; el cliente Expo continúa usando `EXPO_PUBLIC_API_URL=http://<host>:8080/api`.
+
+La implementación conserva temporalmente BCrypt y el JWT de Sprache: **Firebase Authentication no está activado ni sustituye el login existente**. El repositorio separa el documento de perfil/estado actual de una subcolección `sessions`, y guarda claves de idempotencia como documentos de finalización. Actualizaciones de perfil y finalización usan transacciones Firestore. Al reiniciar progreso se cambia la generación activa de sesiones para que las lecturas futuras no la incluyan; las generaciones previas requieren política de retención/limpieza independiente. El historial deja de inflar el documento principal, que está limitado por Firestore.
+
+La selección de Firestore no migra automáticamente cuentas existentes de H2 ni cuentas locales de AsyncStorage. Exportación, importación/migración, borrado de cuenta y pruebas contra un proyecto cloud deben planificarse antes de producción. Para mantener los tests seguros y sin facturación, usa H2 en CI y emulator para integración Firestore.
 
 ## Rutas
 
@@ -60,8 +77,12 @@ Las respuestas de error usan JSON `{ "error": "...", "message": "..." }`. Consul
 
 | Archivo | Contenido |
 |---|---|
-| `Application.kt` | `main`, configuración, JWT, CORS, manejo de errores |
-| `Routes.kt` | Rutas HTTP agrupadas por área |
+| `Application.kt` | Composition root, configuración, JWT, selección del repositorio, CORS y manejo de errores |
+| `Routes.kt` | Controllers HTTP: parseo/validación de transporte y llamadas a modelos/casos de uso |
+| `UserRepository.kt` | Contrato de persistencia entre controladores/casos de uso y adaptadores |
+| `UserAccountService.kt` | Casos de uso de registro/login (modelo/servicio) |
+| `UserDatabase.kt` | Adaptador H2, transacciones y pruebas locales |
+| `FirestoreUserRepository.kt` | Adaptador Firestore server-side, ADC/emulador e idempotencia transaccional |
 | `Gamification.kt` | XP, nivel, rachas, insignias, retos y mascota (fuente de verdad en modo remoto) |
 | `UserState.kt` | Creación del usuario y estadísticas derivadas de sus sesiones |
 | `UserDatabase.kt` | Persistencia H2, bloqueo optimista e idempotencia |
@@ -72,7 +93,8 @@ Las rachas, metas y retos se cuentan en la zona horaria del usuario (`timezone`,
 ## Persistencia y pruebas
 
 - Las contraseñas se almacenan con BCrypt; el backend nunca devuelve hashes.
-- H2 guarda cuentas, perfil, sesiones, palabras, progreso y estado de mascota en la fila JSON de cada usuario; las actualizaciones de usuario se realizan dentro de una transacción JDBC.
+- El adaptador H2 guarda el agregado de usuario en una fila JSON y las finalizaciones idempotentes en su propia tabla, dentro de transacciones JDBC.
+- El adaptador Firestore guarda perfil/estado separado del historial de sesiones; las sesiones activas se alojan en la subcolección `sessions` y la clave idempotente hace replay de la respuesta en la transacción correspondiente.
 - Los datos de actividades, lecciones, lecturas y teoría se cargan de los JSON versionados en `data/json/`.
 - `src/test/kotlin/` incluye pruebas HTTP con una base H2 en memoria.
 - `./gradlew clean` elimina solo productos de compilación; no elimina la base H2 guardada en `data/`.

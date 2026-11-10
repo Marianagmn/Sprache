@@ -110,17 +110,14 @@ private val DEV_WEB_ORIGINS = listOf("localhost:8081", "127.0.0.1:8081", "localh
 
 fun Application.module() {
     val log = environment.log
-    val database = UserDatabase(
-        setting("SPRACHE_DB_URL") ?: "jdbc:h2:file:./data/sprache;DB_CLOSE_ON_EXIT=FALSE",
-        setting("SPRACHE_DB_USER") ?: "sa",
-        System.getProperty("SPRACHE_DB_PASSWORD") ?: System.getenv("SPRACHE_DB_PASSWORD") ?: "",
-    )
+    val database = createUserRepository(log)
     database.initialize()
     val tokens = TokenService(
         secret = resolveJwtSecret(log),
         issuer = setting("JWT_ISSUER") ?: "sprache-api",
         ttlSeconds = setting("JWT_TTL_SECONDS")?.toLongOrNull() ?: 86_400L,
     )
+    val accounts = UserAccountService(database, tokens)
     val content = ContentCatalog()
     log.info(
         "Catálogo cargado: {} actividades, {} lecciones, {} lecturas, {} módulos de teoría.",
@@ -181,7 +178,7 @@ fun Application.module() {
             get("/health") {
                 call.respond(buildJsonObject { put("status", JsonPrimitive("ok")) })
             }
-            authRoutes(database, tokens)
+            authRoutes(database, tokens, accounts)
             catalogRoutes(content)
             lessonRoutes(database, tokens, content)
             progressRoutes(database, tokens)
@@ -189,6 +186,35 @@ fun Application.module() {
             placementRoutes()
             mascotRoutes(database, tokens)
         }
+    }
+
+    monitor.subscribe(io.ktor.server.application.ApplicationStopped) {
+        runCatching { database.close() }
+            .onFailure { log.warn("No se pudo cerrar el repositorio al detener Ktor.", it) }
+    }
+}
+
+/** Composition root selects persistence once; controllers depend only on UserRepository. */
+internal fun createUserRepository(log: Logger): UserRepository {
+    val provider = setting("SPRACHE_DATABASE_PROVIDER")?.lowercase() ?: "h2"
+    return when (provider) {
+        "h2" -> UserDatabase(
+            setting("SPRACHE_DB_URL") ?: "jdbc:h2:file:./data/sprache;DB_CLOSE_ON_EXIT=FALSE",
+            setting("SPRACHE_DB_USER") ?: "sa",
+            System.getProperty("SPRACHE_DB_PASSWORD") ?: System.getenv("SPRACHE_DB_PASSWORD") ?: "",
+        )
+        "firestore" -> {
+            val projectId = setting("FIREBASE_PROJECT_ID")
+                ?: throw IllegalStateException("FIREBASE_PROJECT_ID must be configured when SPRACHE_DATABASE_PROVIDER=firestore.")
+            val emulatorHost = setting("FIRESTORE_EMULATOR_HOST")
+            log.info(
+                "Usando Firestore para persistencia (proyecto={}, emulador={}).",
+                projectId,
+                emulatorHost ?: "no",
+            )
+            FirestoreUserRepository.connect(projectId, emulatorHost)
+        }
+        else -> throw IllegalStateException("SPRACHE_DATABASE_PROVIDER must be 'h2' or 'firestore'.")
     }
 }
 

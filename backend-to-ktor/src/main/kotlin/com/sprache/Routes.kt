@@ -18,14 +18,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import org.mindrot.jbcrypt.BCrypt
 import java.security.MessageDigest
 import java.time.Instant
 import java.util.Locale
 
 private fun badRequest(message: String) = ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", message)
 
-private fun ApplicationCall.currentUser(database: UserDatabase, tokens: TokenService): JsonObject =
+private fun ApplicationCall.currentUser(database: UserRepository, tokens: TokenService): JsonObject =
     database.findByEmail(tokens.authenticatedEmail(this))?.user
         ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
 
@@ -35,7 +34,7 @@ private fun userResponse(user: JsonObject) = buildJsonObject { put("user", withD
 // Autenticación y perfil
 // ---------------------------------------------------------------------------------------------
 
-internal fun Route.authRoutes(database: UserDatabase, tokens: TokenService) {
+internal fun Route.authRoutes(database: UserRepository, tokens: TokenService, accounts: UserAccountService) {
     route("/auth") {
         post("/register") {
             val body = call.receive<JsonObject>()
@@ -50,22 +49,24 @@ internal fun Route.authRoutes(database: UserDatabase, tokens: TokenService) {
             val timezone = body.stringOrNull("timezone")?.also(::validateTimezone)
             val placement = (body["placementAssessment"] as? JsonObject)
                 ?.takeIf { it.stringOrNull("recommendedLevel") in CEFR_LEVELS }
-            if (database.findByEmail(email) != null) {
-                throw ApiException(HttpStatusCode.Conflict, "EMAIL_EXISTS", "Ya existe una cuenta con ese correo.")
-            }
-            val user = newUser(name, email, level, goal, body.stringOrNull("motivation"), timezone, placement)
-            database.create(email, BCrypt.hashpw(password, BCrypt.gensalt(12)), user)
-            call.respond(HttpStatusCode.Created, authResponse(user, tokens.issue(email)))
+            val result = accounts.register(
+                name,
+                email,
+                password,
+                level,
+                goal,
+                body.stringOrNull("motivation"),
+                timezone,
+                placement,
+            )
+            call.respond(HttpStatusCode.Created, authResponse(result.user, result.token))
         }
         post("/login") {
             val body = call.receive<JsonObject>()
             val email = body.string("email").trim().lowercase(Locale.ROOT)
             val password = body.string("password")
-            val record = database.findByEmail(email)
-            if (record == null || !BCrypt.checkpw(password, record.passwordHash)) {
-                throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "Correo o contraseña incorrectos.")
-            }
-            call.respond(authResponse(withDerivedStats(record.user), tokens.issue(email)))
+            val result = accounts.login(email, password)
+            call.respond(authResponse(result.user, result.token))
         }
         get("/me") {
             call.respond(userResponse(call.currentUser(database, tokens)))
@@ -236,7 +237,7 @@ private fun isCorrectAnswer(question: JsonObject, submitted: kotlinx.serializati
     }
 }
 
-internal fun Route.lessonRoutes(database: UserDatabase, tokens: TokenService, content: ContentCatalog) {
+internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, content: ContentCatalog) {
     route("/lessons") {
         get("/$SPACED_REVIEW") {
             call.respond(reviewLesson(SPACED_REVIEW, call.currentUser(database, tokens), content))
@@ -268,10 +269,8 @@ internal fun Route.lessonRoutes(database: UserDatabase, tokens: TokenService, co
                 userEmail,
                 lessonId,
                 requestHash,
-            ) { connection ->
+            ) { userBefore ->
                 val now = Instant.now()
-                val userBefore = database.findByEmail(userEmail)?.user
-                    ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
                 val lesson = when (lessonId) {
                     SPACED_REVIEW, FAILED_WORDS_REVIEW -> reviewLesson(lessonId, userBefore, content)
                     else -> content.lessons.firstOrNull { it.stringOrNull("id") == lessonId }
@@ -302,13 +301,11 @@ internal fun Route.lessonRoutes(database: UserDatabase, tokens: TokenService, co
                     put("scorePercentage", JsonPrimitive(if (questions.isEmpty()) 0 else correctCount * 100 / questions.size))
                     put("wordResults", JsonArray(results))
                 }
-                val updated = database.update(connection, userEmail) { existing ->
-                    addCompletedSession(existing, session, lesson, results, now)
-                }
+                val updated = addCompletedSession(userBefore, session, lesson, results, now)
                 val zone = userZone(updated)
                 val sessionsBefore = userBefore.objectList("sessions")
                 val sessionsAfter = updated.objectList("sessions")
-                apiJson.encodeToString(JsonObject.serializer(), buildJsonObject {
+                val responseJson = apiJson.encodeToString(JsonObject.serializer(), buildJsonObject {
                     put("session", sessionsAfter.last())
                     put("updatedUser", updated)
                     // Misma fórmula que el total: la app nunca tiene que recalcular el XP ganado.
@@ -318,6 +315,7 @@ internal fun Route.lessonRoutes(database: UserDatabase, tokens: TokenService, co
                         newlyUnlockedNotices(sessionsBefore, sessionsAfter, now.atZone(zone).toLocalDate(), zone),
                     ))
                 })
+                IdempotentUserMutation(updated, responseJson)
             }
 
             call.respond(apiJson.decodeFromString(JsonObject.serializer(), responseJson))
@@ -335,7 +333,7 @@ internal fun Route.lessonRoutes(database: UserDatabase, tokens: TokenService, co
 // Progreso
 // ---------------------------------------------------------------------------------------------
 
-internal fun Route.progressRoutes(database: UserDatabase, tokens: TokenService) {
+internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService) {
     route("/progress") {
         get {
             val user = withDerivedStats(call.currentUser(database, tokens))
@@ -430,7 +428,7 @@ internal fun Route.progressRoutes(database: UserDatabase, tokens: TokenService) 
 // Logros y retos
 // ---------------------------------------------------------------------------------------------
 
-internal fun Route.achievementRoutes(database: UserDatabase, tokens: TokenService) {
+internal fun Route.achievementRoutes(database: UserRepository, tokens: TokenService) {
     get("/achievements") {
         val user = call.currentUser(database, tokens)
         val sessions = user.objectList("sessions")
@@ -505,7 +503,7 @@ internal fun Route.placementRoutes() {
 // Mascota
 // ---------------------------------------------------------------------------------------------
 
-internal fun Route.mascotRoutes(database: UserDatabase, tokens: TokenService) {
+internal fun Route.mascotRoutes(database: UserRepository, tokens: TokenService) {
     route("/mascot") {
         get {
             val user = withDerivedStats(call.currentUser(database, tokens))
