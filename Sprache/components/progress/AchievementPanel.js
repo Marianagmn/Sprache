@@ -17,11 +17,11 @@ export default function AchievementPanel({ sessions = [], compact = false }) {
       <View style={styles.xpCard}>
         <View style={styles.xpHeader}>
           <View>
-            <Text style={styles.xpEyebrow}>Experiencia</Text>
+            <Text style={styles.xpEyebrow}>Tu experiencia</Text>
             <Text style={styles.xpValue}>{experience.xp} XP</Text>
           </View>
           <View style={styles.levelBadge}>
-            <Text style={styles.levelLabel}>Nivel</Text>
+            <Text style={styles.levelLabel}>Nivel XP</Text>
             <Text style={styles.levelValue}>{experience.level}</Text>
           </View>
         </View>
@@ -32,7 +32,7 @@ export default function AchievementPanel({ sessions = [], compact = false }) {
           accessibilityValue={{ min: 0, max: experience.nextLevelXp, now: experience.progressToNextLevel, text: `${experience.progressToNextLevel} de ${experience.nextLevelXp} XP` }}
           style={styles.progressTrack}
         />
-        <Text style={styles.helperText}>
+        <Text style={styles.xpHelper}>
           {experience.nextLevelXp - experience.progressToNextLevel} XP para el siguiente nivel · sumas XP al completar, dedicar tiempo y acertar
         </Text>
       </View>
@@ -96,6 +96,7 @@ const styles = StyleSheet.create({
   levelLabel: { color: colors.black, fontSize: typography.caption, fontWeight: typography.semibold },
   levelValue: { color: colors.black, fontSize: typography.subtitle, fontWeight: typography.heavy },
   progressTrack: { height: 8, borderRadius: 999 },
+  xpHelper: { color: colors.white, fontSize: typography.caption, lineHeight: 18, marginTop: spacing.sm, opacity: 0.85 },
   helperText: { color: colors.muted, fontSize: typography.caption, lineHeight: 18, marginTop: spacing.sm },
   sectionTitle: { color: colors.black, fontSize: typography.body, fontWeight: typography.bold, marginTop: spacing.sm, marginBottom: spacing.sm },
   challengeCard: { backgroundColor: colors.surface, borderRadius: radii.md, padding: spacing.md, marginBottom: spacing.sm, ...elevation.card },

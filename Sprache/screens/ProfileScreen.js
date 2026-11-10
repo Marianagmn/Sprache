@@ -12,6 +12,9 @@ import SettingsSection from '../components/profile/SettingsSection';
 import SettingsRow from '../components/profile/SettingsRow';
 import SettingsSwitchRow from '../components/profile/SettingsSwitchRow';
 import MascotCustomization from '../components/profile/MascotCustomization';
+import SessionTimeSelector from '../components/home/SessionTimeSelector';
+import { getSessionMinutes } from '../services/homeService';
+import { getMascotMood } from '../services/mascotRewardsService';
 import { isRemoteApiConfigured } from '../services/apiService';
 import { colors, radii, spacing, typography } from '../theme';
 
@@ -87,25 +90,9 @@ export default function ProfileScreen({ navigation }) {
     ]);
   };
 
-  const handleGoalChange = async (dailyGoal) => {
-    setAccountActionError('');
-    try {
-      await editProfile({ dailyGoal });
-    } catch (error) {
-      console.error('No se pudo actualizar la meta diaria.', error);
-      setAccountActionError('No pudimos guardar la meta diaria. Comprueba tu conexión e inténtalo de nuevo.');
-    }
-  };
-
-  const handleHapticsChange = async (hapticsEnabled) => {
-    setAccountActionError('');
-    try {
-      await editProfile({ preferences: { hapticsEnabled } });
-    } catch (error) {
-      console.error('No se pudo actualizar la preferencia háptica.', error);
-      setAccountActionError('No pudimos guardar este ajuste. Inténtalo de nuevo.');
-    }
-  };
+  // Cada control muestra su propio estado de guardado y error; aquí solo se delega el cambio.
+  const handleGoalChange = (dailyGoal) => editProfile({ dailyGoal });
+  const savePreference = (preference) => editProfile({ preferences: preference });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -135,21 +122,38 @@ export default function ProfileScreen({ navigation }) {
           longestStreak={user.longestStreak || 0}
           currentStreak={user.streak || 0}
           mascot={user.mascot}
+          mood={getMascotMood(user).mood}
           reduceMotion={reduceMotion}
           onSelectAccessory={saveMascotAccessory}
           onDismissReward={dismissMascotRewardNotice}
         />
 
-        {Platform.OS !== 'web' && (
-          <SettingsSection title="Experiencia">
+        <SettingsSection title="Experiencia">
+          <View style={styles.sessionTime}>
+            <SessionTimeSelector
+              title="Tiempo por sesión"
+              value={getSessionMinutes(user)}
+              onChange={(sessionMinutes) => savePreference({ sessionMinutes })}
+            />
+            <Text style={styles.settingHint}>Inicio te recomienda prácticas que quepan en este tiempo.</Text>
+          </View>
+          <SettingsSwitchRow
+            title="Reducir animaciones"
+            description={reduceMotion && !user.preferences?.reduceMotion
+              ? 'Tu dispositivo ya pide reducir el movimiento; la app lo respeta.'
+              : 'Quita transiciones y efectos de movimiento en la app.'}
+            value={Boolean(user.preferences?.reduceMotion)}
+            onValueChange={(enabled) => savePreference({ reduceMotion: enabled })}
+          />
+          {Platform.OS !== 'web' && (
             <SettingsSwitchRow
               title="Respuesta háptica"
-              description={`Vibración breve al comprobar respuestas. ${user.preferences?.hapticsEnabled === undefined ? '(Por defecto)' : ''}`}
+              description="Vibración breve al comprobar cada respuesta."
               value={Boolean(user.preferences?.hapticsEnabled)}
-              onValueChange={handleHapticsChange}
+              onValueChange={(hapticsEnabled) => savePreference({ hapticsEnabled })}
             />
-          </SettingsSection>
-        )}
+          )}
+        </SettingsSection>
 
         <SettingsSection title="Ajustes de la cuenta">
           <SettingsRow iconName="person-outline" title="Editar nombre" onPress={() => { setName(user.name); setIsEditing(true); }} />
@@ -211,6 +215,8 @@ const styles = StyleSheet.create({
   nameInput: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, padding: 14, fontSize: typography.body, color: colors.black, marginBottom: spacing.lg },
   modalButton: { marginBottom: spacing.sm },
   errorText: { color: colors.red, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
-  successText: { color: colors.green, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
+  sessionTime: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  settingHint: { color: colors.muted, fontSize: typography.caption, marginTop: -spacing.sm, marginBottom: spacing.sm },
+  successText: { color: colors.success, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
   accountActionError: { color: colors.red, fontSize: typography.small, lineHeight: 20, marginVertical: spacing.md, textAlign: 'center' },
 });

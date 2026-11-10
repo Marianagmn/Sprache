@@ -169,8 +169,8 @@ test('las rachas desbloquean accesorios permanentes y los días aprendidos se ac
     mascot: { unlockedAccessoryIds: ['scarf', 'glasses'] },
   }, []);
   assert.equal(migratedProgress.totalLearningDays, 8);
-  assert.deepEqual(migratedProgress.mascot.unlockedAccessoryIds, ['scarf', 'glasses', 'cap']);
-  assert.equal(MASCOT_ACCESSORIES.length, 6);
+  assert.deepEqual(migratedProgress.mascot.unlockedAccessoryIds, ['scarf', 'glasses', 'bowtie', 'cap']);
+  assert.equal(MASCOT_ACCESSORIES.length, 9);
 });
 
 test('la personalización solo permite elegir accesorios propios de cada categoría', () => {

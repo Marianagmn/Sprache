@@ -7,15 +7,19 @@ import WelcomeHeader from '../components/home/WelcomeHeader';
 import StreakBadge from '../components/home/StreakBadge';
 import DailyGoalCard from '../components/home/DailyGoalCard';
 import RecommendationCard from '../components/home/RecommendationCard';
-import { getHomePracticeState } from '../services/homeService';
+import MascotGreeting from '../components/home/MascotGreeting';
+import SessionTimeSelector from '../components/home/SessionTimeSelector';
+import { getHomePracticeState, getSessionMinutes } from '../services/homeService';
+import { getMascotMood } from '../services/mascotRewardsService';
 import { colors, spacing, typography } from '../theme';
 import AppButton from '../components/common/AppButton';
 
 export default function HomeScreen({ navigation }) {
-  const { user } = useApp();
+  const { user, editProfile } = useApp();
   const [moreOptionsVisible, setMoreOptionsVisible] = useState(false);
   const practice = getHomePracticeState(user);
   const failedWordsLesson = practice.failedWordsLesson;
+  const mascotMood = getMascotMood(user);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -30,7 +34,14 @@ export default function HomeScreen({ navigation }) {
           </View>
         </WelcomeHeader>
 
+        <MascotGreeting mascot={user.mascot} mood={mascotMood.mood} title={mascotMood.title} message={mascotMood.message} />
+
         <DailyGoalCard completedSeconds={user.todaySeconds || 0} goal={user.dailyGoal} unit="min" />
+
+        <SessionTimeSelector
+          value={getSessionMinutes(user)}
+          onChange={(sessionMinutes) => editProfile({ preferences: { sessionMinutes } })}
+        />
 
         <Text style={styles.sectionTitle} accessibilityRole="header">
           {practice.kind === 'resume'
@@ -39,7 +50,9 @@ export default function HomeScreen({ navigation }) {
               ? 'Tu repaso pendiente'
               : practice.kind === 'learning-path'
                 ? `Continúa tu ruta · ${practice.lesson?.levelCode || user.level?.replace('Nivel ', '') || 'A1'}`
-                : 'Tu siguiente práctica'}
+                : practice.kind === 'time-fit'
+                  ? 'Para el tiempo que tienes'
+                  : 'Tu siguiente práctica'}
         </Text>
         <RecommendationCard
           title={practice.title}

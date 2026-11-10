@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Speech from 'expo-speech';
 import { colors, radii, spacing, typography } from '../../theme';
 import { getGermanVoice } from '../../services/germanVoiceService';
@@ -13,22 +13,29 @@ export default function GermanAudioButton({ text, label = 'Escuchar', compact = 
   const playbackId = useRef(0);
   const speakingRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    getGermanVoice()
+  const mounted = useRef(true);
+
+  const loadVoice = (refresh = false) => {
+    setError('');
+    return getGermanVoice({ refresh })
       .then((germanVoice) => {
-        if (active) setVoice(germanVoice);
+        if (mounted.current) setVoice(germanVoice);
       })
       .catch((speechError) => {
         console.error('No se pudieron consultar las voces alemanas disponibles.', speechError);
-        if (active) setError('No se pudo comprobar si hay una voz alemana estándar disponible.');
+        if (mounted.current) setError('No se pudo comprobar si hay una voz alemana disponible.');
       })
       .finally(() => {
-        if (active) setVoiceLoaded(true);
+        if (mounted.current) setVoiceLoaded(true);
       });
+  };
+
+  useEffect(() => {
+    mounted.current = true;
+    loadVoice();
 
     return () => {
-      active = false;
+      mounted.current = false;
       playbackId.current += 1;
       if (speakingRef.current) {
         Speech.stop().catch((speechError) => {
@@ -103,9 +110,20 @@ export default function GermanAudioButton({ text, label = 'Escuchar', compact = 
   if (!voice) {
     if (compact) return null;
     return (
-      <Text style={styles.unavailable} accessibilityRole="text">
-        {error || 'Instala o activa una voz alemana (Alemania) para escuchar la pronunciación.'}
-      </Text>
+      <View style={styles.unavailableBox}>
+        <Text style={styles.unavailable} accessibilityRole="text">
+          {error || 'No hay una voz alemana disponible. Instálala o actívala en los ajustes de voz del dispositivo; puedes seguir con el texto mientras tanto.'}
+        </Text>
+        <TouchableOpacity
+          style={styles.retry}
+          onPress={() => loadVoice(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Reintentar cargar la voz alemana"
+        >
+          <Ionicons accessible={false} name="refresh" size={16} color={colors.black} />
+          <Text style={styles.label}>Reintentar</Text>
+        </TouchableOpacity>
+      </View>
     );
   }
 
@@ -122,12 +140,14 @@ export default function GermanAudioButton({ text, label = 'Escuchar', compact = 
         <Ionicons accessible={false} name={isSpeaking ? 'stop' : 'volume-medium'} size={compact ? 16 : 18} color={colors.black} />
         {!compact && <Text style={styles.label}>{isSpeaking ? 'Detener' : label}</Text>}
       </TouchableOpacity>
-      {!!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+      {!!error && <Text style={styles.error} accessibilityRole="alert">{error} Toca el botón para reintentar.</Text>}
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  unavailableBox: { alignItems: 'flex-start', marginVertical: spacing.sm },
+  retry: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
   button: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill, backgroundColor: colors.goldSoft },
   compact: { minWidth: 36, minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm },
   label: { color: colors.black, fontSize: typography.small, fontWeight: typography.bold, marginLeft: spacing.xs },

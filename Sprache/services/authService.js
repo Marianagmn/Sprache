@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { createAuthService } from './authServiceCore.js';
 import { api, isRemoteApiConfigured, setApiToken } from './apiService.js';
+import { getDeviceTimezone } from './dateUtils.js';
 
 const sessionStorage = Platform.OS === 'web'
   ? {
@@ -44,10 +45,28 @@ export async function cacheRemoteUser(user, { preserveDraft = false } = {}) {
   return normalizedUser;
 }
 
+const tokenStore = sessionStorage; // SecureStore en móvil; AsyncStorage en web, donde SecureStore no existe
+
+/**
+ * El servidor cuenta rachas y metas en la zona horaria del usuario. Si el dispositivo está en
+ * otra zona (viaje, cuenta creada en otro equipo) se actualiza para que ambos lados coincidan.
+ */
+async function syncTimezone(user) {
+  const timezone = getDeviceTimezone();
+  if (!timezone || user.timezone === timezone) return user;
+  try {
+    const response = await api.put('/auth/profile', { timezone });
+    return response.user || user;
+  } catch (error) {
+    console.error('No se pudo sincronizar la zona horaria.', error);
+    return user;
+  }
+}
+
 async function saveRemoteSession({ token, user }) {
   setApiToken(token);
-  await SecureStore.setItemAsync(TOKEN_KEY, token);
-  return cacheRemoteUser(user);
+  await tokenStore.setItemAsync(TOKEN_KEY, token);
+  return cacheRemoteUser(await syncTimezone(user));
 }
 
 async function register(credentials) {
@@ -56,6 +75,7 @@ async function register(credentials) {
     ...credentials,
     initialLevel: (credentials.level || 'A1').replace(/^Nivel\s+/i, ''),
     dailyGoalMinutes: Number(credentials.dailyGoal ?? credentials.dailyGoalMinutes ?? 10),
+    timezone: getDeviceTimezone() || undefined,
   });
   return saveRemoteSession(response);
 }
@@ -68,15 +88,15 @@ async function login(credentials) {
 
 async function restoreSession() {
   if (!isRemoteApiConfigured) return authService.restoreSession();
-  const token = await SecureStore.getItemAsync(TOKEN_KEY);
+  const token = await tokenStore.getItemAsync(TOKEN_KEY);
   if (!token) return null;
   setApiToken(token);
   try {
     const response = await api.get('/auth/me');
-    return cacheRemoteUser(response.user, { preserveDraft: true });
+    return cacheRemoteUser(await syncTimezone(response.user), { preserveDraft: true });
   } catch (error) {
     if (error.status === 401) {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
+      await tokenStore.deleteItemAsync(TOKEN_KEY);
       await AsyncStorage.removeItem(REMOTE_USER_KEY);
       setApiToken(null);
       return null;
@@ -94,7 +114,7 @@ async function updateStoredUser(update) {
 
 async function logout() {
   if (!isRemoteApiConfigured) return authService.logout();
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  await tokenStore.deleteItemAsync(TOKEN_KEY);
   await AsyncStorage.removeItem(REMOTE_USER_KEY);
   setApiToken(null);
 }

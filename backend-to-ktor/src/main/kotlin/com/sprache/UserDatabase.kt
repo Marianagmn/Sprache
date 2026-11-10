@@ -1,11 +1,12 @@
 package com.sprache
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
 
-data class UserRecord(val email: String, val passwordHash: String, val user: JsonObject)
+data class UserRecord(val email: String, val passwordHash: String, val user: JsonObject, val version: Long = 0)
 
 class UserDatabase(
     private val jdbcUrl: String,
@@ -43,26 +44,15 @@ class UserDatabase(
                 statement.executeUpdate(
                     "ALTER TABLE lesson_completions ADD COLUMN IF NOT EXISTS request_hash VARCHAR(64)",
                 )
+                statement.executeUpdate(
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0",
+                )
             }
         }
     }
 
     fun findByEmail(email: String): UserRecord? = synchronized(lock) {
-        connection().use { connection ->
-            connection.prepareStatement(
-                "SELECT email, password_hash, user_json FROM users WHERE email = ?",
-            ).use { statement ->
-                statement.setString(1, email)
-                statement.executeQuery().use { result ->
-                    if (!result.next()) return@synchronized null
-                    UserRecord(
-                        result.getString("email"),
-                        result.getString("password_hash"),
-                        apiJson.decodeFromString(JsonObject.serializer(), result.getString("user_json")),
-                    )
-                }
-            }
-        }
+        connection().use { connection -> connection.readUser(email) }
     }
 
     fun create(email: String, passwordHash: String, user: JsonObject) = synchronized(lock) {
@@ -112,13 +102,10 @@ class UserDatabase(
                 "UNAUTHORIZED",
                 "La sesión ya no es válida.",
             )
-        val currentVersion = current.intOrNull("version") ?: 0
-        val updated = transform(current.user)
+        // Bloqueo optimista: la columna version cambia en cada escritura del usuario.
+        val currentVersion = current.version
         val updatedVersion = currentVersion + 1
-        val updatedWithVersion = buildJsonObject {
-            putAll(updated)
-            put("version", JsonPrimitive(updatedVersion))
-        }
+        val updatedWithVersion = JsonObject(transform(current.user) + ("version" to JsonPrimitive(updatedVersion)))
         connection.prepareStatement("UPDATE users SET user_json = ?, version = ? WHERE email = ? AND version = ?").use { statement ->
             statement.setString(1, apiJson.encodeToString(JsonObject.serializer(), updatedWithVersion))
             statement.setLong(2, updatedVersion)
@@ -200,7 +187,7 @@ class UserDatabase(
     private fun connection(): Connection = DriverManager.getConnection(jdbcUrl, username, password)
 
     private fun Connection.readUser(email: String): UserRecord? =
-        prepareStatement("SELECT email, password_hash, user_json FROM users WHERE email = ?").use { statement ->
+        prepareStatement("SELECT email, password_hash, user_json, version FROM users WHERE email = ?").use { statement ->
             statement.setString(1, email)
             statement.executeQuery().use { result ->
                 if (!result.next()) return@use null
@@ -208,6 +195,7 @@ class UserDatabase(
                     result.getString("email"),
                     result.getString("password_hash"),
                     apiJson.decodeFromString(JsonObject.serializer(), result.getString("user_json")),
+                    result.getLong("version"),
                 )
             }
         }

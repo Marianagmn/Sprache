@@ -82,8 +82,12 @@ export function AppProvider({ children }) {
       validateLessonCompletionResponse(response);
       const updatedUser = await cacheRemoteUser(response.updatedUser);
       setUser(updatedUser);
-      // Return response with server-calculated XP for consistency
-      return { ...updatedUser, xpGained: response.xpGained };
+      // En modo remoto el servidor es la autoridad: XP ganado y avisos de logros llegan calculados.
+      return {
+        ...updatedUser,
+        xpGained: response.xpGained,
+        unlockedAchievements: Array.isArray(response.unlockedAchievements) ? response.unlockedAchievements : null,
+      };
     }
     const updatedUser = await persistUserUpdate((currentUser) => recordActivity(currentUser, session));
     setUser(updatedUser);

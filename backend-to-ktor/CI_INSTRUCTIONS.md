@@ -1,17 +1,12 @@
 # Ejecución de tests Ktor - Diagnóstico y Instrucciones CI
 
-## Diagnóstico de Versiones
+## Versiones
 
-### Entorno Actual
-- **JDK instalado:** OpenJDK 25.0.4
-- **JDK requerido por proyecto:** 21 (toolchain declarado en build.gradle.kts)
-- **Problema:** El compilador Kotlin incluido falla al analizar la versión 25 del JDK (`JavaVersion.parse`)
+- **Gradle Wrapper:** 9.8.0 (arranca con JDK 17 a 25).
+- **Kotlin:** 2.4.20 · **Ktor:** 3.6.1.
+- **Toolchain:** JDK 21, declarado en `build.gradle.kts`. Si la máquina no lo tiene, el plugin `foojay-resolver` de `settings.gradle.kts` lo descarga automáticamente.
 
-### Errores Observados
-Al intentar ejecutar `./gradlew test` con JDK 25:
-```
-java.lang.IllegalArgumentException: Failed to parse Java version: 25.0.4
-```
+El fallo anterior con JDK 25 (`Failed to parse Java version: 25.0.4`) venía de Gradle 8.14 y Kotlin 2.2; quedó resuelto al actualizar ambos. `./gradlew test` funciona con el JDK 25 del sistema sin configurar `JAVA_HOME`.
 
 ## Instrucciones para CI con JDK 21
 

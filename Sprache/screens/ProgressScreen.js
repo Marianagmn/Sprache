@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext';
 import LevelProgressCard from '../components/progress/LevelProgressCard';
 import WeeklyActivity from '../components/progress/WeeklyActivity';
 import LearningPath from '../components/progress/LearningPath';
+import AchievementPanel from '../components/progress/AchievementPanel';
 import BrandLogo from '../components/common/BrandLogo';
 import { getWeeklyActivity } from '../services/progressService';
 import { readingLessons } from '../data/readingLessons';
@@ -49,6 +50,8 @@ export default function ProgressScreen({ navigation }) {
           learnedWords={user.learnedWords || 0}
           totalSessions={user.totalSessions || 0}
         />
+
+        <AchievementPanel sessions={user.sessions} />
 
         <Text style={styles.sectionTitle} accessibilityRole="header">Lecturas y teoría</Text>
         <View style={styles.learningCard}>

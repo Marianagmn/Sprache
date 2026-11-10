@@ -320,7 +320,10 @@ export default function LessonScreen({ navigation, route }) {
           ...completion,
           earnedXp,
           practiceMinutes: Math.floor(durationSeconds / 60),
-          celebrations: [sessionNotice, ...getNewlyUnlockedAchievements(previousSessions, updatedUser.sessions)],
+          celebrations: [
+            sessionNotice,
+            ...(updatedUser.unlockedAchievements ?? getNewlyUnlockedAchievements(previousSessions, updatedUser.sessions)),
+          ],
         });
         setFinished(true);
       } catch {
@@ -416,7 +419,7 @@ export default function LessonScreen({ navigation, route }) {
           onClose={() => navigation.goBack()}
         />
         <View style={styles.mascotCompanion}>
-          <MascotAvatar mascot={user.mascot} compact />
+          <MascotAvatar mascot={user.mascot} mood="happy" compact />
           <View style={styles.companionMessage}>
             <Text style={styles.companionTitle}>Tu compañero de aprendizaje</Text>
             <Text style={styles.companionText}>¡Vamos paso a paso! Tú puedes.</Text>

@@ -18,7 +18,7 @@ test('registro, pestañas, rutas de aprendizaje, reanudación tras reinicio y lo
   await expect(page.getByRole('tab', { name: /Inicio/ })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Explorar actividades' }).click();
-  await expect(page.getByText('Elige un nivel y explora las lecciones por tema.')).toBeVisible();
+  await expect(page.getByText('Elige un nivel y una categoría. Lo pendiente aparece primero.')).toBeVisible();
   await page.getByRole('tab', { name: /Progreso/ }).click();
   await expect(page.getByText('Tu Progreso')).toBeVisible();
   await page.getByRole('tab', { name: /Perfil/ }).click();

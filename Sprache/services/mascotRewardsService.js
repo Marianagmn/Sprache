@@ -1,38 +1,72 @@
+import { longestRun, sessionDateKey } from './dateUtils.js';
+
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Orden en el que se muestran las categorías de accesorios, de arriba abajo del osito. */
+export const MASCOT_SLOTS = [
+  { id: 'head', label: 'Cabeza' },
+  { id: 'eyes', label: 'Gafas' },
+  { id: 'neck', label: 'Cuello' },
+  { id: 'shirt', label: 'Ropa' },
+  { id: 'back', label: 'Espalda' },
+  { id: 'charm', label: 'Detalles' },
+];
+
+/**
+ * Catálogo de accesorios, ordenado por la racha que los desbloquea.
+ * Debe coincidir con accessoryCatalog en backend-to-ktor/.../Gamification.kt.
+ */
 export const MASCOT_ACCESSORIES = [
   { id: 'scarf', slot: 'neck', label: 'Pañuelo', emoji: '🧣', streakDays: 1 },
-  { id: 'glasses', slot: 'eyes', label: 'Gafas', emoji: '🕶️', streakDays: 3 },
-  { id: 'cap', slot: 'head', label: 'Gorro', emoji: '🧢', streakDays: 7 },
+  { id: 'glasses', slot: 'eyes', label: 'Gafas', emoji: '👓', streakDays: 3 },
+  { id: 'bowtie', slot: 'neck', label: 'Pajarita', emoji: '🎀', streakDays: 5 },
+  { id: 'cap', slot: 'head', label: 'Gorra', emoji: '🧢', streakDays: 7 },
+  { id: 'sunglasses', slot: 'eyes', label: 'Gafas de sol', emoji: '🕶️', streakDays: 10 },
   { id: 'shirt', slot: 'shirt', label: 'Camiseta', emoji: '👕', streakDays: 14 },
   { id: 'backpack', slot: 'back', label: 'Mochila', emoji: '🎒', streakDays: 30 },
+  { id: 'crown', slot: 'head', label: 'Corona', emoji: '👑', streakDays: 45 },
   { id: 'star', slot: 'charm', label: 'Estrella', emoji: '⭐', streakDays: 60 },
 ];
 
-function sessionDateKey(session) {
-  const date = new Date(session?.completedAt);
-  if (Number.isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+function longestStreak(sessions) {
+  return longestRun(sessions.map(sessionDateKey));
 }
 
-function longestStreak(sessions) {
-  const dates = [...new Set(sessions.map(sessionDateKey).filter(Boolean))].sort();
-  let longest = 0;
-  let current = 0;
-  let previous = null;
+/** Próximo accesorio por conseguir y cuánto falta, para mostrar una meta cercana y concreta. */
+export function getNextMascotReward(mascot = {}, longestStreakDays = 0) {
+  const unlocked = new Set(mascot.unlockedAccessoryIds || []);
+  const next = MASCOT_ACCESSORIES.find((item) => !unlocked.has(item.id));
+  if (!next) return null;
+  const best = Number.isFinite(longestStreakDays) ? Math.max(0, longestStreakDays) : 0;
+  return {
+    accessory: next,
+    daysRemaining: Math.max(1, next.streakDays - best),
+    progress: Math.min(1, best / next.streakDays),
+  };
+}
 
-  dates.forEach((key) => {
-    const date = new Date(`${key}T00:00:00`);
-    const gap = previous ? (date.getTime() - previous.getTime()) / 86400000 : null;
-    current = gap === 1 ? current + 1 : 1;
-    longest = Math.max(longest, current);
-    previous = date;
-  });
+/**
+ * Estado de ánimo del osito según la práctica de hoy. Nunca castiga: si no hay racha,
+ * el osito descansa y espera.
+ */
+export function getMascotMood(user = {}) {
+  const goalSeconds = (Number.isFinite(user.dailyGoal) ? user.dailyGoal : 10) * 60;
+  const todaySeconds = Number.isFinite(user.todaySeconds) ? user.todaySeconds : 0;
+  const streak = Number.isFinite(user.streak) ? user.streak : 0;
+  const practicedToday = todaySeconds > 0
+    || (Array.isArray(user.sessions) && user.sessions.some((session) => sessionDateKey(session) === sessionDateKey({ completedAt: new Date() })));
 
-  return longest;
+  if (practicedToday && todaySeconds >= goalSeconds) {
+    return { mood: 'celebrating', title: '¡Meta cumplida!', message: 'Hoy lo diste todo. Descansa o sigue si te apetece.' };
+  }
+  if (practicedToday) {
+    const remainingMinutes = Math.max(1, Math.ceil((goalSeconds - todaySeconds) / 60));
+    return { mood: 'happy', title: '¡Buen comienzo!', message: `Te ${remainingMinutes === 1 ? 'queda 1 minuto' : `quedan ${remainingMinutes} minutos`} para tu meta de hoy.` };
+  }
+  if (streak > 0) {
+    return { mood: 'ready', title: `Racha de ${streak} ${streak === 1 ? 'día' : 'días'}`, message: 'Una práctica corta hoy la mantiene viva.' };
+  }
+  return { mood: 'sleepy', title: 'Te estaba esperando', message: 'Empieza con algo corto; cada paso cuenta.' };
 }
 
 export function getMascotProgress(user, sessions = user.sessions || []) {
@@ -80,7 +114,7 @@ export function getMascotProgress(user, sessions = user.sessions || []) {
 }
 
 export function selectMascotAccessory(mascot = {}, slot, accessoryId) {
-  if (!MASCOT_ACCESSORIES.some((item) => item.slot === slot)) {
+  if (!MASCOT_SLOTS.some((item) => item.id === slot)) {
     throw new Error('La categoría de accesorio no es válida.');
   }
 

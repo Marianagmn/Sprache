@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import GoalCompletion from '../common/GoalCompletion';
 import MotionPressable from '../common/MotionPressable';
@@ -7,7 +7,27 @@ import { colors, elevation, radii, typography } from '../../theme';
 
 const goals = [5, 10, 20, 30];
 
-export default function GoalCard({ dailyGoal = 10, completedSeconds = 0, onGoalChange, label = 'Tu objetivo' }) {
+export default function GoalCard({ dailyGoal = 10, completedSeconds = 0, onGoalChange, label = 'Tu meta diaria' }) {
+	const [pendingGoal, setPendingGoal] = useState(null);
+	const [saveError, setSaveError] = useState('');
+	const isSaving = pendingGoal !== null;
+	// Una meta personalizada (fuera de las opciones) también se muestra como seleccionada.
+	const options = goals.includes(dailyGoal) ? goals : [...goals, dailyGoal].sort((left, right) => left - right);
+
+	const changeGoal = async (goal) => {
+		if (isSaving || goal === dailyGoal) return;
+		setSaveError('');
+		setPendingGoal(goal);
+		try {
+			await onGoalChange?.(goal);
+		} catch (error) {
+			console.error('No se pudo actualizar la meta diaria.', error);
+			setSaveError('No pudimos guardar la meta diaria. Comprueba tu conexión e inténtalo de nuevo.');
+		} finally {
+			setPendingGoal(null);
+		}
+	};
+
 	const progress = dailyGoal > 0 ? Math.min(completedSeconds / (dailyGoal * 60), 1) : 0;
 	const remainingSeconds = Math.max(0, dailyGoal * 60 - completedSeconds);
 	const remainingText = remainingSeconds >= 60
@@ -30,20 +50,27 @@ export default function GoalCard({ dailyGoal = 10, completedSeconds = 0, onGoalC
 			<GoalCompletion completed={progress >= 1} message="¡Meta de hoy alcanzada!" />
 			{progress < 1 && <Text style={styles.remainingText}>{remainingText}</Text>}
 			<View style={styles.goalOptions}>
-				{goals.map((goal) => (
-					<MotionPressable
-						key={goal}
-						accessibilityRole="radio"
-						accessibilityLabel={`${goal} minutos al día`}
-						accessibilityState={{ selected: dailyGoal === goal }}
-						onPress={() => onGoalChange?.(goal)}
-						style={[styles.goalOption, dailyGoal === goal && styles.selectedGoal]}
-					>
-						<Text style={[styles.goalText, dailyGoal === goal && styles.selectedGoalText]}>{goal} min</Text>
-					</MotionPressable>
-				))}
+				{options.map((goal) => {
+					const selected = (isSaving ? pendingGoal : dailyGoal) === goal;
+					return (
+						<MotionPressable
+							key={goal}
+							accessibilityRole="radio"
+							accessibilityLabel={`${goal} minutos al día`}
+							aria-checked={selected}
+							accessibilityState={{ selected, checked: selected, disabled: isSaving, busy: isSaving && selected }}
+							disabled={isSaving}
+							onPress={() => changeGoal(goal)}
+							style={[styles.goalOption, selected && styles.selectedGoal]}
+						>
+							<Text style={[styles.goalText, selected && styles.selectedGoalText]}>{goal} min</Text>
+						</MotionPressable>
+					);
+				})}
 			</View>
-			<Text style={styles.badgeText}>Elige el ritmo que te venga bien</Text>
+			{saveError
+				? <Text style={styles.saveError} accessibilityRole="alert">{saveError}</Text>
+				: <Text style={styles.badgeText}>{isSaving ? 'Guardando…' : 'Elige el ritmo que te venga bien'}</Text>}
 		</View>
 	);
 }
@@ -60,5 +87,6 @@ const styles = StyleSheet.create({
 	selectedGoal: { backgroundColor: colors.gold, borderColor: colors.gold },
 	goalText: { color: colors.muted, fontSize: 13, fontWeight: typography.semibold },
 	selectedGoalText: { color: colors.black },
+	saveError: { color: colors.redText, fontSize: 13, textAlign: 'center' },
 	badgeText: { color: colors.muted, fontWeight: typography.semibold, fontSize: 12, textAlign: 'center' }
 });

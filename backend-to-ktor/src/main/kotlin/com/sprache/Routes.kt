@@ -1,0 +1,555 @@
+package com.sprache
+
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.header
+import io.ktor.server.request.receive
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.put
+import io.ktor.server.routing.route
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import org.mindrot.jbcrypt.BCrypt
+import java.security.MessageDigest
+import java.time.Instant
+import java.util.Locale
+
+private fun badRequest(message: String) = ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", message)
+
+private fun ApplicationCall.currentUser(database: UserDatabase, tokens: TokenService): JsonObject =
+    database.findByEmail(tokens.authenticatedEmail(this))?.user
+        ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
+
+private fun userResponse(user: JsonObject) = buildJsonObject { put("user", withDerivedStats(user)) }
+
+// ---------------------------------------------------------------------------------------------
+// Autenticación y perfil
+// ---------------------------------------------------------------------------------------------
+
+internal fun Route.authRoutes(database: UserDatabase, tokens: TokenService) {
+    route("/auth") {
+        post("/register") {
+            val body = call.receive<JsonObject>()
+            val name = body.string("name").trim()
+            val email = body.string("email").trim().lowercase(Locale.ROOT)
+            val password = body.string("password")
+            val level = (body.stringOrNull("initialLevel") ?: body.stringOrNull("level") ?: "A1").removePrefix("Nivel ")
+            val goal = body.intOrNull("dailyGoalMinutes") ?: body.intOrNull("dailyGoal") ?: 10
+            validateCredentials(name, email, password)
+            if (level !in CEFR_LEVELS) throw badRequest("El nivel inicial no es válido.")
+            validateDailyGoal(goal)
+            val timezone = body.stringOrNull("timezone")?.also(::validateTimezone)
+            val placement = (body["placementAssessment"] as? JsonObject)
+                ?.takeIf { it.stringOrNull("recommendedLevel") in CEFR_LEVELS }
+            if (database.findByEmail(email) != null) {
+                throw ApiException(HttpStatusCode.Conflict, "EMAIL_EXISTS", "Ya existe una cuenta con ese correo.")
+            }
+            val user = newUser(name, email, level, goal, body.stringOrNull("motivation"), timezone, placement)
+            database.create(email, BCrypt.hashpw(password, BCrypt.gensalt(12)), user)
+            call.respond(HttpStatusCode.Created, authResponse(user, tokens.issue(email)))
+        }
+        post("/login") {
+            val body = call.receive<JsonObject>()
+            val email = body.string("email").trim().lowercase(Locale.ROOT)
+            val password = body.string("password")
+            val record = database.findByEmail(email)
+            if (record == null || !BCrypt.checkpw(password, record.passwordHash)) {
+                throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "Correo o contraseña incorrectos.")
+            }
+            call.respond(authResponse(withDerivedStats(record.user), tokens.issue(email)))
+        }
+        get("/me") {
+            call.respond(userResponse(call.currentUser(database, tokens)))
+        }
+        put("/profile") {
+            val email = tokens.authenticatedEmail(call)
+            val updates = call.receive<JsonObject>()
+            val user = database.update(email) { existing ->
+                val changedName = updates.stringOrNull("name")?.trim()
+                if (changedName != null && changedName.length !in 1..80) {
+                    throw badRequest("El nombre debe tener entre 1 y 80 caracteres.")
+                }
+                val goal = (updates.intOrNull("dailyGoalMinutes") ?: updates.intOrNull("dailyGoal"))?.also(::validateDailyGoal)
+                val timezone = updates.stringOrNull("timezone")?.also(::validateTimezone)
+                val preferences = (updates["preferences"] as? JsonObject)?.let(::validatedPreferences)
+                withDerivedStats(existing.withFields(buildJsonObject {
+                    changedName?.let { put("name", JsonPrimitive(it)) }
+                    goal?.let {
+                        put("dailyGoalMinutes", JsonPrimitive(it))
+                        put("dailyGoal", JsonPrimitive(it))
+                    }
+                    timezone?.let { put("timezone", JsonPrimitive(it)) }
+                    (updates["avatar"] as? JsonPrimitive)?.let { put("avatar", it) }
+                    preferences?.let { put("preferences", mergeObjects(existing["preferences"] as? JsonObject, it)) }
+                }))
+            }
+            call.respond(buildJsonObject { put("user", user) })
+        }
+    }
+}
+
+private fun authResponse(user: JsonObject, token: String) = buildJsonObject {
+    put("token", JsonPrimitive(token))
+    put("user", user)
+}
+
+private fun validateCredentials(name: String, email: String, password: String) {
+    if (name.length !in 1..80) throw badRequest("El nombre debe tener entre 1 y 80 caracteres.")
+    if (!Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email) || email.length > 254) {
+        throw badRequest("El correo no tiene un formato válido.")
+    }
+    if (password.length < 8 || password.toByteArray(Charsets.UTF_8).size > 72) {
+        throw badRequest("La contraseña debe tener al menos 8 caracteres y no superar el límite seguro de BCrypt.")
+    }
+}
+
+private fun validateDailyGoal(goal: Int) {
+    if (goal !in 1..240) throw badRequest("La meta diaria debe estar entre 1 y 240 minutos.")
+}
+
+private fun validateTimezone(timezone: String) {
+    if (!isValidTimezone(timezone)) throw badRequest("La zona horaria no es válida.")
+}
+
+/** Preferencias admitidas; las claves desconocidas se descartan para no guardar datos arbitrarios. */
+private fun validatedPreferences(preferences: JsonObject): JsonObject = buildJsonObject {
+    listOf("hapticsEnabled", "notificationsEnabled", "reduceMotion").forEach { key ->
+        preferences[key]?.let { value ->
+            val flag = (value as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                ?: throw badRequest("$key debe ser un valor booleano.")
+            put(key, JsonPrimitive(flag))
+        }
+    }
+    preferences["sessionMinutes"]?.let { value ->
+        if (value is JsonNull) {
+            put("sessionMinutes", JsonNull)
+        } else {
+            val minutes = (value as? JsonPrimitive)?.intOrNull?.takeIf { it in 1..120 }
+                ?: throw badRequest("sessionMinutes debe estar entre 1 y 120 minutos, o ser null.")
+            put("sessionMinutes", JsonPrimitive(minutes))
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Catálogo público
+// ---------------------------------------------------------------------------------------------
+
+internal fun Route.catalogRoutes(content: ContentCatalog) {
+    get("/activities") {
+        val level = call.request.queryParameters["level"]?.uppercase()
+        val category = call.request.queryParameters["category"]
+        val activities = content.activities.filter { item ->
+            (level.isNullOrBlank() || level == "TODOS" || item.stringOrNull("levelCode") == level) &&
+                (category.isNullOrBlank() || category.equals("Todos", ignoreCase = true) ||
+                    item.stringOrNull("category")?.equals(category, ignoreCase = true) == true)
+        }
+        call.respond(JsonArray(activities.map { activity ->
+            val count = content.lessons.count { it.stringOrNull("activityId") == activity.stringOrNull("id") }
+            activity.withFields(buildJsonObject { put("lessonCount", JsonPrimitive(count)) })
+        }))
+    }
+    get("/readings") {
+        val level = call.request.queryParameters["level"]?.uppercase()
+        call.respond(JsonArray(content.readings.filter { item ->
+            level.isNullOrBlank() || item.stringOrNull("level")?.uppercase() == level
+        }))
+    }
+    get("/theory") {
+        val level = call.request.queryParameters["level"]?.uppercase()
+        call.respond(JsonArray(content.theory.filter { item ->
+            level.isNullOrBlank() || item.stringOrNull("level")?.uppercase() == level
+        }))
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lecciones y repasos
+// ---------------------------------------------------------------------------------------------
+
+private const val SPACED_REVIEW = "spaced-review"
+private const val FAILED_WORDS_REVIEW = "failed-words-review"
+
+/** Hasta 5 palabras cuyo repaso espaciado ya venció, de la más atrasada a la más reciente. */
+private fun spacedReviewQuestions(user: JsonObject, content: ContentCatalog, now: Instant): List<JsonObject> =
+    user.objectOrEmpty("wordProgress").entries
+        .filter { (_, progress) ->
+            val dueAt = (progress as? JsonObject)?.stringOrNull("nextReviewAt")
+            dueAt == null || runCatching { !Instant.parse(dueAt).isAfter(now) }.getOrDefault(false)
+        }
+        .sortedBy { (it.value as? JsonObject)?.stringOrNull("nextReviewAt") ?: "" }
+        .mapNotNull { (term, _) ->
+            content.questions.firstOrNull { question ->
+                question.stringOrNull("word").equals(term, true) ||
+                    question.nestedString("vocabulary", "term").equals(term, true)
+            }?.withFields(buildJsonObject { put("id", JsonPrimitive("review-$term")) })
+        }
+        .take(5)
+
+/** Hasta 10 palabras falladas, empezando por las que llevan más tiempo pendientes. */
+private fun failedWordsQuestions(user: JsonObject): List<JsonObject> =
+    user.objectOrEmpty("failedWords").entries
+        .sortedBy { (it.value as? JsonObject)?.stringOrNull("lastFailedAt") ?: "" }
+        .mapIndexedNotNull { index, (key, value) ->
+            ((value as? JsonObject)?.get("question") as? JsonObject)
+                ?.withFields(buildJsonObject { put("id", JsonPrimitive("failed-review-$index-$key")) })
+        }
+        .take(10)
+
+private fun reviewLesson(id: String, user: JsonObject, content: ContentCatalog): JsonObject {
+    val questions = if (id == SPACED_REVIEW) spacedReviewQuestions(user, content, Instant.now()) else failedWordsQuestions(user)
+    return buildJsonObject {
+        put("id", JsonPrimitive(id))
+        put("title", JsonPrimitive(if (id == SPACED_REVIEW) "Repaso de palabras" else "Repasar palabras"))
+        put("activityId", JsonPrimitive(id))
+        put("durationMinutes", JsonPrimitive(maxOf(1, (questions.size + 1) / 2)))
+        put("questions", JsonArray(questions))
+    }
+}
+
+private val FREE_TEXT_TYPES = setOf("dictation", "fill-blanks", "write-response")
+
+private fun isCorrectAnswer(question: JsonObject, submitted: kotlinx.serialization.json.JsonElement?): Boolean {
+    if (question.stringOrNull("type") == "listening") {
+        val subquestions = question.objectList("questions")
+        val selected = submitted as? JsonObject
+        return subquestions.isNotEmpty() && subquestions.withIndex().all { (index, subquestion) ->
+            val answer = (selected?.get(index.toString()) as? JsonPrimitive)?.contentOrNull
+            answer != null && answer == subquestion.stringOrNull("correctAnswer")
+        }
+    }
+    val expected = question.stringOrNull("answer") ?: return false
+    val answer = (submitted as? JsonPrimitive)?.contentOrNull ?: return false
+    return if (question.stringOrNull("type") in FREE_TEXT_TYPES) {
+        expected.trim().equals(answer.trim(), ignoreCase = true)
+    } else {
+        expected == answer
+    }
+}
+
+internal fun Route.lessonRoutes(database: UserDatabase, tokens: TokenService, content: ContentCatalog) {
+    route("/lessons") {
+        get("/$SPACED_REVIEW") {
+            call.respond(reviewLesson(SPACED_REVIEW, call.currentUser(database, tokens), content))
+        }
+        get("/$FAILED_WORDS_REVIEW") {
+            call.respond(reviewLesson(FAILED_WORDS_REVIEW, call.currentUser(database, tokens), content))
+        }
+        get("/by-activity/{activityId}") {
+            val activityId = call.parameters["activityId"] ?: throw badRequest("Falta activityId.")
+            val lesson = content.lessons.firstOrNull { it.stringOrNull("activityId") == activityId }
+                ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró una lección para esa actividad.")
+            call.respond(lesson)
+        }
+        post("/{id}/complete") {
+            val lessonId = call.parameters["id"] ?: throw badRequest("Falta el ID de la lección.")
+            val userEmail = tokens.authenticatedEmail(call)
+            val body = call.receive<JsonObject>()
+            val idempotencyKey = call.request.header("Idempotency-Key")
+                ?: throw badRequest("Se requiere el header Idempotency-Key.")
+            if (idempotencyKey.isBlank() || idempotencyKey.length > 128) {
+                throw badRequest("Idempotency-Key debe tener entre 1 y 128 caracteres.")
+            }
+            val requestHash = MessageDigest.getInstance("SHA-256")
+                .digest(body.toString().toByteArray(Charsets.UTF_8))
+                .joinToString("") { byte -> "%02x".format(byte) }
+
+            val responseJson = database.getOrCreateIdempotentResponse(
+                idempotencyKey,
+                userEmail,
+                lessonId,
+                requestHash,
+            ) { connection ->
+                val now = Instant.now()
+                val userBefore = database.findByEmail(userEmail)?.user
+                    ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
+                val lesson = when (lessonId) {
+                    SPACED_REVIEW, FAILED_WORDS_REVIEW -> reviewLesson(lessonId, userBefore, content)
+                    else -> content.lessons.firstOrNull { it.stringOrNull("id") == lessonId }
+                        ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró la lección.")
+                }
+                val questions = lesson.objectList("questions")
+                val answers = body.jsonArrayOf("answers")
+                if (answers.size != questions.size) throw badRequest("Debe enviarse una respuesta por cada pregunta.")
+                val duration = body.intOrNull("durationSeconds") ?: 0
+                if (duration !in 0..86_400) throw badRequest("La duración de la sesión no es válida.")
+                val hints = body.jsonArrayOf("hintsUsed")
+                val results = questions.mapIndexed { index, question ->
+                    val term = question.nestedString("vocabulary", "term") ?: question.stringOrNull("word")
+                    buildJsonObject {
+                        term?.let { put("term", JsonPrimitive(it)) }
+                        put("translation", JsonPrimitive(question.nestedString("vocabulary", "translation").orEmpty()))
+                        put("correct", JsonPrimitive(isCorrectAnswer(question, answers.getOrNull(index))))
+                        put("hintUsed", JsonPrimitive((hints.getOrNull(index) as? JsonPrimitive)?.booleanOrNull == true))
+                    }
+                }
+                val correctCount = results.count { it.booleanOrNull("correct") == true }
+                val session = buildJsonObject {
+                    put("activityId", JsonPrimitive(body.stringOrNull("activityId") ?: lesson.stringOrNull("activityId") ?: lessonId))
+                    put("completedAt", JsonPrimitive(now.toString()))
+                    put("durationSeconds", JsonPrimitive(duration))
+                    put("correctAnswers", JsonPrimitive(correctCount))
+                    put("totalQuestions", JsonPrimitive(questions.size))
+                    put("scorePercentage", JsonPrimitive(if (questions.isEmpty()) 0 else correctCount * 100 / questions.size))
+                    put("wordResults", JsonArray(results))
+                }
+                val updated = database.update(connection, userEmail) { existing ->
+                    addCompletedSession(existing, session, lesson, results, now)
+                }
+                val zone = userZone(updated)
+                val sessionsBefore = userBefore.objectList("sessions")
+                val sessionsAfter = updated.objectList("sessions")
+                apiJson.encodeToString(JsonObject.serializer(), buildJsonObject {
+                    put("session", sessionsAfter.last())
+                    put("updatedUser", updated)
+                    // Misma fórmula que el total: la app nunca tiene que recalcular el XP ganado.
+                    put("xpGained", JsonPrimitive(calculateXp(sessionsAfter) - calculateXp(sessionsBefore)))
+                    put("experience", experienceSummary(sessionsAfter))
+                    put("unlockedAchievements", JsonArray(
+                        newlyUnlockedNotices(sessionsBefore, sessionsAfter, now.atZone(zone).toLocalDate(), zone),
+                    ))
+                })
+            }
+
+            call.respond(apiJson.decodeFromString(JsonObject.serializer(), responseJson))
+        }
+        get("/{id}") {
+            val id = call.parameters["id"] ?: throw badRequest("Falta el ID de la lección.")
+            val lesson = content.lessons.firstOrNull { it.stringOrNull("id") == id }
+                ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró la lección.")
+            call.respond(lesson)
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Progreso
+// ---------------------------------------------------------------------------------------------
+
+internal fun Route.progressRoutes(database: UserDatabase, tokens: TokenService) {
+    route("/progress") {
+        get {
+            val user = withDerivedStats(call.currentUser(database, tokens))
+            val sessions = user.objectList("sessions")
+            val zone = userZone(user)
+            val today = Instant.now().atZone(zone).toLocalDate()
+            val monday = weekStart(today)
+            val weekly = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom").mapIndexed { offset, label ->
+                val date = monday.plusDays(offset.toLong())
+                val daySessions = sessions.filter { sessionDate(it, zone) == date }
+                val seconds = daySessions.sumOf { (it.intOrNull("durationSeconds") ?: 0).coerceAtLeast(0) }
+                buildJsonObject {
+                    put("date", JsonPrimitive(date.toString()))
+                    put("day", JsonPrimitive(label))
+                    put("minutes", JsonPrimitive(seconds / 60))
+                    put("seconds", JsonPrimitive(seconds))
+                    put("sessions", JsonPrimitive(daySessions.size))
+                    put("active", JsonPrimitive(daySessions.isNotEmpty()))
+                }
+            }
+            call.respond(buildJsonObject {
+                listOf(
+                    "streak", "streakDays", "longestStreak", "totalLearningDays", "xp", "studiedSeconds",
+                    "studiedMinutes", "todaySeconds", "todayGoalReached", "totalSessions", "accuracy", "learnedWords",
+                ).forEach { key -> user[key]?.let { put(key, it) } }
+                put("experience", experienceSummary(sessions))
+                put("dailyGoalMinutes", JsonPrimitive(user.intOrNull("dailyGoalMinutes") ?: 10))
+                put("timezone", JsonPrimitive(zone.id))
+                put("weeklyActivity", JsonArray(weekly))
+            })
+        }
+        post("/failed-word") {
+            val email = tokens.authenticatedEmail(call)
+            val body = call.receive<JsonObject>()
+            val question = body["question"] as? JsonObject ?: throw badRequest("question debe ser un objeto JSON.")
+            val correct = body.booleanOrNull("correct") ?: throw badRequest("correct debe ser un valor booleano.")
+            val term = (question.nestedString("vocabulary", "term") ?: question.stringOrNull("word"))?.trim()
+            if (term.isNullOrEmpty()) throw badRequest("La pregunta debe identificar una palabra.")
+            val key = term.lowercase(Locale.ROOT)
+            val updated = database.update(email) { user ->
+                val failedWords = user.objectOrEmpty("failedWords")
+                val nextFailedWords = if (correct) {
+                    JsonObject(failedWords - key)
+                } else {
+                    val previous = failedWords.objectOrEmpty(key)
+                    failedWords.withFields(buildJsonObject {
+                        put(key, previous.withFields(buildJsonObject {
+                            put("term", JsonPrimitive(term))
+                            put("translation", JsonPrimitive(question.nestedString("vocabulary", "translation") ?: ""))
+                            put("question", question)
+                            put("mistakes", JsonPrimitive((previous.intOrNull("mistakes") ?: 0) + 1))
+                            put("lastFailedAt", JsonPrimitive(Instant.now().toString()))
+                        }))
+                    })
+                }
+                user.withFields(buildJsonObject { put("failedWords", nextFailedWords) })
+            }
+            call.respond(buildJsonObject { put("failedWords", updated.objectOrEmpty("failedWords")) })
+        }
+        post("/learning-module") {
+            val email = tokens.authenticatedEmail(call)
+            val body = call.receive<JsonObject>()
+            val type = body.string("type")
+            val moduleId = body.string("moduleId")
+            val payload = body["payload"] as? JsonObject ?: throw badRequest("payload debe ser un objeto JSON.")
+            if (type !in setOf("readings", "theory", "pronunciation") || moduleId.isBlank()) {
+                throw badRequest("type y moduleId deben ser válidos.")
+            }
+            val updated = database.update(email) { user ->
+                val progress = user.objectOrEmpty("learningProgress")
+                val section = progress.objectOrEmpty(type)
+                val merged = mergeObjects(section.objectOrEmpty(moduleId), payload)
+                user.withFields(buildJsonObject {
+                    put("learningProgress", progress.withFields(buildJsonObject {
+                        put(type, section.withFields(buildJsonObject { put(moduleId, merged) }))
+                    }))
+                })
+            }
+            call.respond(buildJsonObject {
+                put("success", JsonPrimitive(true))
+                put("learningProgress", updated.objectOrEmpty("learningProgress"))
+            })
+        }
+        post("/reset") {
+            val updated = database.update(tokens.authenticatedEmail(call), ::resetUserProgress)
+            call.respond(buildJsonObject { put("user", updated) })
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Logros y retos
+// ---------------------------------------------------------------------------------------------
+
+internal fun Route.achievementRoutes(database: UserDatabase, tokens: TokenService) {
+    get("/achievements") {
+        val user = call.currentUser(database, tokens)
+        val sessions = user.objectList("sessions")
+        val zone = userZone(user)
+        call.respond(buildJsonObject {
+            put("experience", experienceSummary(sessions))
+            put("achievements", JsonArray(achievements(sessions, zone)))
+            put("weeklyChallenges", JsonArray(weeklyChallenges(sessions, Instant.now().atZone(zone).toLocalDate(), zone)))
+        })
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Evaluación inicial
+// ---------------------------------------------------------------------------------------------
+
+private data class PlacementQuestion(val id: String, val prompt: String, val options: List<String>, val answer: String)
+
+/** Debe coincidir con PLACEMENT_QUESTIONS en `Sprache/services/placementAssessmentService.js`. */
+private val PLACEMENT_QUESTIONS = listOf(
+    PlacementQuestion("placement-vocabulary", "¿Qué significa “Haus”?", listOf("Casa", "Agua", "Libro", "Árbol"), "Casa"),
+    PlacementQuestion("placement-articles", "Elige la frase correcta: “___ Tisch ist neu.”", listOf("Der", "Die", "Das", "Ein"), "Der"),
+    PlacementQuestion(
+        "placement-word-order",
+        "¿Cuál frase tiene el orden correcto en alemán?",
+        listOf("Ich gehe morgen zur Uni.", "Morgen ich gehe zur Uni.", "Zur Uni ich gehe morgen.", "Gehe ich morgen zur Uni."),
+        "Ich gehe morgen zur Uni.",
+    ),
+)
+
+internal fun Route.placementRoutes() {
+    route("/placement") {
+        get("/questions") {
+            call.respond(JsonArray(PLACEMENT_QUESTIONS.map { question ->
+                buildJsonObject {
+                    put("id", JsonPrimitive(question.id))
+                    put("prompt", JsonPrimitive(question.prompt))
+                    put("options", JsonArray(question.options.map(::JsonPrimitive)))
+                }
+            }))
+        }
+        post("/evaluate") {
+            val body = call.receive<JsonObject>()
+            // answers: lista en el orden de las preguntas, u objeto { idDePregunta: respuesta }.
+            val submitted: List<String?> = when (val answers = body["answers"]) {
+                is JsonArray -> PLACEMENT_QUESTIONS.indices.map { (answers.getOrNull(it) as? JsonPrimitive)?.contentOrNull }
+                is JsonObject -> PLACEMENT_QUESTIONS.map { (answers[it.id] as? JsonPrimitive)?.contentOrNull }
+                null -> throw badRequest("Faltan las respuestas de evaluación.")
+                else -> throw badRequest("answers debe ser un objeto o una lista.")
+            }
+            val correct = PLACEMENT_QUESTIONS.indices.count { submitted[it] == PLACEMENT_QUESTIONS[it].answer }
+            val level = if (correct >= 2) "A2" else "A1"
+            call.respond(buildJsonObject {
+                put("recommendedLevel", JsonPrimitive(level))
+                put("correctAnswers", JsonPrimitive(correct))
+                put("totalQuestions", JsonPrimitive(PLACEMENT_QUESTIONS.size))
+                put("score", JsonPrimitive(correct))
+                put("total", JsonPrimitive(PLACEMENT_QUESTIONS.size))
+                put("assessedAt", JsonPrimitive(Instant.now().toString()))
+                put("source", JsonPrimitive("assessment"))
+                put("version", JsonPrimitive(1))
+                put("analysis", JsonPrimitive(
+                    if (level == "A2") "Puedes continuar en A2; ya dominas algunos fundamentos."
+                    else "Se recomienda comenzar en el nivel A1 para reforzar las bases.",
+                ))
+            })
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mascota
+// ---------------------------------------------------------------------------------------------
+
+internal fun Route.mascotRoutes(database: UserDatabase, tokens: TokenService) {
+    route("/mascot") {
+        get {
+            val user = withDerivedStats(call.currentUser(database, tokens))
+            call.respond(user.objectOrEmpty("mascot").withFields(buildJsonObject {
+                put("slots", JsonArray(MASCOT_SLOTS.map(::JsonPrimitive)))
+                put("availableAccessories", JsonArray(accessoryCatalog))
+                put("streak", user["streak"] ?: JsonPrimitive(0))
+                put("longestStreak", user["longestStreak"] ?: JsonPrimitive(0))
+            }))
+        }
+        put("/accessories") {
+            val email = tokens.authenticatedEmail(call)
+            val body = call.receive<JsonObject>()
+            val slot = body.string("slot")
+            val accessoryId = (body["accessoryId"] as? JsonPrimitive)?.contentOrNull
+            val accessory = accessoryCatalog.firstOrNull { it.stringOrNull("id") == accessoryId }
+            if (slot !in MASCOT_SLOTS || (accessoryId != null && accessory?.stringOrNull("slot") != slot)) {
+                throw badRequest("El accesorio no corresponde a una categoría válida.")
+            }
+            val updated = database.update(email) { user ->
+                val mascot = user.objectOrEmpty("mascot")
+                if (accessoryId != null && accessoryId !in mascot.stringList("unlockedAccessoryIds")) {
+                    throw ApiException(HttpStatusCode.Forbidden, "ACCESSORY_LOCKED", "Desbloquea el accesorio antes de seleccionarlo.")
+                }
+                val selected = mascot.objectOrEmpty("selectedAccessories")
+                    .withFields(buildJsonObject { put(slot, accessoryId?.let(::JsonPrimitive) ?: JsonNull) })
+                user.withFields(buildJsonObject {
+                    put("mascot", mascot.withFields(buildJsonObject { put("selectedAccessories", selected) }))
+                })
+            }
+            call.respond(buildJsonObject { put("mascot", updated.objectOrEmpty("mascot")) })
+        }
+        post("/dismiss-reward") {
+            val updated = database.update(tokens.authenticatedEmail(call)) { user ->
+                user.withFields(buildJsonObject {
+                    put("mascot", user.objectOrEmpty("mascot").withFields(buildJsonObject {
+                        put("newlyUnlockedAccessoryIds", JsonArray(emptyList()))
+                    }))
+                })
+            }
+            call.respond(buildJsonObject {
+                put("success", JsonPrimitive(true))
+                put("mascot", updated.objectOrEmpty("mascot"))
+            })
+        }
+    }
+}

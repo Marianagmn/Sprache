@@ -2,3 +2,7 @@
 build/
 data/*.mv.db
 data/*.trace.db
+data/.dev-jwt-secret
+.idea/
+.kotlin/
+*.iml

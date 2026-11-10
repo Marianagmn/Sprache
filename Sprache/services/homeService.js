@@ -1,4 +1,4 @@
-import { getRecommendedActivity } from './activityService.js';
+import { getActivityMinutes, getRecommendedActivity } from './activityService.js';
 import {
   getFailedWordsReviewLesson,
   getLessonByActivityId,
@@ -7,6 +7,19 @@ import {
 import { getLearningPath } from './learningPathService.js';
 
 const REVIEW_ACTIVITY_IDS = new Set(['spaced-review', 'failed-words-review']);
+
+/** Duraciones de sesión que se pueden elegir en Inicio; null significa sin límite. */
+export const SESSION_TIME_OPTIONS = [
+  { value: 5, label: '5 min' },
+  { value: 10, label: '10 min' },
+  { value: 15, label: '15 min' },
+  { value: null, label: 'Sin límite' },
+];
+
+export function getSessionMinutes(user = {}) {
+  const minutes = user.preferences?.sessionMinutes;
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
+}
 
 export function getHomePracticeState(user = {}) {
   const sessions = Array.isArray(user.sessions) ? user.sessions : [];
@@ -28,8 +41,14 @@ export function getHomePracticeState(user = {}) {
   const hasReview = Boolean(spacedReviewLesson);
   const learningPath = getLearningPath(sessions, user.placementAssessment);
   const nextPathLesson = learningPath.nextLesson;
-  const hasPathLesson = !hasReview && Boolean(nextPathLesson);
-  const recommendation = getRecommendedActivity(sessions);
+  const sessionMinutes = getSessionMinutes(user);
+  const pathLessonMinutes = nextPathLesson ? getActivityMinutes(nextPathLesson) : null;
+  // La ruta manda mientras su siguiente lección quepa en el tiempo que el usuario tiene ahora.
+  const pathLessonFits = sessionMinutes === null || (pathLessonMinutes !== null && pathLessonMinutes <= sessionMinutes);
+  const hasPathLesson = !hasReview && Boolean(nextPathLesson) && pathLessonFits;
+  const recommendation = getRecommendedActivity(sessions, sessionMinutes, {
+    levelCode: learningPath.recommendedLevel,
+  });
 
   if (hasInProgressLesson) {
     const questionNumber = Math.min(
@@ -77,6 +96,25 @@ export function getHomePracticeState(user = {}) {
       activityId: nextPathLesson.id,
       lesson: getLessonByActivityId(nextPathLesson.id),
       navigationParams: { activityId: nextPathLesson.id },
+      failedWordsLesson,
+    };
+  }
+
+  if (sessionMinutes !== null) {
+    const minutes = getActivityMinutes(recommendation);
+    const fits = recommendation.fitsAvailableTime !== false;
+    return {
+      kind: 'time-fit',
+      title: recommendation.title,
+      description: fits
+        ? `Cabe en tus ${sessionMinutes} min. ${nextPathLesson ? `Tu ruta sigue con “${nextPathLesson.title}” (${nextPathLesson.time}) cuando tengas más tiempo.` : recommendation.description}`
+        : `Es la práctica más corta de tu nivel (${minutes} min); no hay ninguna de ${sessionMinutes} min o menos.`,
+      time: recommendation.time,
+      iconName: recommendation.iconName,
+      activityId: recommendation.id,
+      lesson: getLessonByActivityId(recommendation.id),
+      navigationParams: { activityId: recommendation.id },
+      fitsAvailableTime: fits,
       failedWordsLesson,
     };
   }

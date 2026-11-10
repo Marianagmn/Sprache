@@ -3,8 +3,12 @@ import { AccessibilityInfo } from 'react-native';
 
 const MotionPreferencesContext = createContext(true);
 
-export function MotionPreferencesProvider({ children }) {
-  const [reduceMotion, setReduceMotion] = useState(true);
+/**
+ * El movimiento se reduce si lo pide el sistema operativo o si el usuario lo activa en su
+ * perfil (`userPreference`). Hasta conocer la preferencia del sistema se asume reducido.
+ */
+export function MotionPreferencesProvider({ children, userPreference = false }) {
+  const [systemReduceMotion, setSystemReduceMotion] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -12,13 +16,13 @@ export function MotionPreferencesProvider({ children }) {
 
     const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
       preferenceChanged = true;
-      setReduceMotion(enabled);
+      setSystemReduceMotion(enabled);
     });
 
     AccessibilityInfo.isReduceMotionEnabled()
       .then((enabled) => {
         if (isMounted && !preferenceChanged) {
-          setReduceMotion(enabled);
+          setSystemReduceMotion(enabled);
         }
       })
       .catch((error) => {
@@ -34,7 +38,7 @@ export function MotionPreferencesProvider({ children }) {
   }, []);
 
   return (
-    <MotionPreferencesContext.Provider value={reduceMotion}>
+    <MotionPreferencesContext.Provider value={systemReduceMotion || Boolean(userPreference)}>
       {children}
     </MotionPreferencesContext.Provider>
   );

@@ -230,10 +230,111 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.BadRequest, tooLongIdempotencyKey.status)
 
         val placement = client.post("/api/placement/evaluate") {
-            jsonBody("""{"answers":{"p1":"Hallo","p2":"Guten Morgen","p3":"der Tisch"}}""")
+            jsonBody("""{"answers":["Casa","Der","Morgen ich gehe zur Uni."]}""")
         }
         assertEquals(HttpStatusCode.OK, placement.status)
         assertTrue(placement.bodyAsText().contains("\"recommendedLevel\":\"A2\""))
+        assertTrue(placement.bodyAsText().contains("\"correctAnswers\":2"))
+
+        val placementById = client.post("/api/placement/evaluate") {
+            jsonBody("""{"answers":{"placement-vocabulary":"Agua","placement-articles":"Der"}}""")
+        }
+        assertTrue(placementById.bodyAsText().contains("\"recommendedLevel\":\"A1\""))
+        val questions = client.get("/api/placement/questions").bodyAsText()
+        assertTrue(questions.contains("placement-word-order"))
+        assertTrue(!questions.contains("\"answer\""), "Las preguntas no deben revelar la respuesta.")
+    }
+
+    @Test
+    fun `gamification is computed by the server with the user's timezone`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Gamer","email":"gamer-${UUID.randomUUID()}@example.com","password":"SecurePass123","timezone":"America/Bogota"}""")
+        }
+        val registered = Json.parseToJsonElement(register.bodyAsText()).jsonObject
+        assertEquals("America/Bogota", registered["user"]!!.jsonObject["timezone"]!!.jsonPrimitive.content)
+        val authHeader = "Bearer ${registered["token"]!!.jsonPrimitive.content}"
+
+        // 25 minutos: el XP por tiempo se limita a 20 minutos por sesión (20 + 3*10 + 20 = 70).
+        val complete = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, authHeader)
+            header("Idempotency-Key", "long-${UUID.randomUUID()}")
+            jsonBody("""{"durationSeconds":1500,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        assertEquals(HttpStatusCode.OK, complete.status)
+        val completion = Json.parseToJsonElement(complete.bodyAsText()).jsonObject
+        assertEquals(70, completion["xpGained"]!!.jsonPrimitive.content.toInt())
+        val updatedUser = completion["updatedUser"]!!.jsonObject
+        assertEquals(70, updatedUser["xp"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1, updatedUser["streak"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1, updatedUser["totalLearningDays"]!!.jsonPrimitive.content.toInt())
+        assertEquals("true", updatedUser["todayGoalReached"]!!.jsonPrimitive.content)
+        val unlocked = completion["unlockedAchievements"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content }
+        assertTrue("badge-first-session" in unlocked && "badge-perfect-session" in unlocked, "Insignias: $unlocked")
+        assertTrue("challenge-practice-time" in unlocked, "Retos: $unlocked")
+
+        // El pañuelo se desbloquea con 1 día de racha y queda pendiente de avisar una sola vez.
+        val mascot = updatedUser["mascot"]!!.jsonObject
+        assertEquals(listOf("scarf"), mascot["unlockedAccessoryIds"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(listOf("scarf"), mascot["newlyUnlockedAccessoryIds"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(HttpStatusCode.OK, client.put("/api/mascot/accessories") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"slot":"neck","accessoryId":"scarf"}""")
+        }.status)
+        assertEquals(HttpStatusCode.BadRequest, client.put("/api/mascot/accessories") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"slot":"head","accessoryId":"scarf"}""")
+        }.status)
+
+        val second = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, authHeader)
+            header("Idempotency-Key", "second-${UUID.randomUUID()}")
+            jsonBody("""{"durationSeconds":60,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        val secondJson = Json.parseToJsonElement(second.bodyAsText()).jsonObject
+        assertTrue(secondJson["unlockedAchievements"]!!.jsonArray.none {
+            it.jsonObject["id"]!!.jsonPrimitive.content.startsWith("badge-")
+        }, "Las insignias ya conseguidas no se anuncian de nuevo.")
+        assertEquals(
+            listOf("scarf"),
+            secondJson["updatedUser"]!!.jsonObject["mascot"]!!.jsonObject["newlyUnlockedAccessoryIds"]!!
+                .jsonArray.map { it.jsonPrimitive.content },
+        )
+
+        val progress = Json.parseToJsonElement(
+            client.get("/api/progress") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+        ).jsonObject
+        assertEquals(121, progress["xp"]!!.jsonPrimitive.content.toInt())
+        assertEquals(2, progress["experience"]!!.jsonObject["level"]!!.jsonPrimitive.content.toInt())
+        assertEquals("America/Bogota", progress["timezone"]!!.jsonPrimitive.content)
+
+        // Preferencias: se validan y persisten; la duración por sesión puede volver a null.
+        val preferences = client.put("/api/auth/profile") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"preferences":{"sessionMinutes":5,"hapticsEnabled":true,"desconocida":"x"}}""")
+        }
+        val saved = Json.parseToJsonElement(preferences.bodyAsText()).jsonObject["user"]!!.jsonObject["preferences"]!!.jsonObject
+        assertEquals("5", saved["sessionMinutes"]!!.jsonPrimitive.content)
+        assertEquals("true", saved["hapticsEnabled"]!!.jsonPrimitive.content)
+        assertTrue("desconocida" !in saved)
+        assertEquals(HttpStatusCode.BadRequest, client.put("/api/auth/profile") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"preferences":{"sessionMinutes":0}}""")
+        }.status)
+        assertEquals(HttpStatusCode.BadRequest, client.put("/api/auth/profile") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"timezone":"Marte/Olympus"}""")
+        }.status)
+
+        // Reiniciar conserva accesorios y días aprendidos, pero borra XP y sesiones.
+        val reset = Json.parseToJsonElement(
+            client.post("/api/progress/reset") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+        ).jsonObject["user"]!!.jsonObject
+        assertEquals(0, reset["xp"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1, reset["totalLearningDays"]!!.jsonPrimitive.content.toInt())
+        assertEquals(listOf("scarf"), reset["mascot"]!!.jsonObject["unlockedAccessoryIds"]!!.jsonArray.map { it.jsonPrimitive.content })
+
+        assertEquals(HttpStatusCode.NotFound, client.get("/api/no-existe").status)
+        assertTrue(client.get("/api/no-existe").bodyAsText().contains("NOT_FOUND"))
     }
 
     @Test

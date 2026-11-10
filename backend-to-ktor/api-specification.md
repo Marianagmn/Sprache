@@ -116,7 +116,9 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   {
     "name": "Juan Actualizado",
     "dailyGoalMinutes": 20,
-    "avatar": "default"
+    "avatar": "default",
+    "timezone": "America/Bogota",
+    "preferences": { "hapticsEnabled": true, "reduceMotion": false, "sessionMinutes": 10 }
   }
   ```
 - **Response (200 OK):**
@@ -125,6 +127,7 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
     "user": { ... }
   }
   ```
+- **Notas:** Todos los campos son opcionales. `timezone` es un identificador IANA; el servidor cuenta rachas, metas y retos en esa zona (también se acepta en el registro). `preferences` se fusiona con las guardadas: `hapticsEnabled`, `notificationsEnabled` y `reduceMotion` son booleanos; `sessionMinutes` es 1–120 o `null` (sin límite). Las claves desconocidas se descartan y los valores inválidos devuelven `400`.
 
 ---
 
@@ -221,10 +224,14 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
       "scorePercentage": 100
     },
     "updatedUser": { ... },
-    "xpGained": 50,
-    "unlockedAchievements": []
+    "xpGained": 51,
+    "experience": { "xp": 51, "level": 1, "progressToNextLevel": 51, "nextLevelXp": 100 },
+    "unlockedAchievements": [
+      { "id": "badge-first-session", "title": "¡Nueva insignia: Primer paso!", "message": "Completaste tu primera práctica.", "icon": "flag" }
+    ]
   }
   ```
+- **XP (fuente de verdad):** cada sesión suma `20 + 10 × aciertos + minutos dedicados (máximo 20 por sesión)`; 100 XP por nivel. `xpGained` es la diferencia del total antes y después, y `unlockedAchievements` trae las insignias y retos semanales conseguidos con esta sesión, listos para mostrar. La app usa estos valores tal cual en modo remoto.
 - **Nota:** Si se envía el mismo `Idempotency-Key` en múltiples solicitudes, el servidor retorna la respuesta original sin duplicar la sesión. El cliente HTTP genera automáticamente este header.
 
 ---
@@ -261,21 +268,28 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 - **Response (200 OK):**
   ```json
   {
+    "streak": 5,
     "streakDays": 5,
+    "longestStreak": 9,
+    "totalLearningDays": 21,
     "xp": 420,
+    "experience": { "xp": 420, "level": 5, "progressToNextLevel": 20, "nextLevelXp": 100 },
+    "studiedSeconds": 2700,
     "studiedMinutes": 45,
+    "todaySeconds": 900,
+    "todayGoalReached": true,
+    "totalSessions": 12,
+    "accuracy": 87,
+    "learnedWords": 34,
+    "dailyGoalMinutes": 15,
+    "timezone": "America/Bogota",
     "weeklyActivity": [
-      { "day": "Lun", "minutes": 15, "active": true },
-      { "day": "Mar", "minutes": 10, "active": true },
-      { "day": "Mié", "minutes": 20, "active": true },
-      { "day": "Jue", "minutes": 0, "active": false },
-      { "day": "Vie", "minutes": 0, "active": false },
-      { "day": "Sáb", "minutes": 0, "active": false },
-      { "day": "Dom", "minutes": 0, "active": false }
-    ],
-    "todayGoalReached": true
+      { "date": "2026-10-19", "day": "Lun", "minutes": 15, "seconds": 900, "sessions": 2, "active": true },
+      { "date": "2026-10-20", "day": "Mar", "minutes": 0, "seconds": 0, "sessions": 0, "active": false }
+    ]
   }
   ```
+- **Nota:** `weeklyActivity` siempre trae los 7 días de lunes a domingo. Los días se calculan en la zona horaria del usuario.
 
 ### 4.3 Registrar Avance en Lectura / Teoría / Pronunciación
 - **Método:** `POST`
@@ -324,30 +338,37 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 
 ## 5. Evaluación Inicial (`/api/placement`)
 
-### 5.1 Evaluar Nivel Inicial
+### 5.1 Obtener Preguntas de Evaluación
+- **Método:** `GET`
+- **Ruta:** `/api/placement/questions`
+- **Público:** Sí
+- **Response (200 OK):** lista de `{ "id", "prompt", "options" }` (sin la respuesta correcta). Los IDs son `placement-vocabulary`, `placement-articles` y `placement-word-order`.
+
+### 5.2 Evaluar Nivel Inicial
 - **Método:** `POST`
 - **Ruta:** `/api/placement/evaluate`
 - **Público:** Sí
-- **Request Body:**
+- **Request Body:** `answers` puede ser una lista en el orden de las preguntas o un objeto por ID de pregunta.
   ```json
   {
-    "answers": {
-      "p1": "Hallo",
-      "p2": "Guten Morgen",
-      "p3": "der Tisch"
-    }
+    "answers": ["Casa", "Der", "Morgen ich gehe zur Uni."]
   }
   ```
 - **Response (200 OK):**
   ```json
   {
     "recommendedLevel": "A2",
-    "score": 3,
+    "correctAnswers": 2,
+    "totalQuestions": 3,
+    "score": 2,
     "total": 3,
-    "analysis": "Se recomienda comenzar en el nivel A2. Con 2 o más aciertos se sugiere un nivel intermedio."
+    "assessedAt": "2026-10-24T12:00:00Z",
+    "source": "assessment",
+    "version": 1,
+    "analysis": "Puedes continuar en A2; ya dominas algunos fundamentos."
   }
   ```
-- **Nota:** La lógica de evaluación recomienda A2 con 2 o más aciertos de 3, A1 con 0-1 aciertos.
+- **Nota:** Con 2 o más aciertos de 3 se recomienda A2; con 0–1, A1. La respuesta tiene la misma forma que `placementAssessment` en el registro. Las preguntas y la regla coinciden con `Sprache/services/placementAssessmentService.js`.
 
 ---
 
@@ -366,16 +387,23 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
       "eyes": "glasses"
     },
     "newlyUnlockedAccessoryIds": [],
+    "slots": ["head", "eyes", "neck", "shirt", "back", "charm"],
+    "streak": 3,
+    "longestStreak": 3,
     "availableAccessories": [
       { "id": "scarf", "slot": "neck", "label": "Pañuelo", "emoji": "🧣", "streakDays": 1 },
-      { "id": "glasses", "slot": "eyes", "label": "Gafas", "emoji": "🕶️", "streakDays": 3 },
-      { "id": "cap", "slot": "head", "label": "Gorro", "emoji": "🧢", "streakDays": 7 },
+      { "id": "glasses", "slot": "eyes", "label": "Gafas", "emoji": "👓", "streakDays": 3 },
+      { "id": "bowtie", "slot": "neck", "label": "Pajarita", "emoji": "🎀", "streakDays": 5 },
+      { "id": "cap", "slot": "head", "label": "Gorra", "emoji": "🧢", "streakDays": 7 },
+      { "id": "sunglasses", "slot": "eyes", "label": "Gafas de sol", "emoji": "🕶️", "streakDays": 10 },
       { "id": "shirt", "slot": "shirt", "label": "Camiseta", "emoji": "👕", "streakDays": 14 },
       { "id": "backpack", "slot": "back", "label": "Mochila", "emoji": "🎒", "streakDays": 30 },
+      { "id": "crown", "slot": "head", "label": "Corona", "emoji": "👑", "streakDays": 45 },
       { "id": "star", "slot": "charm", "label": "Estrella", "emoji": "⭐", "streakDays": 60 }
     ]
   }
   ```
+- **Nota:** Un accesorio se desbloquea cuando la mejor racha histórica alcanza `streakDays` y nunca se pierde. `newlyUnlockedAccessoryIds` acumula los pendientes de avisar hasta llamar a 6.3.
 
 ### 6.2 Equipar / Desequipar Accesorio
 - **Método:** `PUT`

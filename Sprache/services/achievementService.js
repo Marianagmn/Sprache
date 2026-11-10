@@ -1,4 +1,16 @@
 import { getWeeklyActivity } from './progressService.js';
+import { longestRun, sessionDateKey } from './dateUtils.js';
+
+/**
+ * Reglas de experiencia. Deben coincidir con backend-to-ktor/.../Gamification.kt, que es la
+ * fuente de verdad en modo remoto (el XP ganado y los avisos llegan calculados del servidor).
+ */
+export const XP_RULES = {
+  perSession: 20,
+  perCorrectAnswer: 10,
+  maxMinutesPerSession: 20,
+  perLevel: 100,
+};
 
 const WEEKLY_CHALLENGES = [
   { id: 'practice-days', title: 'Ritmo propio', description: 'Practica en 3 días distintos', target: 3 },
@@ -14,25 +26,7 @@ function validSessions(sessions) {
 }
 
 function getLongestStreak(sessions) {
-  const dates = [...new Set(validSessions(sessions).map((session) => {
-    const date = new Date(session.completedAt);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }))].sort();
-
-  let longest = 0;
-  let current = 0;
-  let previousDate = null;
-  dates.forEach((key) => {
-    const date = new Date(`${key}T00:00:00`);
-    const difference = previousDate ? (date.getTime() - previousDate.getTime()) / 86400000 : null;
-    current = difference === 1 ? current + 1 : 1;
-    longest = Math.max(longest, current);
-    previousDate = date;
-  });
-  return longest;
+  return longestRun(validSessions(sessions).map(sessionDateKey));
 }
 
 export function getAchievements(sessions = []) {
@@ -62,23 +56,32 @@ export function getAchievements(sessions = []) {
   return checks.map((badge) => ({ ...badge, earned: Boolean(badge.earned) }));
 }
 
+export function getSessionExperience(session) {
+  const correctAnswers = Number.isFinite(session?.correctAnswers) ? Math.max(0, session.correctAnswers) : 0;
+  const minutes = Math.min(
+    XP_RULES.maxMinutesPerSession,
+    Math.floor(Math.max(0, session?.durationSeconds || 0) / 60),
+  );
+  return XP_RULES.perSession + correctAnswers * XP_RULES.perCorrectAnswer + minutes;
+}
+
 export function getExperience(sessions = []) {
   const valid = validSessions(sessions);
   const correctAnswers = valid.reduce((total, session) => (
     total + (Number.isFinite(session.correctAnswers) ? Math.max(0, session.correctAnswers) : 0)
   ), 0);
   const practicedMinutes = valid.reduce((total, session) => (
-    total + Math.min(20, Math.floor(Math.max(0, session.durationSeconds || 0) / 60))
+    total + Math.min(XP_RULES.maxMinutesPerSession, Math.floor(Math.max(0, session.durationSeconds || 0) / 60))
   ), 0);
-  const xp = valid.length * 20 + correctAnswers * 10 + practicedMinutes;
+  const xp = valid.reduce((total, session) => total + getSessionExperience(session), 0);
   return {
     xp,
     correctAnswers,
     completedSessions: valid.length,
     practicedMinutes,
-    nextLevelXp: 100,
-    level: Math.floor(xp / 100) + 1,
-    progressToNextLevel: xp % 100,
+    nextLevelXp: XP_RULES.perLevel,
+    level: Math.floor(xp / XP_RULES.perLevel) + 1,
+    progressToNextLevel: xp % XP_RULES.perLevel,
   };
 }
 
@@ -92,11 +95,7 @@ export function getWeeklyChallenges(sessions = [], now = new Date()) {
   const learnedTerms = new Set();
 
   valid.forEach((session) => {
-    const date = new Date(session.completedAt);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    if (!weekDates.has(`${year}-${month}-${day}`)) return;
+    if (!weekDates.has(sessionDateKey(session))) return;
 
     completedSessions += 1;
     practicedSeconds += Number.isFinite(session.durationSeconds) ? Math.max(0, session.durationSeconds) : 0;

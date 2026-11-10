@@ -19,7 +19,7 @@ function formatStudiedTime(studiedSeconds) {
 export default function LevelProgressCard({ level = 'Nivel A1', studiedSeconds = 0, learnedWords = 0, totalSessions = 0 }) {
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>Tu nivel</Text>
+      <Text style={styles.eyebrow}>Tu nivel de alemán</Text>
       <Text style={styles.level}>{level}</Text>
       <View style={styles.stats}>
         <View style={styles.stat}>

@@ -11,6 +11,8 @@ export default function ActivityCard({
     iconName,
     levelCode,
     category,
+    topic,
+    completed = false,
     onPress
 }) {
     return (
@@ -18,10 +20,10 @@ export default function ActivityCard({
             style={styles.card}
             onPress={onPress}
             accessibilityRole="button"
-            accessibilityLabel={`${title}. ${description}. Duración: ${time}. Nivel: ${levelCode}`}
+            accessibilityLabel={`${title}. ${description}. Duración: ${time}. Nivel: ${levelCode}${completed ? '. Completada' : ''}`}
         >
-            <View style={styles.iconContainer}>
-                <Ionicons name={iconName || 'play-outline'} size={24} color={colors.black} />
+            <View style={[styles.iconContainer, completed && { backgroundColor: colors.successSoft }]}>
+                <Ionicons name={completed ? 'checkmark' : iconName || 'play-outline'} size={24} color={completed ? colors.success : colors.black} />
             </View>
 
             <View style={styles.textContainer}>
@@ -34,6 +36,9 @@ export default function ActivityCard({
                     )}
                 </View>
                 <Text style={styles.cardDesc}>{description}</Text>
+                {Boolean(topic) && topic !== category && topic.toLowerCase() !== String(title).toLowerCase() && (
+                    <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600', marginTop: 4 }}>{topic}</Text>
+                )}
             </View>
 
             <View style={styles.actionContainer}>

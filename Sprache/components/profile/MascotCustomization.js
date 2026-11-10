@@ -1,36 +1,40 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
-import { MASCOT_ACCESSORIES } from '../../services/mascotRewardsService';
+import { Ionicons } from '@expo/vector-icons';
+import { getNextMascotReward, MASCOT_ACCESSORIES, MASCOT_SLOTS } from '../../services/mascotRewardsService';
 import MascotAvatar from './MascotAvatar';
 import AppButton from '../common/AppButton';
 import MotionPressable from '../common/MotionPressable';
+import ProgressBar from '../common/ProgressBar';
 import { colors, radii, spacing, typography } from '../../theme';
 
-const SLOT_LABELS = {
-  head: 'Gorros',
-  eyes: 'Gafas',
-  shirt: 'Camisetas',
-  neck: 'Pañuelos',
-  back: 'Mochilas',
-  charm: 'Otros detalles',
-};
+const daysLabel = (days) => `${days} ${days === 1 ? 'día' : 'días'}`;
 
 export default function MascotCustomization({
   totalLearningDays = 0,
   longestStreak = 0,
   currentStreak = 0,
   mascot = {},
+  mood = 'happy',
   reduceMotion = false,
   onSelectAccessory,
   onDismissReward,
 }) {
   const [saveError, setSaveError] = useState('');
+  const [pendingKey, setPendingKey] = useState(null);
   const scale = useRef(new Animated.Value(1)).current;
   const unlockedIds = new Set(mascot.unlockedAccessoryIds || []);
   const selected = mascot.selectedAccessories || {};
   const newRewards = MASCOT_ACCESSORIES.filter((item) => (
     (mascot.newlyUnlockedAccessoryIds || []).includes(item.id)
   ));
+  const nextReward = getNextMascotReward(mascot, longestStreak);
+  const firstSlotWithUnlocked = MASCOT_SLOTS.find((slot) => (
+    MASCOT_ACCESSORIES.some((item) => item.slot === slot.id && unlockedIds.has(item.id))
+  ));
+  const [activeSlot, setActiveSlot] = useState(firstSlotWithUnlocked?.id || MASCOT_SLOTS[0].id);
+  const slotAccessories = MASCOT_ACCESSORIES.filter((item) => item.slot === activeSlot);
+  const selectedId = selected[activeSlot] || null;
 
   useEffect(() => {
     if (!newRewards.length || reduceMotion) return;
@@ -41,12 +45,16 @@ export default function MascotCustomization({
   }, [newRewards.length, reduceMotion, scale]);
 
   const updateAccessory = async (slot, accessoryId) => {
+    if (pendingKey) return;
     setSaveError('');
+    setPendingKey(`${slot}:${accessoryId}`);
     try {
       await onSelectAccessory(slot, accessoryId);
     } catch (error) {
       console.error('No se pudo guardar la personalización de la mascota.', error);
       setSaveError('No se pudo guardar el accesorio. Inténtalo de nuevo.');
+    } finally {
+      setPendingKey(null);
     }
   };
 
@@ -62,16 +70,17 @@ export default function MascotCustomization({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title} accessibilityRole="header">Mascota</Text>
-      <Text style={styles.description}>
-        Cada racha te ayuda a descubrir accesorios. Los que desbloquees se quedan en tu colección; descansar no te los quita.
-      </Text>
+      <View style={styles.heading}>
+        <Text style={styles.title} accessibilityRole="header">Tu osito</Text>
+        <Text style={styles.collection}>
+          {unlockedIds.size}/{MASCOT_ACCESSORIES.length} accesorios
+        </Text>
+      </View>
 
       <View style={styles.mascotStage}>
         <Animated.View style={{ transform: [{ scale }] }}>
-          <MascotAvatar mascot={mascot} />
+          <MascotAvatar mascot={mascot} mood={mood} />
         </Animated.View>
-        <Text style={styles.mascotCaption}>¡Aquí para acompañarte a tu ritmo!</Text>
       </View>
 
       <View style={styles.stats}>
@@ -80,71 +89,108 @@ export default function MascotCustomization({
           <Text style={styles.statLabel}>Racha actual</Text>
         </View>
         <View style={styles.stat}>
-          <Text style={styles.statValue}>{totalLearningDays}</Text>
-          <Text style={styles.statLabel}>Días aprendidos</Text>
-        </View>
-        <View style={styles.stat}>
           <Text style={styles.statValue}>{longestStreak}</Text>
           <Text style={styles.statLabel}>Mejor racha</Text>
+        </View>
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>{totalLearningDays}</Text>
+          <Text style={styles.statLabel}>Días aprendidos</Text>
         </View>
       </View>
 
       {newRewards.length > 0 && (
         <View style={styles.rewardNotice} accessibilityLiveRegion="polite">
-          <Text style={styles.rewardTitle}>¡Un detalle nuevo para el osito!</Text>
+          <Text style={styles.rewardTitle}>¡Accesorio nuevo!</Text>
           <Text style={styles.rewardText}>
-            {newRewards.map((item) => `${item.emoji} ${item.label}`).join(' · ')} ya está en tu colección. ¡Gracias por dedicarte este tiempo!
+            {newRewards.map((item) => `${item.emoji} ${item.label}`).join(' · ')} ya está en tu colección.
           </Text>
           <AppButton title="¡Qué bien!" onPress={dismissReward} style={styles.noticeButton} />
         </View>
       )}
 
-      <Text style={styles.sectionTitle}>Personaliza al osito</Text>
-      {Object.entries(SLOT_LABELS).map(([slot, label]) => {
-        const accessories = MASCOT_ACCESSORIES.filter((item) => item.slot === slot);
-        const selectedId = selected[slot] || null;
-        return (
-          <View key={slot} style={styles.slot}>
-            <Text style={styles.slotTitle}>{label}</Text>
-            <View style={styles.options}>
-              <MotionPressable
-                onPress={() => updateAccessory(slot, null)}
-                style={[styles.option, selectedId === null && styles.selectedOption]}
-                accessibilityRole="button"
-                accessibilityLabel={`${label}: sin accesorio`}
-                accessibilityState={{ selected: selectedId === null }}
-              >
-                <Text style={styles.optionEmoji}>—</Text>
-                <Text style={styles.optionText}>Ninguno</Text>
-              </MotionPressable>
-              {accessories.map((item) => {
-                const unlocked = unlockedIds.has(item.id);
-                return (
-                  <MotionPressable
-                    key={item.id}
-                    onPress={() => unlocked && updateAccessory(slot, item.id)}
-                    disabled={!unlocked}
-                    style={[styles.option, selectedId === item.id && styles.selectedOption, !unlocked && styles.lockedOption]}
-                    accessibilityRole="button"
-                    accessibilityLabel={unlocked
-                      ? `${item.label}, obtenido tras una racha de ${item.streakDays} ${item.streakDays === 1 ? 'día' : 'días'}`
-                      : `${item.label}, disponible al alcanzar una racha de ${item.streakDays} ${item.streakDays === 1 ? 'día' : 'días'}`}
-                    accessibilityState={{ selected: selectedId === item.id, disabled: !unlocked }}
-                  >
-                    <Text style={styles.optionEmoji}>{unlocked ? item.emoji : '🔒'}</Text>
-                    <Text style={styles.optionText}>{item.label}</Text>
-                    <Text style={styles.milestone}>
-                      {unlocked ? 'En tu colección' : `${item.streakDays} ${item.streakDays === 1 ? 'día seguido' : 'días seguidos'}`}
-                    </Text>
-                  </MotionPressable>
-                );
-              })}
-            </View>
-          </View>
-        );
-      })}
+      {nextReward ? (
+        <View style={styles.nextReward}>
+          <Text style={styles.nextRewardTitle}>
+            Próximo: {nextReward.accessory.emoji} {nextReward.accessory.label}
+          </Text>
+          <ProgressBar
+            progress={nextReward.progress * 100}
+            accessibilityLabel={`Progreso hacia ${nextReward.accessory.label}`}
+            accessibilityValue={{ min: 0, max: nextReward.accessory.streakDays, now: Math.min(longestStreak, nextReward.accessory.streakDays) }}
+            style={styles.nextRewardBar}
+          />
+          <Text style={styles.nextRewardText}>
+            Se desbloquea con una racha de {daysLabel(nextReward.accessory.streakDays)}. Tu mejor racha es de {daysLabel(longestStreak)}.
+          </Text>
+        </View>
+      ) : (
+        <Text style={styles.nextRewardText}>¡Tienes la colección completa!</Text>
+      )}
 
-      <Text style={styles.restNote}>Cada día cuenta, y también está bien hacer pausas. Tu osito y todo lo que has conseguido te esperan cuando vuelvas.</Text>
+      <Text style={styles.sectionTitle}>Personalizar</Text>
+      <View style={styles.slotTabs} accessibilityRole="tablist">
+        {MASCOT_SLOTS.map((slot) => {
+          const active = slot.id === activeSlot;
+          const total = MASCOT_ACCESSORIES.filter((item) => item.slot === slot.id);
+          const owned = total.filter((item) => unlockedIds.has(item.id)).length;
+          return (
+            <MotionPressable
+              key={slot.id}
+              onPress={() => setActiveSlot(slot.id)}
+              style={[styles.slotTab, active && styles.activeSlotTab]}
+              accessibilityRole="tab"
+              accessibilityLabel={`${slot.label}, ${owned} de ${total.length} en tu colección`}
+              accessibilityState={{ selected: active }}
+            >
+              <Text style={[styles.slotTabText, active && styles.activeSlotTabText]}>{slot.label}</Text>
+            </MotionPressable>
+          );
+        })}
+      </View>
+
+      <View style={styles.options}>
+        <MotionPressable
+          onPress={() => updateAccessory(activeSlot, null)}
+          disabled={Boolean(pendingKey)}
+          style={[styles.option, selectedId === null && styles.selectedOption]}
+          accessibilityRole="radio"
+          accessibilityLabel="Sin accesorio"
+          aria-checked={selectedId === null}
+          accessibilityState={{ selected: selectedId === null, checked: selectedId === null, disabled: Boolean(pendingKey) }}
+        >
+          <Ionicons accessible={false} name="close-circle-outline" size={26} color={colors.muted} />
+          <Text style={styles.optionText}>Ninguno</Text>
+        </MotionPressable>
+        {slotAccessories.map((item) => {
+          const unlocked = unlockedIds.has(item.id);
+          const isSelected = selectedId === item.id;
+          const isPending = pendingKey === `${activeSlot}:${item.id}`;
+          return (
+            <MotionPressable
+              key={item.id}
+              onPress={() => updateAccessory(activeSlot, item.id)}
+              disabled={!unlocked || Boolean(pendingKey)}
+              style={[styles.option, isSelected && styles.selectedOption, !unlocked && styles.lockedOption]}
+              accessibilityRole="radio"
+              accessibilityLabel={unlocked
+                ? `${item.label}${isSelected ? ', puesto' : ''}`
+                : `${item.label}, bloqueado. Se desbloquea con una racha de ${daysLabel(item.streakDays)}`}
+              aria-checked={isSelected}
+              accessibilityState={{ selected: isSelected, checked: isSelected, disabled: !unlocked, busy: isPending }}
+            >
+              {unlocked
+                ? <Text style={styles.optionEmoji}>{item.emoji}</Text>
+                : <Ionicons accessible={false} name="lock-closed" size={24} color={colors.muted} />}
+              <Text style={styles.optionText}>{item.label}</Text>
+              <Text style={styles.milestone}>
+                {isPending ? 'Guardando…' : unlocked ? (isSelected ? 'Puesto' : 'Tocar para poner') : `Racha de ${daysLabel(item.streakDays)}`}
+              </Text>
+            </MotionPressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.restNote}>Los accesorios que consigues son tuyos para siempre, aunque descanses unos días.</Text>
       {!!saveError && <Text style={styles.error} accessibilityRole="alert">{saveError}</Text>}
     </View>
   );
@@ -152,28 +198,35 @@ export default function MascotCustomization({
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radii.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.xl },
-  title: { color: colors.black, fontSize: typography.subtitle, fontWeight: typography.bold, marginBottom: spacing.xs },
-  description: { color: colors.muted, fontSize: typography.small, lineHeight: 21 },
-  mascotStage: { alignItems: 'center', paddingVertical: spacing.lg },
-  mascotCaption: { color: colors.muted, fontSize: typography.caption, marginTop: spacing.sm },
+  heading: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  title: { color: colors.black, fontSize: typography.subtitle, fontWeight: typography.bold },
+  collection: { color: colors.muted, fontSize: typography.small, fontWeight: typography.semibold },
+  mascotStage: { alignItems: 'center', paddingVertical: spacing.md },
   stats: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: spacing.md, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
-  stat: { alignItems: 'center', paddingHorizontal: spacing.xs },
+  stat: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.xs },
   statValue: { color: colors.black, fontSize: typography.subtitle, fontWeight: typography.bold },
   statLabel: { color: colors.muted, fontSize: typography.caption, textAlign: 'center', marginTop: spacing.xs },
   rewardNotice: { backgroundColor: colors.successSoft, borderRadius: radii.md, padding: spacing.md, marginTop: spacing.md },
   rewardTitle: { color: colors.success, fontSize: typography.body, fontWeight: typography.bold },
   rewardText: { color: colors.text, fontSize: typography.small, lineHeight: 21, marginTop: spacing.xs },
   noticeButton: { marginTop: spacing.md },
-  sectionTitle: { color: colors.black, fontSize: typography.body, fontWeight: typography.bold, marginTop: spacing.lg, marginBottom: spacing.md },
-  slot: { marginBottom: spacing.md },
-  slotTitle: { color: colors.black, fontSize: typography.small, fontWeight: typography.semibold, marginBottom: spacing.xs },
-  options: { flexDirection: 'row', flexWrap: 'wrap' },
-  option: { minWidth: 88, alignItems: 'center', padding: spacing.sm, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, marginRight: spacing.xs, marginBottom: spacing.xs },
+  nextReward: { backgroundColor: colors.background, borderRadius: radii.md, padding: spacing.md, marginTop: spacing.md },
+  nextRewardTitle: { color: colors.black, fontSize: typography.small, fontWeight: typography.bold, marginBottom: spacing.sm },
+  nextRewardBar: { height: 8, borderRadius: 4, marginBottom: spacing.sm },
+  nextRewardText: { color: colors.muted, fontSize: typography.caption, lineHeight: 18 },
+  sectionTitle: { color: colors.black, fontSize: typography.body, fontWeight: typography.bold, marginTop: spacing.lg, marginBottom: spacing.sm },
+  slotTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+  slotTab: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border },
+  activeSlotTab: { backgroundColor: colors.black, borderColor: colors.black },
+  slotTabText: { color: colors.muted, fontSize: typography.small, fontWeight: typography.semibold },
+  activeSlotTabText: { color: colors.white },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  option: { width: 104, minHeight: 96, alignItems: 'center', justifyContent: 'center', padding: spacing.sm, backgroundColor: colors.background, borderWidth: 2, borderColor: 'transparent', borderRadius: radii.md },
   selectedOption: { borderColor: colors.gold, backgroundColor: colors.goldSoft },
-  lockedOption: { opacity: 0.55 },
-  optionEmoji: { color: colors.black, fontSize: 25 },
-  optionText: { color: colors.text, fontSize: typography.caption, textAlign: 'center', marginTop: 2 },
-  milestone: { color: colors.muted, fontSize: 10, textAlign: 'center', marginTop: 3 },
-  restNote: { color: colors.muted, fontSize: typography.caption, lineHeight: 19, marginTop: spacing.sm },
+  lockedOption: { opacity: 0.6 },
+  optionEmoji: { color: colors.black, fontSize: 26 },
+  optionText: { color: colors.text, fontSize: typography.caption, fontWeight: typography.semibold, textAlign: 'center', marginTop: spacing.xs },
+  milestone: { color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 2 },
+  restNote: { color: colors.muted, fontSize: typography.caption, lineHeight: 18, marginTop: spacing.md },
   error: { color: colors.redText, fontSize: typography.small, marginTop: spacing.sm },
 });

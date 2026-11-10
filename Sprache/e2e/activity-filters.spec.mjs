@@ -25,10 +25,16 @@ test('combina nivel y categoría, muestra vacío y permite cambiar nivel', async
   await expect(page.getByRole('button', { name: /Vocabulario básico/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Lectura: La ciudad/ })).toHaveCount(0);
 
+  // B2 no tiene vocabulario: en vez de una lista vacía, la categoría vuelve a "Todas" y el filtro vacío se oculta.
   await page.getByRole('radio', { name: 'Filtrar por nivel: B2 · Intermedio Alto' }).click();
-  await expect(page.getByText('No hay lecciones en este nivel')).toBeVisible();
-
-  await page.getByRole('radio', { name: 'Filtrar por categoría: Todas' }).click();
+  await expect(page.getByRole('radio', { name: 'Filtrar por categoría: Todas' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: /Filtrar por categoría: Vocabulario/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Lectura: La ciudad/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Nivel: B2/ }).first()).toBeVisible();
+
+  // Las secciones siguen el orden pedagógico y las largas se pueden desplegar.
+  await page.getByRole('radio', { name: 'Filtrar por nivel: A1 · Inicial' }).click();
+  await expect(page.getByRole('button', { name: /Vocabulario básico/ })).toBeVisible();
+  await page.getByRole('button', { name: /Mostrar las \d+ lecciones de Vocabulario/ }).click();
+  await expect(page.getByRole('button', { name: 'Mostrar menos lecciones de Vocabulario' })).toBeVisible();
 });

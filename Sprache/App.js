@@ -36,13 +36,22 @@ const navigationTheme = {
 
 function RootNavigation() {
   const { user, isLoading } = useApp();
+
+  return (
+    <MotionPreferencesProvider userPreference={user?.preferences?.reduceMotion}>
+      <Navigation user={user} isLoading={isLoading} />
+    </MotionPreferencesProvider>
+  );
+}
+
+function Navigation({ user, isLoading }) {
   const reduceMotion = useReduceMotion();
 
   if (isLoading) {
     return (
       <View style={styles.loading}>
         <StatusBar style="dark" backgroundColor={colors.background} />
-        <Loading message="Cargando tu cuenta local..." />
+        <Loading message="Cargando tu cuenta..." />
       </View>
     );
   }
@@ -82,11 +91,9 @@ function RootNavigation() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <MotionPreferencesProvider>
-        <AppProvider>
-          <RootNavigation />
-        </AppProvider>
-      </MotionPreferencesProvider>
+      <AppProvider>
+        <RootNavigation />
+      </AppProvider>
     </SafeAreaProvider>
   );
 }

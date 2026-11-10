@@ -38,22 +38,31 @@ export default function AudioButton({ wordText, phraseText }) {
     });
   }, []);
 
+  const mounted = useRef(true);
   useEffect(() => {
-    let active = true;
-    getGermanVoice()
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const loadVoice = (refresh = false) => {
+    setSpeechError('');
+    return getGermanVoice({ refresh })
       .then((voice) => {
-        if (active) setGermanVoice(voice);
+        if (mounted.current) setGermanVoice(voice);
       })
       .catch((error) => {
         console.error('No se pudieron consultar las voces alemanas disponibles.', error);
-        if (active) setSpeechError('No se pudo comprobar si hay una voz alemana estándar disponible.');
+        if (mounted.current) setSpeechError('No se pudo comprobar si hay una voz alemana disponible.');
       })
       .finally(() => {
-        if (active) setVoicesLoaded(true);
+        if (mounted.current) setVoicesLoaded(true);
       });
-    return () => {
-      active = false;
-    };
+  };
+
+  useEffect(() => {
+    loadVoice();
   }, []);
 
   const speakRepeatedly = (remaining, currentSequence, phrase, rate) => {
@@ -130,7 +139,20 @@ export default function AudioButton({ wordText, phraseText }) {
   return (
     <View style={styles.container}>
       {voicesLoaded && !germanVoice && (
-        <Text style={styles.error}>Instala o activa una voz alemana (Alemania) para escuchar la pronunciación.</Text>
+        <View>
+          <Text style={styles.error} accessibilityRole="alert">
+            {speechError || 'No hay una voz alemana disponible. Instálala o actívala en los ajustes de voz del dispositivo; puedes continuar la lección sin audio.'}
+          </Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => loadVoice(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Reintentar cargar la voz alemana"
+          >
+            <Ionicons accessible={false} name="refresh" size={16} color={colors.black} />
+            <Text style={styles.retryText}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
       )}
       {(!voicesLoaded || germanVoice) && (
         <>
@@ -216,6 +238,8 @@ export default function AudioButton({ wordText, phraseText }) {
 }
 
 const styles = StyleSheet.create({
+  retryButton: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
+  retryText: { color: colors.black, fontSize: typography.small, fontWeight: typography.semibold },
   container: { alignSelf: 'stretch', marginBottom: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   choice: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginRight: spacing.sm, marginBottom: spacing.sm },
