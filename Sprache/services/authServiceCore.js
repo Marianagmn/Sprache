@@ -1,12 +1,11 @@
 import { initialUser } from '../data/user.js';
 import { deriveProgress } from './progressService.js';
 import { getMascotProgress } from './mascotRewardsService.js';
-import * as SecureStore from 'expo-secure-store';
 
 const ACCOUNTS_KEY = '@sprache/demo/accounts-v1';
 const SESSION_KEY = 'sprache_demo_session_v1';
 
-export function createAuthService({ storage, crypto, userDefaults = initialUser, deriveUserProgress = deriveProgress }) {
+export function createAuthService({ storage, secureStore = storage, crypto, userDefaults = initialUser, deriveUserProgress = deriveProgress }) {
   async function readAccounts() {
     const storedAccounts = await storage.getItem(ACCOUNTS_KEY);
     if (!storedAccounts) {
@@ -143,7 +142,7 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
     };
 
     await storage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, account]));
-    await SecureStore.setItemAsync(SESSION_KEY, normalizedEmail);
+    await secureStore.setItemAsync(SESSION_KEY, normalizedEmail);
     return user;
   }
 
@@ -164,7 +163,7 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
       throw new Error('La contraseña no coincide. Revísala e inténtalo de nuevo.');
     }
 
-    await SecureStore.setItemAsync(SESSION_KEY, normalizedEmail);
+    await secureStore.setItemAsync(SESSION_KEY, normalizedEmail);
     const user = hydrateUser(account.user);
     const updatedAccounts = [...accounts];
     updatedAccounts[accounts.indexOf(account)] = { ...account, user };
@@ -173,7 +172,7 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
   }
 
   async function restoreSession() {
-    const email = await SecureStore.getItemAsync(SESSION_KEY);
+    const email = await secureStore.getItemAsync(SESSION_KEY);
     if (!email) {
       return null;
     }
@@ -181,7 +180,7 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
     const accounts = await readAccounts();
     const account = accounts.find((savedAccount) => savedAccount.email === email);
     if (!account) {
-      await SecureStore.deleteItemAsync(SESSION_KEY);
+      await secureStore.deleteItemAsync(SESSION_KEY);
       return null;
     }
 
@@ -193,7 +192,7 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
   }
 
   async function updateStoredUser(update) {
-    const email = await storage.getItem(SESSION_KEY);
+    const email = await secureStore.getItemAsync(SESSION_KEY);
     if (!email) {
       throw new Error('Inicia sesión para guardar los cambios.');
     }
@@ -212,7 +211,7 @@ export function createAuthService({ storage, crypto, userDefaults = initialUser,
   }
 
   async function logout() {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await secureStore.deleteItemAsync(SESSION_KEY);
   }
 
   return { register, login, restoreSession, updateStoredUser, logout };

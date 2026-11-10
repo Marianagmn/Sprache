@@ -334,7 +334,13 @@ test('las respuestas correctas se validan igual en las lecciones y al guardar la
   assert.equal(completion.correctAnswers, listeningLesson.questions.length);
   assert.ok(completion.wordResults.every((result) => result.correct));
   assert.equal(isQuestionAnswerCorrect({ type: 'write-response', answer: 'Ich lerne Deutsch' }, ' ich lerne deutsch '), true);
-  const listeningQuestion = listeningLesson.questions.find((question) => question.questions.length > 1);
+  const listeningQuestion = {
+    type: 'listening',
+    questions: [
+      { correctAnswer: 'Thomas' },
+      { correctAnswer: 'De España' },
+    ],
+  };
   const completeListeningAnswer = Object.fromEntries(
     listeningQuestion.questions.map((subquestion, index) => [String(index), subquestion.correctAnswer]),
   );
@@ -344,6 +350,18 @@ test('las respuestas correctas se validan igual en las lecciones y al guardar la
   assert.equal(isQuestionAnswerCorrect(listeningQuestion, incompleteListeningAnswer), false);
   assert.equal(isQuestionAnswerCorrect(listeningQuestion, 'legacy-single-answer'), false);
   assert.equal(isQuestionAnswerCorrect({ type: 'multiple-choice', answer: 'Haus' }, ''), false);
+  const supportedTypes = new Set(lessons.flatMap((lesson) => lesson.questions.map((question) => (
+    question.type || 'multiple-choice'
+  ))));
+  assert.deepEqual(
+    [...supportedTypes].sort(),
+    ['dictation', 'fill-blanks', 'listening', 'multiple-choice', 'word-order', 'write-response'].sort(),
+  );
+  assert.ok(lessons.flatMap((lesson) => lesson.questions).every((question) => (
+    question.type === 'listening'
+      ? isQuestionAnswerCorrect(question, Object.fromEntries(question.questions.map((item, index) => [String(index), item.correctAnswer])))
+      : isQuestionAnswerCorrect(question, question.answer)
+  )));
 });
 
 test('cada ejercicio explica el significado de su respuesta dentro del contexto y sin mostrar la pista', () => {

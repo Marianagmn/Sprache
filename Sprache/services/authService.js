@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createAuthService } from './authServiceCore.js';
 import { api, isRemoteApiConfigured, setApiToken } from './apiService.js';
 
-const authService = createAuthService({ storage: AsyncStorage, crypto: Crypto });
+const authService = createAuthService({ storage: AsyncStorage, secureStore: SecureStore, crypto: Crypto });
 const TOKEN_KEY = 'sprache_api_token_v1';
 const REMOTE_USER_KEY = '@sprache/api/user-v1';
 

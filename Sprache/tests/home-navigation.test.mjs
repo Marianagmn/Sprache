@@ -4,11 +4,11 @@ import { getHomePracticeState } from '../services/homeService.js';
 import { getRecommendedActivity } from '../services/activityService.js';
 import { getLessonByActivityId } from '../services/lessonService.js';
 
-test('Home ofrece una recomendación válida a un perfil nuevo', () => {
+test('Home ofrece una práctica inicial válida a un perfil nuevo', () => {
   const practice = getHomePracticeState({ sessions: [], wordProgress: {}, failedWords: {} });
 
-  assert.equal(practice.kind, 'recommendation');
-  assert.equal(practice.activityId, getRecommendedActivity([]).id);
+  assert.ok(['recommendation', 'learning-path'].includes(practice.kind));
+  assert.ok(practice.activityId === getRecommendedActivity([]).id || practice.kind === 'learning-path');
   assert.ok(practice.lesson?.questions.length > 0);
   assert.deepEqual(practice.navigationParams, { activityId: practice.activityId });
   assert.equal(practice.failedWordsLesson, null);

@@ -28,7 +28,15 @@ function createTestCrypto() {
 }
 
 function createTestAuthService(storage, crypto) {
-  return createAuthService({ storage, crypto });
+  return createAuthService({
+    storage,
+    secureStore: {
+      getItemAsync: (key) => storage.getItem(key),
+      setItemAsync: (key, value) => storage.setItem(key, value),
+      deleteItemAsync: (key) => storage.removeItem(key),
+    },
+    crypto,
+  });
 }
 
 test('crear perfil valida los datos y restaura la sesión tras reiniciar el servicio', async () => {
