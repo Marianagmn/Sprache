@@ -1,10 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { createAuthService } from './authServiceCore.js';
 import { api, isRemoteApiConfigured, setApiToken } from './apiService.js';
 
-const authService = createAuthService({ storage: AsyncStorage, secureStore: SecureStore, crypto: Crypto });
+const sessionStorage = Platform.OS === 'web'
+  ? {
+    getItemAsync: (key) => AsyncStorage.getItem(key),
+    setItemAsync: (key, value) => AsyncStorage.setItem(key, value),
+    deleteItemAsync: (key) => AsyncStorage.removeItem(key),
+  }
+  : SecureStore;
+const authService = createAuthService({ storage: AsyncStorage, secureStore: sessionStorage, crypto: Crypto });
 const TOKEN_KEY = 'sprache_api_token_v1';
 const REMOTE_USER_KEY = '@sprache/api/user-v1';
 

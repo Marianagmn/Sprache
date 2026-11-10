@@ -9,7 +9,6 @@ async function createLocalAccount(page) {
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Empezar desde lo básico sin evaluación' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Crear perfil' }).click();
   await page.getByRole('tab', { name: /Actividades/ }).click();
 }

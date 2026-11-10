@@ -49,7 +49,7 @@ export default function HomeScreen({ navigation }) {
           onPress={() => navigation.navigate('Lesson', practice.navigationParams)}
         />
 
-        {failedWordsLesson ? (
+        {failedWordsLesson && (
           <View>
             <Text style={styles.sectionTitle} accessibilityRole="header">Repaso opcional</Text>
             <RecommendationCard

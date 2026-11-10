@@ -200,6 +200,35 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.OK, listening.status)
         assertTrue(listening.bodyAsText().contains("\"correctAnswers\":3"))
 
+        val formatCases = listOf(
+            "dictation-basics" to """["Guten Morgen","Ich heiße","Auf Wiedersehen"]""",
+            "fill-blanks-basics" to """["Das","spreche","zur"]""",
+            "word-order-basics" to """["Ich gehe heute ins Kino","Wir trinken Kaffee","Er liest ein Buch"]""",
+            "write-response-basics" to """["Ich heiße","Ich komme aus","Mir geht es"]""",
+        )
+        formatCases.forEach { (lessonId, answers) ->
+            val completion = client.post("/api/lessons/$lessonId/complete") {
+                header(HttpHeaders.Authorization, "Bearer $token")
+                header("Idempotency-Key", "format-$lessonId-${UUID.randomUUID()}")
+                jsonBody("""{"durationSeconds":1,"answers":$answers}""")
+            }
+            assertEquals(HttpStatusCode.OK, completion.status, "El formato $lessonId debe completar la sesión.")
+            assertTrue(completion.bodyAsText().contains("\"correctAnswers\":3"), "El formato $lessonId debe aceptar sus respuestas válidas.")
+        }
+
+        val missingIdempotencyKey = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            jsonBody("""{"durationSeconds":1,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, missingIdempotencyKey.status)
+
+        val tooLongIdempotencyKey = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            header("Idempotency-Key", "x".repeat(129))
+            jsonBody("""{"durationSeconds":1,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, tooLongIdempotencyKey.status)
+
         val placement = client.post("/api/placement/evaluate") {
             jsonBody("""{"answers":{"p1":"Hallo","p2":"Guten Morgen","p3":"der Tisch"}}""")
         }

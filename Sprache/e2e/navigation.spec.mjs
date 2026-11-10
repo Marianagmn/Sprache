@@ -11,7 +11,6 @@ test('registro, pestañas, rutas de aprendizaje, reanudación tras reinicio y lo
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Empezar desde lo básico sin evaluación' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: '5 min. Una práctica breve' }).click();
   await page.getByRole('button', { name: 'Crear perfil' }).click();
 
@@ -32,7 +31,7 @@ test('registro, pestañas, rutas de aprendizaje, reanudación tras reinicio y lo
   await page.getByRole('button', { name: 'Volver a la pantalla anterior' }).click();
   await expect(page.getByText(/Hola, E2E Learner/)).toBeVisible();
 
-  await page.getByRole('button').first().click();
+  await page.getByRole('button', { name: /Duración:.*Nivel:/ }).first().click();
   await expect(page.getByText(/Pregunta 1 de/)).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar lección' }).click();
   await expect(page.getByText('Retoma tu lección')).toBeVisible();
