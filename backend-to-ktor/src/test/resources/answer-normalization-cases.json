@@ -1,0 +1,26 @@
+{
+  "description": "Casos compartidos por la app (tests/exercise-types.test.mjs) y el backend (AnswerNormalizationTest.kt). Si cambias la regla, cambia ambos lados.",
+  "cases": [
+    { "type": "dictation", "expected": "Guten Morgen", "submitted": "  guten   morgen ", "correct": true, "why": "espacios y mayúsculas" },
+    { "type": "dictation", "expected": "Guten Morgen", "submitted": "Guten Morgen!", "correct": true, "why": "puntuación final" },
+    { "type": "dictation", "expected": "Guten Morgen", "submitted": "Guten Abend", "correct": false, "why": "otra palabra" },
+    { "type": "write-response", "expected": "Ich heiße", "submitted": "ich heisse", "correct": true, "why": "ß escrita como ss" },
+    { "type": "write-response", "expected": "Ich heiße", "submitted": "ICH HEIẞE", "correct": true, "why": "ß mayúscula" },
+    { "type": "fill-blanks", "expected": "schön", "submitted": "schoen", "correct": true, "why": "ö escrita como oe" },
+    { "type": "fill-blanks", "expected": "schön", "submitted": "schön", "correct": true, "why": "diéresis combinada (NFD)" },
+    { "type": "fill-blanks", "expected": "schön", "submitted": "schon", "correct": false, "why": "sin diéresis es otra palabra" },
+    { "type": "fill-blanks", "expected": "Mädchen", "submitted": "maedchen", "correct": true, "why": "ä escrita como ae" },
+    { "type": "fill-blanks", "expected": "für", "submitted": "FUER", "correct": true, "why": "ü escrita como ue" },
+    { "type": "fill-blanks", "expected": "für", "submitted": "fur", "correct": false, "why": "falta la diéresis" },
+    { "type": "fill-blanks", "expected": "Das", "submitted": "das.", "correct": true, "why": "punto final" },
+    { "type": "dictation", "expected": "Wie geht's?", "submitted": "wie geht’s", "correct": true, "why": "apóstrofo tipográfico y sin interrogación" },
+    { "type": "dictation", "expected": "Auf Wiedersehen", "submitted": "Aufwiedersehen", "correct": false, "why": "falta el espacio entre palabras" },
+    { "type": "write-response", "expected": "Mir geht es", "submitted": "", "correct": false, "why": "vacío" },
+    { "type": "word-order", "expected": "Ich gehe heute ins Kino", "submitted": "Ich gehe heute ins Kino", "correct": true, "why": "orden correcto" },
+    { "type": "word-order", "expected": "Ich gehe heute ins Kino", "submitted": "Ich  gehe heute ins Kino ", "correct": true, "why": "espacios sobrantes" },
+    { "type": "word-order", "expected": "Ich gehe heute ins Kino", "submitted": "Heute ich gehe ins Kino", "correct": false, "why": "orden distinto" },
+    { "type": "word-order", "expected": "Ich gehe heute ins Kino", "submitted": "ich gehe heute ins kino", "correct": false, "why": "las fichas conservan mayúsculas" },
+    { "type": "multiple-choice", "expected": "Haus", "submitted": "Haus", "correct": true, "why": "opción exacta" },
+    { "type": "multiple-choice", "expected": "Haus", "submitted": "haus", "correct": false, "why": "las opciones son exactas" }
+  ]
+}

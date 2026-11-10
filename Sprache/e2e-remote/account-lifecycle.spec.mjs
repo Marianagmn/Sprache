@@ -101,3 +101,180 @@ test('sin conexión con el servidor la app avisa y permite reintentar', async ({
   await page.getByRole('button', { name: /Iniciar sesión|Entrar/ }).last().click();
   await expect(page.getByText(/No pudimos conectar con el servidor/)).toBeVisible();
 });
+
+async function registerThroughApi(request, name = 'Formatos') {
+  const email = `e2e-${Date.now()}-${Math.round(Math.random() * 1e6)}@example.com`;
+  const response = await request.post(`${API}/auth/register`, { data: { name, email, password } });
+  expect(response.ok()).toBeTruthy();
+  return { email, ...(await response.json()) };
+}
+
+async function signIn(page, email) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await page.getByLabel('Correo electrónico').fill(email);
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill(password);
+  await page.getByRole('button', { name: /Iniciar sesión|Entrar/ }).last().click();
+  await expect(page.getByText(/^Hola, /)).toBeVisible();
+}
+
+async function checkAndContinue(page) {
+  await page.getByRole('button', { name: 'Comprobar' }).click();
+  await page.getByRole('button', { name: /Siguiente|Ver resumen/ }).click();
+}
+
+// Cómo se responde en pantalla cada formato, usando la clave de la lección servida por la API.
+const answerByType = {
+  'multiple-choice': async (page, question) => {
+    await page.getByRole('radio', { name: question.answer, exact: true }).click();
+  },
+  dictation: async (page, question) => {
+    // Se escribe en minúsculas y sin diéresis: la normalización debe aceptarlo igual que el servidor.
+    await page.getByLabel('Campo de texto para dictado').fill(question.answer.toLowerCase().replace(/ß/g, 'ss'));
+  },
+  'fill-blanks': async (page, question) => {
+    await page.getByLabel(/Espacio en blanco/).fill(`  ${question.answer.toUpperCase()} `);
+  },
+  'write-response': async (page, question) => {
+    await page.getByLabel('Campo de texto para respuesta escrita').fill(`${question.answer}.`);
+  },
+  'word-order': async (page, question) => {
+    for (const word of question.answer.split(/\s+/)) {
+      await page.getByRole('button', { name: word, exact: true }).first().click();
+    }
+  },
+  listening: async (page, question) => {
+    for (const sub of question.questions) {
+      await page.getByLabel(sub.correctAnswer, { exact: true }).first().click();
+    }
+  },
+};
+
+test('los seis formatos de ejercicio se completan en pantalla y el servidor los da por correctos', async ({ page, request }) => {
+  const { email, token } = await registerThroughApi(request);
+  await signIn(page, email);
+  const lessons = {
+    'multiple-choice': 'vocabulary-basics',
+    dictation: 'dictation-basics',
+    'fill-blanks': 'fill-blanks-basics',
+    'word-order': 'word-order-basics',
+    'write-response': 'write-response-basics',
+    listening: 'listening-basics',
+  };
+  let expectedSessions = 0;
+  for (const [type, lessonId] of Object.entries(lessons)) {
+    const lesson = await (await request.get(`${API}/lessons/${lessonId}`)).json();
+    await page.getByRole('tab', { name: 'Explorar actividades' }).click();
+    await page.getByRole('radio', { name: 'Filtrar por nivel: Todos los niveles' }).click();
+    const card = page.getByRole('button', { name: new RegExp(`^${lesson.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`) }).first();
+    if (!(await card.isVisible())) {
+      for (const more of await page.getByRole('button', { name: /^Mostrar las \d+ lecciones/ }).all()) await more.click();
+    }
+    await card.click();
+    await expect(page.getByText(`Pregunta 1 de ${lesson.questions.length}`).first()).toBeVisible();
+    for (const question of lesson.questions) {
+      expect(question.type || 'multiple-choice', `${lessonId} mezcla formatos`).toBe(type);
+      if (type === 'dictation' || type === 'word-order') {
+        await expect(page.getByRole('heading', { name: question.answer, exact: true }), 'la respuesta no debe verse').toHaveCount(0);
+      }
+      await answerByType[type](page, question);
+      await checkAndContinue(page);
+    }
+    await expect(page.getByText('100%'), `formato ${type}`).toBeVisible();
+    await page.getByRole('button', { name: 'Volver' }).click();
+    expectedSessions += 1;
+    const me = await (await request.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json();
+    expect(me.user.sessions).toHaveLength(expectedSessions);
+    const session = me.user.sessions.at(-1);
+    expect(session.correctAnswers, `el servidor corrige ${type}`).toBe(lesson.questions.length);
+    expect(session.status).toBe('completed');
+    expect(me.user.activeLessonProgress).toBeNull();
+  }
+});
+
+test('una lección a medias se retoma tras cerrar sesión y las pantallas muestran los mismos datos', async ({ page, request }) => {
+  const { email, token } = await registerThroughApi(request, 'Borrador');
+  await signIn(page, email);
+  await page.getByRole('button', { name: /Vocabulario básico/ }).first().click();
+  await page.getByRole('radio', { name: 'Haus', exact: true }).click();
+  await checkAndContinue(page);
+  await expect(page.getByText('Pregunta 2 de 3').last()).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar lección' }).click();
+  await expect(page.getByText('Retoma tu lección')).toBeVisible();
+
+  // El borrador está en el servidor, con estado e inicio fijados por él.
+  const draft = (await (await request.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json()).user.activeLessonProgress;
+  expect(draft.status).toBe('in_progress');
+  expect(draft.questionIndex).toBe(1);
+  expect(draft.submittedAnswers).toEqual(['Haus']);
+
+  // Cerrar sesión borra la copia del dispositivo; al volver a entrar, el borrador llega del servidor.
+  await page.getByRole('tab', { name: /Perfil/ }).click();
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await signIn(page, email);
+  await expect(page.getByText('Retoma tu lección')).toBeVisible();
+  await expect(page.getByText('Vas por la pregunta 2 de 3')).toBeVisible();
+  await page.getByRole('button', { name: /Vocabulario básico/ }).first().click();
+  await expect(page.getByText('Pregunta 2 de 3').last()).toBeVisible();
+  for (const answer of ['Libro', 'Morgen']) {
+    await page.getByRole('radio', { name: answer, exact: true }).click();
+    await checkAndContinue(page);
+  }
+  await expect(page.getByText('100%')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver' }).click();
+
+  // Inicio, Progreso y Perfil muestran lo mismo que guarda el servidor.
+  const user = (await (await request.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).json()).user;
+  expect(user.sessions).toHaveLength(1);
+  expect(user.activeLessonProgress).toBeNull();
+  await page.getByRole('tab', { name: /Inicio/ }).click();
+  await expect(page.getByText('1 día aprendido')).toBeVisible();
+  await expect(page.getByText('Retoma tu lección')).toHaveCount(0);
+  await page.getByRole('tab', { name: /Progreso/ }).click();
+  await expect(page.getByText(`${user.xp} XP`, { exact: true })).toBeVisible();
+  await expect(page.getByText('Prácticas').locator('..').getByText(String(user.totalSessions), { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: /Perfil/ }).click();
+  await expect(page.getByText(`${user.streak} días`, { exact: true })).toBeVisible();
+  await expect(page.getByText('Palabras', { exact: true }).locator('..').getByText(String(user.learnedWords), { exact: true })).toBeVisible();
+
+  // Descargar mis datos entrega la misma cuenta, sin contraseña.
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Descargar mis datos' }).click(),
+  ]);
+  const exported = JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(), 'utf8'));
+  expect(exported.user.email).toBe(email);
+  expect(exported.user.sessions).toHaveLength(1);
+  expect(JSON.stringify(exported)).not.toContain('passwordHash');
+});
+
+test('la sesión se recupera al recargar, avisa sin conexión y se cierra si el servidor la rechaza', async ({ page, request }) => {
+  const { email, token } = await registerThroughApi(request, 'Sesión');
+  await signIn(page, email);
+
+  // Recargar renueva el token y mantiene la sesión.
+  await page.reload();
+  await expect(page.getByText('Hola, Sesión')).toBeVisible();
+
+  // Sin conexión al abrir: se muestran los datos guardados con aviso, y Reintentar los actualiza.
+  await page.route('**/api/auth/refresh', (route) => route.abort('internetdisconnected'));
+  await page.reload();
+  await expect(page.getByText(/Sin conexión\. Ves tus datos guardados/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Hola, Sesión')).toBeVisible();
+  await page.unroute('**/api/auth/refresh');
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(page.getByText(/Sin conexión\. Ves tus datos guardados/)).toHaveCount(0);
+
+  // La cuenta se elimina desde otro dispositivo: al siguiente uso la app vuelve al inicio y lo explica.
+  const removed = await request.delete(`${API}/auth/account`, { headers: { Authorization: `Bearer ${token}` }, data: { password } });
+  expect(removed.ok()).toBeTruthy();
+  await page.getByRole('tab', { name: /Perfil/ }).click();
+  await page.getByRole('radio', { name: '10 minutos', exact: true }).click();
+  await expect(page.getByText(/Tu sesión caducó/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Crear cuenta' })).toBeVisible();
+
+  // Y al recargar con ese token ya inválido no queda sesión ni datos en el dispositivo.
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Crear cuenta' })).toBeVisible();
+  await expect(page.getByText(/Hola, Sesión/)).toHaveCount(0);
+});

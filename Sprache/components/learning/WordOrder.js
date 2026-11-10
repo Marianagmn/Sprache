@@ -19,9 +19,12 @@ export default function WordOrder({ words, orderedWords, onWordPress, onReset, a
               style={[styles.word, styles.placedWord]}
               onPress={() => onWordPress(word)}
               disabled={answered}
+              accessibilityRole="button"
+              accessibilityLabel={`Quitar ${word}, posición ${index + 1}`}
+              accessibilityState={{ disabled: answered }}
             >
               <Text style={styles.wordText}>{word}</Text>
-              <Ionicons name="close-circle" size={16} color={colors.muted} />
+              <Ionicons accessible={false} name="close-circle" size={16} color={colors.muted} />
             </TouchableOpacity>
           ))
         )}
@@ -33,13 +36,16 @@ export default function WordOrder({ words, orderedWords, onWordPress, onReset, a
             style={[styles.word, styles.bankWord]}
             onPress={() => onWordPress(word)}
             disabled={answered}
+            accessibilityRole="button"
+            accessibilityLabel={word}
+            accessibilityState={{ disabled: answered }}
           >
             <Text style={styles.wordText}>{word}</Text>
           </TouchableOpacity>
         ))}
       </View>
       {!answered && orderedWords.length > 0 && (
-        <TouchableOpacity style={styles.resetButton} onPress={onReset}>
+        <TouchableOpacity style={styles.resetButton} onPress={onReset} accessibilityRole="button" accessibilityLabel="Reiniciar el orden de las palabras">
           <Text style={styles.resetText}>Reiniciar</Text>
         </TouchableOpacity>
       )}

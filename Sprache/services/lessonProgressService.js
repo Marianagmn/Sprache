@@ -1,3 +1,4 @@
+import { getExerciseType } from './exerciseTypes.js';
 export function calculateSessionSummary(correctAnswers, totalQuestions) {
   const safeTotal = Number.isFinite(totalQuestions) ? Math.max(0, Math.floor(totalQuestions)) : 0;
   const safeCorrect = Number.isFinite(correctAnswers)
@@ -15,28 +16,7 @@ export function isQuestionAnswerCorrect(question, submittedAnswer) {
   if (!question) {
     return false;
   }
-
-  if (question.type === 'listening') {
-    const subquestions = Array.isArray(question.questions) ? question.questions : [];
-    return subquestions.length > 0 && subquestions.every((subquestion, index) => (
-      typeof submittedAnswer?.[String(index)] === 'string'
-      && submittedAnswer[String(index)] === subquestion.correctAnswer
-    ));
-  }
-
-  if (typeof submittedAnswer !== 'string') return false;
-  const expectedAnswer = question.answer;
-
-  if (typeof expectedAnswer !== 'string') {
-    return false;
-  }
-
-  if (['dictation', 'fill-blanks', 'write-response'].includes(question.type)) {
-    return submittedAnswer.trim().toLocaleLowerCase()
-      === expectedAnswer.trim().toLocaleLowerCase();
-  }
-
-  return submittedAnswer === expectedAnswer;
+  return Boolean(getExerciseType(question.type).isCorrect(question, submittedAnswer));
 }
 
 export function getCorrectAnswerFeedback(question) {

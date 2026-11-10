@@ -7,7 +7,8 @@ import WeeklyActivity from '../components/progress/WeeklyActivity';
 import LearningPath from '../components/progress/LearningPath';
 import AchievementPanel from '../components/progress/AchievementPanel';
 import BrandLogo from '../components/common/BrandLogo';
-import { getWeeklyActivity } from '../services/progressService';
+import WeeklyTrend from '../components/progress/WeeklyTrend';
+import { getWeeklyActivity, getWeeklyTrend } from '../services/progressService';
 import { readingLessons } from '../data/readingLessons';
 import { theoryModules } from '../data/theoryModules';
 import { colors, spacing, typography } from '../theme';
@@ -66,6 +67,9 @@ export default function ProgressScreen({ navigation }) {
         ) : (
           <Text style={styles.emptyState}>Cuando completes una práctica, aquí verás tu actividad de esta semana.</Text>
         )}
+
+        <Text style={styles.sectionTitle} accessibilityRole="header">Tus últimas semanas</Text>
+        <WeeklyTrend trend={getWeeklyTrend(user.sessions)} />
 
         <Text style={styles.sectionTitle} accessibilityRole="header">Tu ruta de aprendizaje</Text>
         <Text style={styles.helperText}>Abre un nivel para ver las lecciones disponibles.</Text>

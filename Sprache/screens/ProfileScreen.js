@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Text, TextInput, StyleSheet, ScrollView, View } from 'react-native';
+import { Share, KeyboardAvoidingView, Modal, Platform, Text, TextInput, StyleSheet, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { useReduceMotion } from '../context/MotionPreferencesContext';
@@ -29,6 +29,7 @@ export default function ProfileScreen({ navigation }) {
     logoutUser,
     resetUserProgress,
     deleteUserAccount,
+    exportAccountData,
     saveMascotAccessory,
     dismissMascotRewardNotice,
   } = useApp();
@@ -74,6 +75,30 @@ export default function ProfileScreen({ navigation }) {
       setSaveError(error.message || 'No se pudo guardar el perfil. Inténtalo de nuevo.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const [isExporting, setIsExporting] = useState(false);
+  const handleExport = async () => {
+    setAccountActionError('');
+    setIsExporting(true);
+    try {
+      const json = JSON.stringify(await exportAccountData(), null, 2);
+      if (Platform.OS === 'web') {
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'sprache-datos.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: 'Mis datos de Sprache', message: json });
+      }
+    } catch (error) {
+      console.error('No se pudieron exportar los datos.', error);
+      setAccountActionError('No pudimos preparar la copia de tus datos. Inténtalo de nuevo.');
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -179,6 +204,11 @@ export default function ProfileScreen({ navigation }) {
             title={isLoggingOut ? 'Cerrando sesión...' : 'Cerrar sesión'}
             danger
             onPress={isLoggingOut ? undefined : handleLogout}
+          />
+          <SettingsRow
+            iconName="download-outline"
+            title={isExporting ? 'Preparando tu copia...' : 'Descargar mis datos'}
+            onPress={isExporting ? undefined : handleExport}
           />
           <SettingsRow iconName="trash-outline" title="Eliminar cuenta" danger onPress={() => setConfirmation('deleteAccount')} />
         </SettingsSection>

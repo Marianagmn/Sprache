@@ -30,6 +30,7 @@ internal fun newUser(
 ): JsonObject {
     val base = buildJsonObject {
         put("id", JsonPrimitive("usr-${UUID.randomUUID()}"))
+        put("schemaVersion", JsonPrimitive(USER_SCHEMA_VERSION))
         put("name", JsonPrimitive(name))
         put("email", JsonPrimitive(email))
         put("level", JsonPrimitive(level))
@@ -73,7 +74,49 @@ private fun emptyLearningProgress() = buildJsonObject {
  * mascota). Se aplica al guardar y también al leer, para que la racha y el objetivo de hoy
  * no queden congelados con el valor del último día de práctica.
  */
-internal fun withDerivedStats(user: JsonObject, now: Instant = Instant.now()): JsonObject {
+/** Versión del documento de usuario. Súbela al cambiar su forma y añade el paso en [migrateUser]. */
+internal const val USER_SCHEMA_VERSION = 2
+
+/**
+ * Lleva un documento antiguo o incompleto a la forma actual sin perder datos: rellena lo que
+ * falta, descarta lo que tiene un tipo imposible y marca la versión. Se aplica en cada lectura.
+ */
+internal fun migrateUser(user: JsonObject): JsonObject {
+    if (user.intOrNull("schemaVersion") == USER_SCHEMA_VERSION) return user
+    val goal = (user.intOrNull("dailyGoalMinutes") ?: user.intOrNull("dailyGoal") ?: 10).coerceIn(1, 240)
+    val mascot = user.objectOrEmpty("mascot")
+    val learning = user.objectOrEmpty("learningProgress")
+    val defaultPreferences = buildJsonObject {
+        put("notificationsEnabled", JsonPrimitive(false))
+        put("hapticsEnabled", JsonPrimitive(false))
+        put("reduceMotion", JsonPrimitive(false))
+        put("sessionMinutes", JsonNull)
+    }
+    return user.withFields(buildJsonObject {
+        put("schemaVersion", JsonPrimitive(USER_SCHEMA_VERSION))
+        put("level", JsonPrimitive((user.stringOrNull("level") ?: "A1").removePrefix("Nivel ").takeIf { it in CEFR_LEVELS } ?: "A1"))
+        put("dailyGoal", JsonPrimitive(goal))
+        put("dailyGoalMinutes", JsonPrimitive(goal))
+        put("timezone", JsonPrimitive(user.stringOrNull("timezone")?.takeIf(::isValidTimezone) ?: "UTC"))
+        // Sesiones sin fecha válida no se pueden atribuir a ningún día: se descartan.
+        put("sessions", JsonArray(user.objectList("sessions").filter { it.stringOrNull("completedAt")?.let { at -> runCatching { Instant.parse(at) }.isSuccess } == true }))
+        put("failedWords", user.objectOrEmpty("failedWords"))
+        put("wordProgress", user.objectOrEmpty("wordProgress"))
+        put("learningProgress", buildJsonObject {
+            listOf("readings", "theory", "pronunciation").forEach { section -> put(section, learning.objectOrEmpty(section)) }
+        })
+        put("mascot", buildJsonObject {
+            put("unlockedAccessoryIds", JsonArray(mascot.stringList("unlockedAccessoryIds").map(::JsonPrimitive)))
+            put("selectedAccessories", mascot.objectOrEmpty("selectedAccessories"))
+            put("newlyUnlockedAccessoryIds", JsonArray(mascot.stringList("newlyUnlockedAccessoryIds").map(::JsonPrimitive)))
+        })
+        put("preferences", mergeObjects(defaultPreferences, user["preferences"] as? JsonObject))
+        if (user["activeLessonProgress"] !is JsonObject) put("activeLessonProgress", JsonNull)
+    })
+}
+
+internal fun withDerivedStats(storedUser: JsonObject, now: Instant = Instant.now()): JsonObject {
+    val user = migrateUser(storedUser)
     val zone = userZone(user)
     val today = now.atZone(zone).toLocalDate()
     val sessions = user.objectList("sessions")
@@ -127,7 +170,6 @@ internal fun addCompletedSession(
     val completedSession = session.withFields(buildJsonObject {
         put("id", JsonPrimitive("session-${UUID.randomUUID()}"))
         put("dailyGoalMinutes", user["dailyGoalMinutes"] ?: user["dailyGoal"] ?: JsonPrimitive(10))
-        put("durationSource", JsonPrimitive("measured"))
         put("learnedWords", JsonArray(results.filter { it.booleanOrNull("correct") == true }
             .mapNotNull { result ->
                 val term = result.stringOrNull("term") ?: return@mapNotNull null

@@ -68,14 +68,17 @@ class TokenService(secret: String, private val issuer: String, private val ttlSe
             .sign(algorithm)
     }
 
+    /** Correo del token si la firma, el emisor y la caducidad son válidos; null en cualquier otro caso. */
+    fun emailFromToken(token: String): String? =
+        runCatching { verifier.verify(token).subject }.getOrNull()?.takeIf(String::isNotBlank)
+
     fun authenticatedEmail(call: ApplicationCall): String {
         val token = call.request.header(HttpHeaders.Authorization)
             ?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }
             ?.substringAfter(' ')
             ?.trim()
             ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "Se requiere un token Bearer válido.")
-        val subject = runCatching { verifier.verify(token).subject }.getOrNull()
-        return subject?.takeIf(String::isNotBlank)
+        return emailFromToken(token)
             ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "El token no es válido o ha expirado.")
     }
 }

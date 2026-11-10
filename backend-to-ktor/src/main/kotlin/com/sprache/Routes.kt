@@ -72,6 +72,23 @@ internal fun Route.authRoutes(database: UserRepository, tokens: TokenService, ac
         get("/me") {
             call.respond(userResponse(call.currentUser(database, tokens)))
         }
+        // Renueva el token antes de que caduque; el anterior sigue valiendo hasta su propia expiración.
+        post("/refresh") {
+            val email = tokens.authenticatedEmail(call)
+            val user = database.findByEmail(email)?.user
+                ?: throw ApiException(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "La sesión ya no es válida.")
+            call.respond(authResponse(withDerivedStats(user), tokens.issue(email)))
+        }
+        // Copia de todos los datos de la cuenta (sin la contraseña) para que el usuario los conserve.
+        get("/export") {
+            val user = withDerivedStats(call.currentUser(database, tokens))
+            call.response.headers.append("Content-Disposition", "attachment; filename=\"sprache-datos.json\"")
+            call.respond(buildJsonObject {
+                put("exportedAt", JsonPrimitive(Instant.now().toString()))
+                put("format", JsonPrimitive("sprache-export-v1"))
+                put("user", user)
+            })
+        }
         delete("/account") {
             val email = tokens.authenticatedEmail(call)
             val body = call.receive<JsonObject>()
@@ -224,24 +241,45 @@ private fun reviewLesson(id: String, user: JsonObject, content: ContentCatalog):
     }
 }
 
-private val FREE_TEXT_TYPES = setOf("dictation", "fill-blanks", "write-response")
+private const val MAX_DRAFT_BYTES = 64 * 1024
+/** Una sesión no puede durar más que esto; lo que exceda se recorta (la sesión no se pierde). */
+internal const val MAX_SESSION_SECONDS = 2 * 60 * 60
+/** Margen para relojes y red al comparar la duración declarada con el tiempo real transcurrido. */
+private const val DURATION_TOLERANCE_SECONDS = 10L
 
-private fun isCorrectAnswer(question: JsonObject, submitted: kotlinx.serialization.json.JsonElement?): Boolean {
-    if (question.stringOrNull("type") == "listening") {
-        val subquestions = question.objectList("questions")
-        val selected = submitted as? JsonObject
-        return subquestions.isNotEmpty() && subquestions.withIndex().all { (index, subquestion) ->
-            val answer = (selected?.get(index.toString()) as? JsonPrimitive)?.contentOrNull
-            answer != null && answer == subquestion.stringOrNull("correctAnswer")
-        }
+private fun ApplicationCall.idempotencyKey(required: Boolean): String? {
+    val key = request.header("Idempotency-Key")
+    if (key == null) {
+        if (required) throw badRequest("Se requiere el header Idempotency-Key.")
+        return null
     }
-    val expected = question.stringOrNull("answer") ?: return false
-    val answer = (submitted as? JsonPrimitive)?.contentOrNull ?: return false
-    return if (question.stringOrNull("type") in FREE_TEXT_TYPES) {
-        expected.trim().equals(answer.trim(), ignoreCase = true)
-    } else {
-        expected == answer
+    if (key.isBlank() || key.length > 128) throw badRequest("Idempotency-Key debe tener entre 1 y 128 caracteres.")
+    return key
+}
+
+private fun requestHash(body: JsonObject): String = MessageDigest.getInstance("SHA-256")
+    .digest(body.toString().toByteArray(Charsets.UTF_8))
+    .joinToString("") { byte -> "%02x".format(byte) }
+
+/**
+ * Escritura que no es idempotente por naturaleza (suma contadores). Con `Idempotency-Key` un
+ * reintento devuelve la respuesta original sin aplicar el cambio dos veces.
+ */
+private fun UserRepository.idempotentWrite(
+    call: ApplicationCall,
+    email: String,
+    operation: String,
+    body: JsonObject,
+    respond: (JsonObject) -> JsonObject,
+    transform: (JsonObject) -> JsonObject,
+): JsonObject {
+    val key = call.idempotencyKey(required = false) ?: return respond(update(email, transform))
+    val response = getOrCreateIdempotentResponse(key, email, operation, requestHash(body)) { user ->
+        // update() añade la versión al guardar; aquí la respuesta se calcula sobre el usuario ya transformado.
+        val updated = transform(user)
+        IdempotentUserMutation(updated, apiJson.encodeToString(JsonObject.serializer(), respond(updated)))
     }
+    return apiJson.decodeFromString(JsonObject.serializer(), response)
 }
 
 internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, content: ContentCatalog) {
@@ -258,18 +296,43 @@ internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, 
                 ?: throw ApiException(HttpStatusCode.NotFound, "NOT_FOUND", "No se encontró una lección para esa actividad.")
             call.respond(lesson)
         }
+        // Lección en curso: se guarda en el servidor para poder retomarla tras cerrar sesión o en otro dispositivo.
+        put("/draft") {
+            val email = tokens.authenticatedEmail(call)
+            val body = call.receive<JsonObject>()
+            val activityId = body.stringOrNull("activityId")?.takeIf(String::isNotBlank)
+                ?: throw badRequest("activityId es obligatorio.")
+            if (body.toString().toByteArray(Charsets.UTF_8).size > MAX_DRAFT_BYTES) {
+                throw ApiException(HttpStatusCode.PayloadTooLarge, "DRAFT_TOO_LARGE", "El borrador de la lección es demasiado grande.")
+            }
+            val now = Instant.now()
+            val updated = database.update(email) { user ->
+                val previous = user.objectOrEmpty("activeLessonProgress")
+                val sameAttempt = previous.stringOrNull("activityId") == activityId &&
+                    previous.stringOrNull("completionId") == body.stringOrNull("completionId")
+                user.withFields(buildJsonObject {
+                    put("activeLessonProgress", body.withFields(buildJsonObject {
+                        put("status", JsonPrimitive("in_progress"))
+                        // startedAt lo fija el servidor la primera vez; la app no puede adelantarlo.
+                        put("startedAt", JsonPrimitive(previous.stringOrNull("startedAt")?.takeIf { sameAttempt } ?: now.toString()))
+                        put("updatedAt", JsonPrimitive(now.toString()))
+                    }))
+                })
+            }
+            call.respond(buildJsonObject { put("activeLessonProgress", updated.objectOrEmpty("activeLessonProgress")) })
+        }
+        delete("/draft") {
+            database.update(tokens.authenticatedEmail(call)) { user ->
+                user.withFields(buildJsonObject { put("activeLessonProgress", JsonNull) })
+            }
+            call.respond(buildJsonObject { put("activeLessonProgress", JsonNull) })
+        }
         post("/{id}/complete") {
             val lessonId = call.parameters["id"] ?: throw badRequest("Falta el ID de la lección.")
             val userEmail = tokens.authenticatedEmail(call)
             val body = call.receive<JsonObject>()
-            val idempotencyKey = call.request.header("Idempotency-Key")
-                ?: throw badRequest("Se requiere el header Idempotency-Key.")
-            if (idempotencyKey.isBlank() || idempotencyKey.length > 128) {
-                throw badRequest("Idempotency-Key debe tener entre 1 y 128 caracteres.")
-            }
-            val requestHash = MessageDigest.getInstance("SHA-256")
-                .digest(body.toString().toByteArray(Charsets.UTF_8))
-                .joinToString("") { byte -> "%02x".format(byte) }
+            val idempotencyKey = call.idempotencyKey(required = true)!!
+            val requestHash = requestHash(body)
 
             val responseJson = database.getOrCreateIdempotentResponse(
                 idempotencyKey,
@@ -286,8 +349,16 @@ internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, 
                 val questions = lesson.objectList("questions")
                 val answers = body.jsonArrayOf("answers")
                 if (answers.size != questions.size) throw badRequest("Debe enviarse una respuesta por cada pregunta.")
-                val duration = body.intOrNull("durationSeconds") ?: 0
-                if (duration !in 0..86_400) throw badRequest("La duración de la sesión no es válida.")
+                val declaredDuration = body.intOrNull("durationSeconds") ?: 0
+                if (declaredDuration !in 0..86_400) throw badRequest("La duración de la sesión no es válida.")
+                val activityId = body.stringOrNull("activityId") ?: lesson.stringOrNull("activityId") ?: lessonId
+                // El tiempo lo declara la app, pero el servidor no acepta más de lo que pudo ocurrir:
+                // ni más que el máximo por sesión, ni más que el tiempo real desde que empezó la lección.
+                val draft = userBefore.objectOrEmpty("activeLessonProgress").takeIf { it.stringOrNull("activityId") == activityId }
+                val startedAt = draft?.stringOrNull("startedAt")?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                val wallClockLimit = startedAt?.let { java.time.Duration.between(it, now).seconds + DURATION_TOLERANCE_SECONDS }
+                val duration = listOfNotNull(declaredDuration.toLong(), MAX_SESSION_SECONDS.toLong(), wallClockLimit)
+                    .min().coerceAtLeast(0).toInt()
                 val hints = body.jsonArrayOf("hintsUsed")
                 val results = questions.mapIndexed { index, question ->
                     val term = question.nestedString("vocabulary", "term") ?: question.stringOrNull("word")
@@ -300,9 +371,12 @@ internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, 
                 }
                 val correctCount = results.count { it.booleanOrNull("correct") == true }
                 val session = buildJsonObject {
-                    put("activityId", JsonPrimitive(body.stringOrNull("activityId") ?: lesson.stringOrNull("activityId") ?: lessonId))
+                    put("activityId", JsonPrimitive(activityId))
+                    put("status", JsonPrimitive("completed"))
+                    put("startedAt", JsonPrimitive((startedAt ?: now.minusSeconds(duration.toLong())).toString()))
                     put("completedAt", JsonPrimitive(now.toString()))
                     put("durationSeconds", JsonPrimitive(duration))
+                    put("durationSource", JsonPrimitive(if (duration < declaredDuration) "clamped" else "measured"))
                     put("correctAnswers", JsonPrimitive(correctCount))
                     put("totalQuestions", JsonPrimitive(questions.size))
                     put("scorePercentage", JsonPrimitive(if (questions.isEmpty()) 0 else correctCount * 100 / questions.size))
@@ -401,7 +475,10 @@ internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService
             val term = (question.nestedString("vocabulary", "term") ?: question.stringOrNull("word"))?.trim()
             if (term.isNullOrEmpty()) throw badRequest("La pregunta debe identificar una palabra.")
             val key = term.lowercase(Locale.ROOT)
-            val updated = database.update(email) { user ->
+            val response = database.idempotentWrite(
+                call, email, "failed-word", body,
+                respond = { user -> buildJsonObject { put("failedWords", user.objectOrEmpty("failedWords")) } },
+            ) { user ->
                 val failedWords = user.objectOrEmpty("failedWords")
                 val nextFailedWords = if (correct) {
                     JsonObject(failedWords - key)
@@ -419,7 +496,7 @@ internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService
                 }
                 user.withFields(buildJsonObject { put("failedWords", nextFailedWords) })
             }
-            call.respond(buildJsonObject { put("failedWords", updated.objectOrEmpty("failedWords")) })
+            call.respond(response)
         }
         post("/learning-module") {
             val email = tokens.authenticatedEmail(call)
@@ -430,7 +507,15 @@ internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService
             if (type !in setOf("readings", "theory", "pronunciation") || moduleId.isBlank()) {
                 throw badRequest("type y moduleId deben ser válidos.")
             }
-            val updated = database.update(email) { user ->
+            val response = database.idempotentWrite(
+                call, email, "learning-module", body,
+                respond = { user ->
+                    buildJsonObject {
+                        put("success", JsonPrimitive(true))
+                        put("learningProgress", user.objectOrEmpty("learningProgress"))
+                    }
+                },
+            ) { user ->
                 val progress = user.objectOrEmpty("learningProgress")
                 val section = progress.objectOrEmpty(type)
                 val merged = mergeLearningModule(section.objectOrEmpty(moduleId), payload)
@@ -440,10 +525,7 @@ internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService
                     }))
                 })
             }
-            call.respond(buildJsonObject {
-                put("success", JsonPrimitive(true))
-                put("learningProgress", updated.objectOrEmpty("learningProgress"))
-            })
+            call.respond(response)
         }
         post("/reset") {
             val updated = database.update(tokens.authenticatedEmail(call), ::resetUserProgress)

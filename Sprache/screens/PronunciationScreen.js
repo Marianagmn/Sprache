@@ -25,12 +25,15 @@ export default function PronunciationScreen({ navigation }) {
     })))),
   ];
 
+  const [saveError, setSaveError] = useState('');
   const markPlayed = (id) => {
+    setSaveError('');
     void saveLearningProgress('pronunciation', id, {
       playCountIncrement: 1,
       lastPlayedAt: new Date().toISOString(),
     }).catch((error) => {
       console.error('No se pudo guardar el progreso de pronunciación.', error);
+      setSaveError('No pudimos guardar que escuchaste este audio. Puedes seguir practicando.');
     });
   };
 
@@ -68,6 +71,7 @@ export default function PronunciationScreen({ navigation }) {
             />
           </View>
         ))}
+        {!!saveError && <Text style={{ color: colors.redText, fontSize: 14, marginTop: 12 }} accessibilityRole="alert">{saveError}</Text>}
       </ScrollView>
     </SafeAreaView>
   );

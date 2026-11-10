@@ -107,6 +107,14 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   }
   ```
 
+### 1.6 Renovar Token
+- **Método:** `POST` · **Ruta:** `/api/auth/refresh` · **Público:** No (Bearer Token)
+- **Response (200 OK):** `{ "token": "...", "user": { ... } }`. La app lo llama en cada arranque y guarda el token nuevo.
+
+### 1.7 Exportar Datos de la Cuenta
+- **Método:** `GET` · **Ruta:** `/api/auth/export` · **Público:** No (Bearer Token)
+- **Response (200 OK):** `{ "exportedAt": "...", "format": "sprache-export-v1", "user": { ... } }` con todo el perfil, sesiones y progreso; nunca incluye la contraseña.
+
 ### 1.5 Eliminar Cuenta
 - **Método:** `DELETE`
 - **Ruta:** `/api/auth/account`
@@ -197,6 +205,11 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 - **Público:** No (Bearer Token - se basa en `failedWords` del usuario)
 - **Response (200 OK):** Objeto de lección generado a partir de las palabras registradas en `failedWords`.
 
+### 2.4.1 Lección en Curso (borrador)
+- **Guardar:** `PUT /api/lessons/draft` con el estado de la lección (`activityId` obligatorio, máximo 64 KB). El servidor añade `status: "in_progress"`, `startedAt` (lo fija él la primera vez) y `updatedAt`, y lo devuelve en `activeLessonProgress`, que también viaja dentro de `user`.
+- **Descartar:** `DELETE /api/lessons/draft`.
+- Completar la lección borra el borrador. Sirve para retomarla tras cerrar sesión o en otro dispositivo.
+
 ### 2.5 Completar Lección
 - **Método:** `POST`
 - **Ruta:** `/api/lessons/{id}/complete`
@@ -241,6 +254,8 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   }
   ```
 - **XP (fuente de verdad):** cada sesión suma `20 + 10 × aciertos + minutos dedicados (máximo 20 por sesión)`; 100 XP por nivel. `xpGained` es la diferencia del total antes y después, y `unlockedAchievements` trae las insignias y retos semanales conseguidos con esta sesión, listos para mostrar. La app usa estos valores tal cual en modo remoto.
+- **Corrección:** las respuestas escritas (dictado, completar, respuesta libre) ignoran mayúsculas, espacios sobrantes, puntuación final y tipo de apóstrofo, y aceptan ae/oe/ue/ss por ä/ö/ü/ß. Orden de palabras solo ignora espacios sobrantes; opción múltiple y escucha son exactas. Casos de referencia en `src/test/resources/answer-normalization-cases.json`.
+- **Duración:** `durationSeconds` se recorta al máximo por sesión (2 h) y al tiempo real transcurrido desde `startedAt` del borrador; si se recorta, `session.durationSource` es `"clamped"`. La sesión guardada lleva `status: "completed"` y `startedAt`.
 - **Repaso espaciado:** fallo → 10 min; acierto con pista → 4 h; aciertos seguidos sin pista → 1, 3, 7, 14 y 30 días (`reviewStreak`). Misma regla que `spacedRepetitionService.js`.
 - **Nota:** Si se envía el mismo `Idempotency-Key` en múltiples solicitudes, el servidor retorna la respuesta original sin duplicar la sesión. El cliente HTTP genera automáticamente este header.
 
@@ -270,6 +285,8 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 - **Público:** No; requiere JWT Bearer.
 - **Request Body:** `{"question": { ...pregunta con word o vocabulary.term... }, "correct": false}`
 - **Response (200 OK):** `{"failedWords": { ... }}`. Un intento correcto elimina esa palabra de la lista de repaso.
+
+- **Idempotencia:** `POST /progress/failed-word` y `POST /progress/learning-module` aceptan `Idempotency-Key`; repetir la petición con la misma clave devuelve la respuesta original sin sumar dos veces. El resto de escrituras (PUT, reinicio, descartar aviso) son idempotentes por naturaleza.
 
 ### 4.2 Resumen de Progreso
 - **Método:** `GET`

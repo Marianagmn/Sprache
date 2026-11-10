@@ -204,3 +204,51 @@ export function resetProgress(user) {
     streak: 0,
   };
 }
+
+/**
+ * Minutos y prácticas de las últimas semanas (lunes a domingo, hora local), de la más antigua a
+ * la actual, con la variación de esta semana frente a la anterior. Solo describe; no juzga.
+ */
+export function getWeeklyTrend(sessions = [], now = new Date(), weeks = 4) {
+  const currentWeekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  currentWeekStart.setDate(currentWeekStart.getDate() - ((currentWeekStart.getDay() + 6) % 7));
+  const buckets = Array.from({ length: weeks }, (_, index) => {
+    const start = new Date(currentWeekStart);
+    start.setDate(start.getDate() - (weeks - 1 - index) * 7);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    return { start, end, seconds: 0, sessions: 0, activeDays: new Set() };
+  });
+  (Array.isArray(sessions) ? sessions : []).forEach((session) => {
+    const completedAt = new Date(session?.completedAt);
+    if (Number.isNaN(completedAt.getTime())) return;
+    const bucket = buckets.find((week) => completedAt >= week.start && completedAt < week.end);
+    if (!bucket) return;
+    bucket.seconds += Math.max(0, session.durationSeconds || 0);
+    bucket.sessions += 1;
+    bucket.activeDays.add(localDateKey(completedAt));
+  });
+  const weeksData = buckets.map((bucket, index) => ({
+    weekStart: localDateKey(bucket.start),
+    label: index === weeks - 1 ? 'Esta semana' : index === weeks - 2 ? 'Semana pasada' : `Hace ${weeks - 1 - index} semanas`,
+    minutes: Math.floor(bucket.seconds / 60),
+    sessions: bucket.sessions,
+    activeDays: bucket.activeDays.size,
+    isCurrent: index === weeks - 1,
+  }));
+  const current = weeksData[weeks - 1];
+  const previous = weeksData[weeks - 2] || { minutes: 0, sessions: 0 };
+  const hasHistory = weeksData.slice(0, -1).some((week) => week.sessions > 0);
+  return {
+    weeks: weeksData,
+    hasHistory,
+    minutesChange: current.minutes - previous.minutes,
+    summary: !hasHistory
+      ? 'Cuando lleves más de una semana practicando, aquí verás cómo cambia tu ritmo.'
+      : current.minutes > previous.minutes
+        ? `Llevas ${current.minutes - previous.minutes} min más que la semana pasada.`
+        : current.minutes === previous.minutes
+          ? 'Vas al mismo ritmo que la semana pasada.'
+          : `La semana pasada practicaste ${previous.minutes} min; esta llevas ${current.minutes}. Cada semana es distinta.`,
+  };
+}

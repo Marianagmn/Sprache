@@ -9,8 +9,9 @@ import {
   isQuestionAnswerCorrect,
 } from '../services/lessonProgressService';
 import AppButton from '../components/common/AppButton';
-import AnswerOption from '../components/learning/AnswerOption';
 import AudioButton from '../components/learning/AudioButton';
+import ExerciseRenderer from '../components/learning/ExerciseRenderer';
+import { getCurrentAnswer, getExerciseType } from '../services/exerciseTypes';
 import FeedbackMessage from '../components/learning/FeedbackMessage';
 import HintButton from '../components/learning/HintButton';
 import LessonHeader from '../components/learning/LessonHeader';
@@ -18,11 +19,6 @@ import LessonProgress from '../components/learning/LessonProgress';
 import QuestionCard from '../components/learning/QuestionCard';
 import SessionSummary from '../components/learning/SessionSummary';
 import EmptyState from '../components/common/EmptyState';
-import DictationInput from '../components/learning/DictationInput';
-import FillBlanks from '../components/learning/FillBlanks';
-import WordOrder from '../components/learning/WordOrder';
-import WriteResponse from '../components/learning/WriteResponse';
-import ListeningComprehension from '../components/learning/ListeningComprehension';
 import MascotAvatar from '../components/profile/MascotAvatar';
 import { getExperience, getNewlyUnlockedAchievements } from '../services/achievementService.js';
 import { provideAnswerHapticFeedback } from '../services/hapticFeedback.js';
@@ -31,7 +27,6 @@ import Loading from '../components/common/Loading';
 import { colors, radii, spacing, typography } from '../theme';
 
 export default function LessonScreen({ navigation, route }) {
-  const { user, completeActivity, saveLessonProgress, saveWordAttempt } = useApp();
   const isRemoteLesson = isRemoteApiConfigured && !route.params?.reviewLesson;
   const [remoteLesson, setRemoteLesson] = useState(null);
   const [isLoadingLesson, setIsLoadingLesson] = useState(isRemoteLesson);
@@ -65,6 +60,32 @@ export default function LessonScreen({ navigation, route }) {
       isActive = false;
     };
   }, [isRemoteLesson, route.params?.activityId]);
+
+  if (isLoadingLesson) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Loading message="Cargando lección..." />
+      </SafeAreaView>
+    );
+  }
+
+  // El estado de la sesión se crea cuando la lección ya está cargada; así una lección retomada
+  // arranca en su pregunta guardada también cuando el contenido llega de la API.
+  return (
+    <LessonSession
+      key={lesson?.id || 'unavailable'}
+      navigation={navigation}
+      route={route}
+      lesson={lesson}
+      isRemoteLesson={isRemoteLesson}
+      lessonLoadError={lessonLoadError}
+    />
+  );
+}
+
+function LessonSession({ navigation, route, lesson, isRemoteLesson, lessonLoadError }) {
+  const { user, completeActivity, saveLessonProgress, saveWordAttempt } = useApp();
+  const isLoadingLesson = false;
   const resumedProgress = route.params?.resumeProgress?.activityId === lesson?.activityId
     ? route.params.resumeProgress
     : null;
@@ -142,7 +163,7 @@ export default function LessonScreen({ navigation, route }) {
         elapsedActiveMs: elapsedMs,
       };
 
-      void saveLessonProgress(progressToSave)
+      void saveLessonProgress(progressToSave, { flush: true })
         .then(() => {
           setProgressSaveError('');
           allowNextRemoval.current = true;
@@ -212,9 +233,8 @@ export default function LessonScreen({ navigation, route }) {
     isCompleting,
     saveLessonProgress,
   ]);
-  const answerToSave = questionType === 'word-order' ? orderedWords.join(' ')
-    : ['dictation', 'fill-blanks', 'write-response'].includes(questionType) ? textInputValue
-      : selectedAnswer;
+  const exerciseType = getExerciseType(questionType);
+  const answerToSave = getCurrentAnswer(questionType, { selectedAnswer, textInputValue, orderedWords });
   const isCorrect = isQuestionAnswerCorrect(question, answerToSave);
 
   const handleCheck = async () => {
@@ -222,29 +242,7 @@ export default function LessonScreen({ navigation, route }) {
       return;
     }
 
-    // Validate based on question type
-    let isValid = false;
-    switch (questionType) {
-      case 'multiple-choice':
-        isValid = Boolean(selectedAnswer);
-        break;
-      case 'listening':
-        isValid = question.questions?.length > 0 && question.questions.every((_, index) => (
-          typeof selectedAnswer?.[String(index)] === 'string' && selectedAnswer[String(index)].length > 0
-        ));
-        break;
-      case 'dictation':
-      case 'fill-blanks':
-      case 'write-response':
-        isValid = textInputValue.trim().length > 0;
-        break;
-      case 'word-order':
-        isValid = orderedWords.length > 0;
-        break;
-      default:
-        isValid = Boolean(selectedAnswer);
-    }
-
+    const isValid = exerciseType.isReady(answerToSave, question);
     if (!isValid) return;
 
     setAnswered(isCorrect);
@@ -427,86 +425,31 @@ export default function LessonScreen({ navigation, route }) {
           </View>
         </View>
         <LessonProgress current={questionIndex + 1} total={lesson.questions.length} />
-        <QuestionCard question={question.word || question.prompt} prompt={question.prompt} />
+        <QuestionCard
+          question={exerciseType.revealsWord ? (question.word || question.prompt) : question.prompt}
+          prompt={exerciseType.revealsWord ? question.prompt : ''}
+        />
 
-        {/* Audio button for applicable question types */}
-        {(questionType === 'multiple-choice' || questionType === 'dictation' || questionType === 'listening') && (
+        {exerciseType.hasAudio && (
           <AudioButton
             wordText={question.audioWord || question.vocabulary?.term || question.word}
             phraseText={question.audioPhrase}
           />
         )}
 
-        {/* Render different question types */}
-        {questionType === 'multiple-choice' && (
-          <View style={styles.options}>
-            {question.options.map((option) => (
-              <AnswerOption
-                key={option}
-                label={option}
-                selected={selectedAnswer === option}
-                correct={answered && isCorrect && option === question.answer}
-                incorrect={answerFeedbackCorrect === false && selectedAnswer === option}
-                disabled={answered}
-                onPress={() => handleSelectAnswer(option)}
-              />
-            ))}
-          </View>
-        )}
-
-        {questionType === 'dictation' && (
-          <DictationInput
-            value={textInputValue}
-            onChangeText={handleTextInputChange}
-            placeholder="Escribe lo que escuchas..."
-            answered={answered}
-            isCorrect={isCorrect}
-          />
-        )}
-
-        {questionType === 'fill-blanks' && (
-          <FillBlanks
-            sentence={question.sentence}
-            blankIndex={question.blankIndex || 0}
-            value={textInputValue}
-            onChangeText={handleTextInputChange}
-            answered={answered}
-            isCorrect={isCorrect}
-          />
-        )}
-
-        {questionType === 'word-order' && (
-          <WordOrder
-            words={question.words}
-            orderedWords={orderedWords}
-            onWordPress={handleWordPress}
-            onReset={handleResetWords}
-            answered={answered}
-            isCorrect={isCorrect}
-          />
-        )}
-
-        {questionType === 'write-response' && (
-          <WriteResponse
-            value={textInputValue}
-            onChangeText={handleTextInputChange}
-            placeholder={question.placeholder || 'Escribe tu respuesta...'}
-            answered={answered}
-            isCorrect={isCorrect}
-          />
-        )}
-
-        {questionType === 'listening' && (
-          <ListeningComprehension
-            scenario={question.scenario}
-            questions={question.questions}
-            answered={answered}
-            selectedAnswer={selectedAnswer}
-            onSelectAnswer={(listeningQuestionIndex, answer) => handleSelectAnswer(answer, listeningQuestionIndex)}
-            isCorrect={isCorrect}
-            answerFeedbackCorrect={answerFeedbackCorrect}
-          />
-        )}
+        <ExerciseRenderer
+          question={question}
+          selectedAnswer={selectedAnswer}
+          textInputValue={textInputValue}
+          orderedWords={orderedWords}
+          answered={answered}
+          isCorrect={isCorrect}
+          answerFeedbackCorrect={answerFeedbackCorrect}
+          onSelectAnswer={handleSelectAnswer}
+          onChangeText={handleTextInputChange}
+          onWordPress={handleWordPress}
+          onResetWords={handleResetWords}
+        />
 
         {!answered && question.hint && (
           <HintButton

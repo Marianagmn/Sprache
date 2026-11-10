@@ -22,6 +22,7 @@ import {
 import { evaluatePlacement, PLACEMENT_QUESTIONS } from '../services/placementAssessmentService.js';
 import { getLearningPath, LEARNING_LEVELS } from '../services/learningPathService.js';
 import { localDateKey, longestRun } from '../services/dateUtils.js';
+import { getWeeklyTrend } from '../services/progressService.js';
 import { pickGermanVoice } from '../services/voiceSelection.js';
 import { updateProfile } from '../services/profileService.js';
 import { calculateNextReview } from '../services/spacedRepetitionService.js';
@@ -237,4 +238,30 @@ test('el repaso espaciado usa los mismos intervalos que el backend (RNF-071)', (
   ));
   assert.deepEqual(days, [1, 3, 7, 14, 30, 30]);
   assert.ok(kotlin.includes('REVIEW_SUCCESS_INTERVAL_DAYS = listOf(1, 3, 7, 14, 30)'));
+});
+
+test('la tendencia compara las últimas semanas sin juzgar (RF-099)', () => {
+  const now = new Date(2026, 9, 15, 12); // jueves; la semana empieza el lunes 12
+  const at = (day, hour = 12) => new Date(2026, 9, day, hour).toISOString();
+  const empty = getWeeklyTrend([], now);
+  assert.equal(empty.hasHistory, false);
+  assert.deepEqual(empty.weeks.map((week) => week.weekStart), ['2026-09-21', '2026-09-28', '2026-10-05', '2026-10-12']);
+  assert.equal(empty.weeks.at(-1).label, 'Esta semana');
+
+  const sessions = [
+    { completedAt: at(5), durationSeconds: 600 }, // lunes de la semana pasada
+    { completedAt: at(11, 23), durationSeconds: 300 }, // domingo por la noche: aún semana pasada
+    { completedAt: at(12, 0), durationSeconds: 1200 }, // lunes 00:00: ya esta semana
+    { completedAt: at(14), durationSeconds: 90 },
+    { completedAt: at(1), durationSeconds: 6000 }, // hace dos semanas
+    { completedAt: new Date(2026, 8, 1).toISOString(), durationSeconds: 9999 }, // fuera del periodo
+    { completedAt: 'no es fecha', durationSeconds: 60 },
+  ];
+  const trend = getWeeklyTrend(sessions, now);
+  assert.deepEqual(trend.weeks.map((week) => week.minutes), [0, 100, 15, 21]);
+  assert.deepEqual(trend.weeks.map((week) => week.sessions), [0, 1, 2, 2]);
+  assert.equal(trend.weeks.at(-1).activeDays, 2);
+  assert.equal(trend.minutesChange, 6);
+  assert.match(trend.summary, /6 min más/);
+  assert.match(getWeeklyTrend(sessions.slice(0, 2), now).summary, /Cada semana es distinta/);
 });

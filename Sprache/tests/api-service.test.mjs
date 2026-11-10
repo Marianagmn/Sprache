@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 process.env.EXPO_PUBLIC_API_URL = 'http://api.example.test/api';
-const { api, isNetworkError, setApiToken } = await import('../services/apiService.js?api-service-tests');
+const { api, isNetworkError, setApiToken, setUnauthorizedHandler } = await import('../services/apiService.js?api-service-tests');
 const { DEFAULT_API_URL, resolveApiConfig } = await import('../services/apiConfig.js');
 
 test('el cliente agrega el token y serializa el cuerpo JSON', async () => {
@@ -90,17 +90,42 @@ test('una lectura se reintenta ante un 503 y devuelve la respuesta buena', () =>
   });
 });
 
-test('una escritura no se reintenta sola ante un 500 y conserva el estado HTTP', () => {
-  let calls = 0;
-  return withFetch(async () => {
-    calls += 1;
+test('una escritura se reintenta una vez con la misma clave de idempotencia y conserva el error final', () => {
+  const keys = [];
+  return withFetch(async (url, options) => {
+    keys.push(options.headers['Idempotency-Key']);
     return new Response('{"error":"INTERNAL_ERROR","message":"Ocurrió un error interno."}', {
       status: 500,
       headers: { 'content-type': 'application/json' },
     });
   }, async () => {
-    await assert.rejects(api.post('/progress/reset'), (error) => error.status === 500 && error.message === 'Ocurrió un error interno.');
-    assert.equal(calls, 1);
+    await assert.rejects(
+      api.post('/progress/failed-word', {}, { retryDelayMs: 1 }),
+      (error) => error.status === 500 && error.message === 'Ocurrió un error interno.',
+    );
+    assert.equal(keys.length, 2);
+    assert.ok(keys[0] && keys[0] === keys[1], 'El reintento debe reutilizar la clave para no duplicar el cambio.');
+    keys.length = 0;
+    await assert.rejects(api.post('/auth/register', {}, { maxRetries: 0 }));
+    assert.equal(keys.length, 1, 'Las altas no se reintentan solas.');
+  });
+});
+
+test('un 401 con sesión iniciada avisa a la app una vez; sin sesión no', () => {
+  let expired = 0;
+  setUnauthorizedHandler(() => { expired += 1; });
+  return withFetch(async () => new Response('{"error":"UNAUTHORIZED","message":"El token no es válido o ha expirado."}', {
+    status: 401,
+    headers: { 'content-type': 'application/json' },
+  }), async () => {
+    await assert.rejects(api.post('/auth/login', {}, { maxRetries: 0 }), (error) => error.status === 401);
+    assert.equal(expired, 0, 'Una contraseña incorrecta no es una sesión caducada.');
+    setApiToken('caducado');
+    await assert.rejects(api.get('/auth/me'), (error) => error.status === 401);
+    assert.equal(expired, 1);
+  }).finally(() => {
+    setApiToken(null);
+    setUnauthorizedHandler(null);
   });
 });
 
@@ -114,7 +139,7 @@ test('una petición que no responde se cancela por tiempo y avisa con un mensaje
   }),
   async () => {
     await assert.rejects(
-      api.post('/auth/login', { email: 'a@b.c', password: 'x' }, { timeout: 20 }),
+      api.post('/auth/login', { email: 'a@b.c', password: 'x' }, { timeout: 20, maxRetries: 0 }),
       (error) => /tardó demasiado/.test(error.message) && isNetworkError(error),
     );
   },
@@ -123,7 +148,7 @@ test('una petición que no responde se cancela por tiempo y avisa con un mensaje
 test('sin conexión el error se distingue de una respuesta del servidor', () => withFetch(
   async () => { throw new TypeError('Failed to fetch'); },
   async () => {
-    await assert.rejects(api.put('/auth/profile', {}), (error) => /No pudimos conectar/.test(error.message) && isNetworkError(error));
+    await assert.rejects(api.put('/auth/profile', {}, { retryDelayMs: 1 }), (error) => /No pudimos conectar/.test(error.message) && isNetworkError(error));
     assert.equal(isNetworkError(Object.assign(new Error('x'), { status: 401 })), false);
   },
 ));

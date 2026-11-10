@@ -7,7 +7,7 @@ export default function QuestionCard({ question, prompt }) {
     <View style={styles.card}>
       <Text style={styles.eyebrow} accessibilityRole="header">Traduce y aprende</Text>
       <Text style={styles.word} accessibilityRole="header">{question}</Text>
-      <Text style={styles.prompt}>{prompt}</Text>
+      {!!prompt && prompt !== question && <Text style={styles.prompt}>{prompt}</Text>}
     </View>
   );
 }

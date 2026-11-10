@@ -1,11 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { deleteAccount, login, logout, register, restoreSession, updateStoredUser } from '../services/authService';
+import { clearRemoteSession, deleteAccount, exportAccountData, login, logout, register, restoreSession, updateStoredUser } from '../services/authService';
 import { updateProfile } from '../services/profileService';
 import { recordActivity, resetProgress } from '../services/progressService';
 import { updateFailedWords } from '../services/lessonProgressService';
 import { updateLearningProgress } from '../services/learningProgressService';
 import { selectMascotAccessory } from '../services/mascotRewardsService';
-import { api, isRemoteApiConfigured } from '../services/apiService';
+import { api, isRemoteApiConfigured, setUnauthorizedHandler } from '../services/apiService';
 import { cacheRemoteUser } from '../services/authService';
 import {
   validateLessonCompletionResponse,
@@ -46,6 +46,20 @@ export function AppProvider({ children }) {
     }
   }, []);
 
+  // Si el servidor rechaza el token en mitad del uso (caducó o la cuenta se eliminó en otro
+  // dispositivo), se cierra la sesión local y se explica por qué.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser((currentUser) => {
+        if (!currentUser) return currentUser;
+        void clearRemoteSession().catch((error) => console.error('No se pudo limpiar la sesión caducada.', error));
+        setSessionError('Tu sesión caducó. Inicia sesión de nuevo para continuar.');
+        return null;
+      });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
     refreshSession().finally(() => {
@@ -58,6 +72,9 @@ export function AppProvider({ children }) {
 
   const completeActivity = async (session) => {
     if (isRemoteApiConfigured) {
+      // Lo último del borrador debe llegar antes: el servidor usa su hora de inicio para validar la duración.
+      await draftSync.current.running?.catch(() => {});
+      draftSync.current.latest = undefined;
       if (!session.lessonId || !Array.isArray(session.answers)) {
         throw new Error('Falta la información de la lección para sincronizar el resultado.');
       }
@@ -85,14 +102,47 @@ export function AppProvider({ children }) {
     return updatedUser;
   };
 
-  const saveLessonProgress = useCallback(async (progress) => {
+  // Sincronización del borrador con el servidor: solo viaja el estado más reciente y nunca
+  // hay dos peticiones a la vez, aunque el usuario escriba rápido.
+  const draftSync = useRef({ latest: undefined, running: null });
+  const syncDraft = useCallback(() => {
+    const state = draftSync.current;
+    if (state.running) return state.running;
+    state.running = (async () => {
+      try {
+        while (state.latest !== undefined) {
+          const draft = state.latest;
+          state.latest = undefined;
+          if (draft) await api.put('/lessons/draft', draft);
+          else await api.delete('/lessons/draft');
+        }
+      } finally {
+        state.running = null;
+      }
+    })();
+    return state.running;
+  }, []);
+
+  /**
+   * Guarda la lección en curso. Siempre queda en el dispositivo al instante; con servidor también
+   * se sube para retomarla tras cerrar sesión o en otro dispositivo. `flush` espera a que el
+   * servidor la tenga (al salir de la lección); si falla, la copia del dispositivo sigue valiendo.
+   */
+  const saveLessonProgress = useCallback(async (progress, { flush = false } = {}) => {
     const updatedUser = await persistUserUpdate((currentUser) => ({
       ...currentUser,
       activeLessonProgress: progress,
     }));
     setUser(updatedUser);
+    if (isRemoteApiConfigured) {
+      draftSync.current.latest = progress || null;
+      const syncing = syncDraft().catch((error) => {
+        console.error('No se pudo sincronizar la lección en curso con el servidor.', error);
+      });
+      if (flush) await syncing;
+    }
     return updatedUser;
-  }, [persistUserUpdate]);
+  }, [persistUserUpdate, syncDraft]);
 
   const saveWordAttempt = useCallback(async (question, correct, persistRemotely = false) => {
     if (isRemoteApiConfigured && persistRemotely) {
@@ -238,6 +288,7 @@ export function AppProvider({ children }) {
     resetUserProgress,
     logoutUser,
     deleteUserAccount,
+    exportAccountData,
     refreshSession,
     sessionError,
   }), [user, isLoading, sessionError, refreshSession, saveLessonProgress, saveWordAttempt, saveLearningProgress, saveMascotAccessory, dismissMascotRewardNotice]);

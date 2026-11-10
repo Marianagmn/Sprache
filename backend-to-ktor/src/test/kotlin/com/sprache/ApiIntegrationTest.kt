@@ -555,6 +555,113 @@ class ApiIntegrationTest {
         }
     }
 
+    @Test
+    fun `lesson drafts live on the server and bound the session duration`() = withTestServer {
+        val email = "draft-${UUID.randomUUID()}@example.com"
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Draft","email":"$email","password":"SecurePass123"}""")
+        }
+        val authHeader = "Bearer ${Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content}"
+        suspend fun saveDraft(body: String) = client.put("/api/lessons/draft") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody(body)
+        }
+        assertEquals(HttpStatusCode.Unauthorized, client.put("/api/lessons/draft") { jsonBody("""{"activityId":"vocabulary"}""") }.status)
+        assertEquals(HttpStatusCode.BadRequest, saveDraft("""{"questionIndex":1}""").status)
+        assertEquals(HttpStatusCode.PayloadTooLarge, saveDraft("""{"activityId":"vocabulary","blob":"${"x".repeat(70_000)}"}""").status)
+
+        val first = Json.parseToJsonElement(
+            saveDraft("""{"activityId":"vocabulary","completionId":"c1","questionIndex":0,"startedAt":"2000-01-01T00:00:00Z"}""").bodyAsText(),
+        ).jsonObject["activeLessonProgress"]!!.jsonObject
+        assertEquals("in_progress", first["status"]!!.jsonPrimitive.content)
+        val startedAt = first["startedAt"]!!.jsonPrimitive.content
+        assertTrue(!startedAt.startsWith("2000"), "El inicio lo fija el servidor, no la app.")
+        val second = Json.parseToJsonElement(
+            saveDraft("""{"activityId":"vocabulary","completionId":"c1","questionIndex":2,"submittedAnswers":["Haus","Libro"]}""").bodyAsText(),
+        ).jsonObject["activeLessonProgress"]!!.jsonObject
+        assertEquals(startedAt, second["startedAt"]!!.jsonPrimitive.content)
+
+        // Otra sesión (otro dispositivo, o tras cerrar sesión) recibe el borrador para retomarlo.
+        val login = client.post("/api/auth/login") { jsonBody("""{"email":"$email","password":"SecurePass123"}""") }
+        val resumed = Json.parseToJsonElement(login.bodyAsText()).jsonObject["user"]!!.jsonObject["activeLessonProgress"]!!.jsonObject
+        assertEquals("2", resumed["questionIndex"]!!.jsonPrimitive.content)
+
+        // La lección empezó hace instantes: declarar una hora de práctica no suma una hora.
+        val complete = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, authHeader)
+            header("Idempotency-Key", "draft-complete")
+            jsonBody("""{"activityId":"vocabulary","durationSeconds":3600,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        val completion = Json.parseToJsonElement(complete.bodyAsText()).jsonObject
+        val session = completion["session"]!!.jsonObject
+        assertTrue(session["durationSeconds"]!!.jsonPrimitive.content.toInt() <= 15, "Duración: ${session["durationSeconds"]}")
+        assertEquals("clamped", session["durationSource"]!!.jsonPrimitive.content)
+        assertEquals("completed", session["status"]!!.jsonPrimitive.content)
+        assertEquals(startedAt, session["startedAt"]!!.jsonPrimitive.content)
+        assertEquals("null", completion["updatedUser"]!!.jsonObject["activeLessonProgress"].toString())
+
+        // Sin borrador se aplica el máximo por sesión.
+        val long = client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, authHeader)
+            header("Idempotency-Key", "no-draft-long")
+            jsonBody("""{"durationSeconds":80000,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        assertEquals(7200, Json.parseToJsonElement(long.bodyAsText()).jsonObject["session"]!!.jsonObject["durationSeconds"]!!.jsonPrimitive.content.toInt())
+
+        saveDraft("""{"activityId":"vocabulary-greetings","completionId":"c2"}""")
+        assertEquals(HttpStatusCode.OK, client.delete("/api/lessons/draft") { header(HttpHeaders.Authorization, authHeader) }.status)
+        val me = client.get("/api/auth/me") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText()
+        assertEquals("null", Json.parseToJsonElement(me).jsonObject["user"]!!.jsonObject["activeLessonProgress"].toString())
+    }
+
+    @Test
+    fun `retried writes are applied once and tokens can be refreshed and data exported`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Retry","email":"retry-${UUID.randomUUID()}@example.com","password":"SecurePass123"}""")
+        }
+        val token = Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content
+        val authHeader = "Bearer $token"
+        val failedWord = """{"question":{"id":"q1","vocabulary":{"term":"Hallo","translation":"hola"}},"correct":false}"""
+        suspend fun fail(key: String?, body: String = failedWord) = client.post("/api/progress/failed-word") {
+            header(HttpHeaders.Authorization, authHeader)
+            key?.let { header("Idempotency-Key", it) }
+            jsonBody(body)
+        }
+        val first = fail("word-1")
+        val retry = fail("word-1")
+        assertEquals(first.bodyAsText(), retry.bodyAsText())
+        assertTrue(retry.bodyAsText().contains("\"mistakes\":1"))
+        assertEquals(HttpStatusCode.Conflict, fail("word-1", failedWord.replace("Hallo", "Haus")).status)
+        assertTrue(fail("word-2").bodyAsText().contains("\"mistakes\":2"))
+        assertTrue(fail(null).bodyAsText().contains("\"mistakes\":3"))
+
+        val module = """{"type":"pronunciation","moduleId":"hallo","payload":{"playCountIncrement":1}}"""
+        repeat(3) {
+            client.post("/api/progress/learning-module") {
+                header(HttpHeaders.Authorization, authHeader)
+                header("Idempotency-Key", "play-1")
+                jsonBody(module)
+            }
+        }
+        val me = Json.parseToJsonElement(client.get("/api/auth/me") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText())
+            .jsonObject["user"]!!.jsonObject
+        assertEquals(1, me["learningProgress"]!!.jsonObject["pronunciation"]!!.jsonObject["hallo"]!!.jsonObject["playCount"]!!.jsonPrimitive.content.toInt())
+        assertEquals(2, me["schemaVersion"]!!.jsonPrimitive.content.toInt())
+
+        val refreshed = client.post("/api/auth/refresh") { header(HttpHeaders.Authorization, authHeader) }
+        assertEquals(HttpStatusCode.OK, refreshed.status)
+        val newToken = Json.parseToJsonElement(refreshed.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content
+        assertEquals(HttpStatusCode.OK, client.get("/api/auth/me") { header(HttpHeaders.Authorization, "Bearer $newToken") }.status)
+        assertEquals(HttpStatusCode.Unauthorized, client.post("/api/auth/refresh").status)
+
+        val export = client.get("/api/auth/export") { header(HttpHeaders.Authorization, authHeader) }
+        assertEquals(HttpStatusCode.OK, export.status)
+        val exported = export.bodyAsText()
+        assertTrue(exported.contains("sprache-export-v1") && exported.contains("\"failedWords\""))
+        assertTrue(!exported.contains("passwordHash") && !exported.contains("\$2a\$"))
+        assertEquals(HttpStatusCode.Unauthorized, client.get("/api/auth/export").status)
+    }
+
     private fun withTestServer(
         databaseUrl: String = "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1",
         block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,

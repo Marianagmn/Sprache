@@ -36,7 +36,12 @@ export async function cacheRemoteUser(user, { preserveDraft = false } = {}) {
   if (preserveDraft) {
     const storedUser = await AsyncStorage.getItem(REMOTE_USER_KEY);
     if (storedUser) {
-      const previousUser = JSON.parse(storedUser);
+      let previousUser = {};
+      try {
+        previousUser = JSON.parse(storedUser) || {};
+      } catch {
+        // Caché dañada: se descarta y manda el servidor.
+      }
       normalizedUser.activeLessonProgress = normalizedUser.activeLessonProgress
         ?? previousUser.activeLessonProgress
         ?? null;
@@ -77,13 +82,13 @@ async function register(credentials) {
     initialLevel: (credentials.level || 'A1').replace(/^Nivel\s+/i, ''),
     dailyGoalMinutes: Number(credentials.dailyGoal ?? credentials.dailyGoalMinutes ?? 10),
     timezone: getDeviceTimezone() || undefined,
-  });
+  }, { maxRetries: 0 });
   return saveRemoteSession(response);
 }
 
 async function login(credentials) {
   if (!isRemoteApiConfigured) return authService.login(credentials);
-  const response = await api.post('/auth/login', credentials);
+  const response = await api.post('/auth/login', credentials, { maxRetries: 0 });
   return saveRemoteSession(response);
 }
 
@@ -93,7 +98,12 @@ async function restoreSession() {
   if (!token) return null;
   setApiToken(token);
   try {
-    const response = await api.get('/auth/me');
+    // Renueva el token en cada arranque: una sesión en uso no caduca y un token antiguo deja de circular.
+    const response = await api.post('/auth/refresh');
+    if (response.token) {
+      setApiToken(response.token);
+      await tokenStore.setItemAsync(TOKEN_KEY, response.token);
+    }
     return cacheRemoteUser(await syncTimezone(response.user), { preserveDraft: true });
   } catch (error) {
     if (error.status === 401) {
@@ -106,7 +116,11 @@ async function restoreSession() {
     // Solo lectura de cortesía; las escrituras seguirán pidiendo conexión.
     if (isNetworkError(error)) {
       const cached = await AsyncStorage.getItem(REMOTE_USER_KEY);
-      if (cached) return { ...JSON.parse(cached), isOfflineSnapshot: true };
+      try {
+        if (cached) return { ...JSON.parse(cached), isOfflineSnapshot: true };
+      } catch {
+        await AsyncStorage.removeItem(REMOTE_USER_KEY);
+      }
     }
     throw error;
   }
@@ -139,4 +153,11 @@ async function deleteAccount(password) {
   await clearRemoteSession();
 }
 
-export { register, login, restoreSession, updateStoredUser, logout, deleteAccount };
+/** Copia de todos los datos de la cuenta (sin contraseña), para que el usuario los conserve. */
+async function exportAccountData() {
+  if (isRemoteApiConfigured) return api.get('/auth/export');
+  const user = await authService.restoreSession();
+  return { exportedAt: new Date().toISOString(), format: 'sprache-export-v1', user };
+}
+
+export { register, login, restoreSession, updateStoredUser, logout, deleteAccount, exportAccountData, clearRemoteSession };

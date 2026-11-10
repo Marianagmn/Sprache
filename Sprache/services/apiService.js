@@ -16,6 +16,13 @@ export function isNetworkError(error) {
   return Boolean(error) && error.status === undefined;
 }
 
+let unauthorizedHandler = null;
+
+/** Se llama cuando el servidor rechaza el token de una sesión iniciada. */
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null;
+}
+
 export function setApiToken(token) {
   apiToken = token || null;
 }
@@ -72,7 +79,10 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
-  const maxRetries = options.maxRetries ?? (options.method === 'GET' ? MAX_RETRIES : 0);
+  // Todo reintento automático es seguro: GET y PUT son idempotentes y cada POST lleva una
+  // Idempotency-Key que se reutiliza en los reintentos. Las altas (registro) lo desactivan.
+  const maxRetries = options.maxRetries ?? (options.method === 'GET' ? MAX_RETRIES : 1);
+  const retryDelayMs = options.retryDelayMs ?? 1000;
   const headers = {
     Accept: 'application/json',
     'Content-Type': 'application/json',
@@ -105,22 +115,26 @@ export async function apiRequest(endpoint, options = {}) {
         lastError = new Error(`HTTP ${response.status}: ${response.statusText}`);
         lastError.status = response.status;
         // Exponential backoff
-        await new Promise(resolve => setTimeout(resolve, Math.min(1000 * Math.pow(2, attempt), 10000)));
+        await new Promise(resolve => setTimeout(resolve, Math.min(retryDelayMs * Math.pow(2, attempt), 10000)));
         continue;
       }
 
+      // Sesión caducada o cuenta eliminada: la app vuelve al inicio en vez de fallar en cada pantalla.
+      if (response.status === 401 && apiToken && headers.Authorization) {
+        unauthorizedHandler?.();
+      }
       return parseResponse(response);
     } catch (error) {
       clearTimeout(timeoutId);
 
       // Check if error is retryable
-      const isRetryable = error.name === 'AbortError' ||
+      const isRetryable = error.name === 'AbortError' || error instanceof TypeError ||
         RETRYABLE_ERROR_CODES.some(code => error.message?.includes(code));
 
       if (attempt < maxRetries && isRetryable) {
         lastError = error;
         // Exponential backoff
-        await new Promise(resolve => setTimeout(resolve, Math.min(1000 * Math.pow(2, attempt), 10000)));
+        await new Promise(resolve => setTimeout(resolve, Math.min(retryDelayMs * Math.pow(2, attempt), 10000)));
         continue;
       }
 
