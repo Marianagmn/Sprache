@@ -36,6 +36,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.mindrot.jbcrypt.BCrypt
+import java.security.MessageDigest
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -239,8 +240,11 @@ private fun Route.authRoutes(database: UserDatabase, algorithm: Algorithm, issue
 private fun Route.catalogRoutes(content: ContentCatalog) {
     get("/activities") {
         val level = call.request.queryParameters["level"]?.uppercase()
+        val category = call.request.queryParameters["category"]
         val activities = content.activities.filter { item ->
-            level.isNullOrBlank() || level == "TODOS" || item.stringOrNull("levelCode") == level
+            (level.isNullOrBlank() || level == "TODOS" || item.stringOrNull("levelCode") == level) &&
+                (category.isNullOrBlank() || category.equals("Todos", ignoreCase = true) ||
+                    item.stringOrNull("category")?.equals(category, ignoreCase = true) == true)
         }
         call.respond(JsonArray(activities.map { activity ->
             val count = content.lessons.count { it.stringOrNull("activityId") == activity.stringOrNull("id") }
@@ -307,8 +311,19 @@ private fun Route.lessonRoutes(database: UserDatabase, content: ContentCatalog) 
             val body = call.receive<JsonObject>()
             val idempotencyKey = call.request.header("Idempotency-Key")
                 ?: throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Se requiere el header Idempotency-Key.")
+            if (idempotencyKey.isBlank() || idempotencyKey.length > 128) {
+                throw ApiException(HttpStatusCode.BadRequest, "BAD_REQUEST", "Idempotency-Key debe tener entre 1 y 128 caracteres.")
+            }
+            val requestHash = MessageDigest.getInstance("SHA-256")
+                .digest(body.toString().toByteArray(Charsets.UTF_8))
+                .joinToString("") { byte -> "%02x".format(byte) }
 
-            val responseJson = database.getOrCreateIdempotentResponse(idempotencyKey, userEmail, lessonId) {
+            val responseJson = database.getOrCreateIdempotentResponse(
+                idempotencyKey,
+                userEmail,
+                lessonId,
+                requestHash,
+            ) { connection ->
                 val lesson = when (lessonId) {
                     "spaced-review", "failed-words-review" -> {
                         val user = database.findByEmail(userEmail)?.user
@@ -384,7 +399,7 @@ private fun Route.lessonRoutes(database: UserDatabase, content: ContentCatalog) 
                     put("scorePercentage", JsonPrimitive(if (questions.isEmpty()) 0 else correctCount * 100 / questions.size))
                     put("wordResults", JsonArray(results))
                 }
-                val updated = database.update(userEmail) { existing ->
+                val updated = database.update(connection, userEmail) { existing ->
                     addCompletedSession(existing, session, lesson, results)
                 }
                 apiJson.encodeToString(buildJsonObject {

@@ -20,6 +20,13 @@ export function filterActivitiesByLevel(activityList, levelCode = 'Todos') {
   return activityList.filter((activity) => activity.levelCode === levelCode);
 }
 
+export function filterActivitiesByLevelAndCategory(activityList, levelCode = 'Todos', category = 'Todos') {
+  return filterActivities(
+    filterActivitiesByLevel(activityList, levelCode),
+    category,
+  );
+}
+
 export function getRecommendedActivity(sessions = [], availableMinutes = null) {
   const activityCounts = new Map();
   const lastCompleted = new Map();

@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { activities } from '../data/Activities.js';
 import { challengeLessons, lessons, listeningLesson, vocabularyLesson } from '../data/lessons.js';
-import { getActivities, filterActivities, filterActivitiesByLevel, getRecommendedActivity } from '../services/activityService.js';
+import {
+  getActivities,
+  filterActivities,
+  filterActivitiesByLevel,
+  filterActivitiesByLevelAndCategory,
+  getRecommendedActivity,
+} from '../services/activityService.js';
 import { getFailedWordsReviewLesson, getLessonByActivityId } from '../services/lessonService.js';
 import {
   buildLessonCompletion,
@@ -61,6 +68,21 @@ test('el catálogo tiene IDs únicos y cada actividad apunta a una lección', ()
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(listedActivities.every((activity) => getLessonByActivityId(activity.id)));
   assert.equal(getRecommendedActivity([]).id, vocabularyLesson.activityId);
+});
+
+test('el catálogo local y el de Ktor tienen IDs únicos y campos sincronizados', () => {
+  const backendActivities = JSON.parse(readFileSync(
+    new URL('../../backend-to-ktor/data/json/activities.json', import.meta.url),
+    'utf8',
+  ));
+  const fields = ['id', 'title', 'description', 'time', 'iconName', 'category', 'levelCode', 'topic'];
+
+  assert.equal(new Set(backendActivities.map((activity) => activity.id)).size, backendActivities.length);
+  assert.equal(backendActivities.length, activities.length);
+  assert.deepEqual(
+    backendActivities.map((activity) => Object.fromEntries(fields.map((field) => [field, activity[field]]))),
+    activities.map((activity) => Object.fromEntries(fields.map((field) => [field, activity[field]]))),
+  );
 });
 
 test('las lecturas y los módulos teóricos están completos y distribuidos de A1 a B2', () => {
@@ -205,6 +227,14 @@ test('el filtro por nivel solo muestra las lecciones de ese nivel', () => {
   assert.deepEqual(filterActivitiesByLevel(activities, 'Todos'), activities);
   assert.ok(filterActivitiesByLevel(activities, 'A1').every((activity) => activity.levelCode === 'A1'));
   assert.ok(filterActivitiesByLevel(activities, 'A2').every((activity) => activity.levelCode === 'A2'));
+});
+
+test('los filtros de nivel y categoría se pueden combinar y admiten resultado vacío', () => {
+  const combined = filterActivitiesByLevelAndCategory(activities, 'A1', 'Lectura');
+
+  assert.ok(combined.length > 0);
+  assert.ok(combined.every((activity) => activity.levelCode === 'A1' && activity.category === 'Lectura'));
+  assert.deepEqual(filterActivitiesByLevelAndCategory(activities, 'A1', 'Categoría inexistente'), []);
 });
 
 test('una actividad desconocida no abre otra lección por defecto', () => {

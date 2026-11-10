@@ -70,9 +70,14 @@ export function AppProvider({ children }) {
       if (!session.lessonId || !Array.isArray(session.answers)) {
         throw new Error('Falta la información de la lección para sincronizar el resultado.');
       }
+      if (typeof session.completionId !== 'string' || !session.completionId) {
+        throw new Error('Falta el identificador de idempotencia para sincronizar el resultado.');
+      }
+      const { completionId, ...completionPayload } = session;
       const response = await api.post(
         `/lessons/${encodeURIComponent(session.lessonId)}/complete`,
-        session,
+        completionPayload,
+        { headers: { 'Idempotency-Key': completionId } },
       );
       validateLessonCompletionResponse(response);
       const updatedUser = await cacheRemoteUser(response.updatedUser);

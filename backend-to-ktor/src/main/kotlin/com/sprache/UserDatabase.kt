@@ -35,9 +35,13 @@ class UserDatabase(
                         lesson_id VARCHAR(128) NOT NULL,
                         completed_at TIMESTAMP NOT NULL,
                         response_json CLOB NOT NULL,
+                        request_hash VARCHAR(64),
                         FOREIGN KEY (user_email) REFERENCES users(email) ON DELETE CASCADE
                     )
                     """.trimIndent(),
+                )
+                statement.executeUpdate(
+                    "ALTER TABLE lesson_completions ADD COLUMN IF NOT EXISTS request_hash VARCHAR(64)",
                 )
             }
         }
@@ -89,32 +93,7 @@ class UserDatabase(
         connection().use { connection ->
             connection.autoCommit = false
             try {
-                val current = connection.readUser(email)
-                    ?: throw ApiException(
-                        io.ktor.http.HttpStatusCode.Unauthorized,
-                        "UNAUTHORIZED",
-                        "La sesión ya no es válida.",
-                    )
-                val currentVersion = current.intOrNull("version") ?: 0
-                val updated = transform(current.user)
-                val updatedVersion = currentVersion + 1
-                val updatedWithVersion = buildJsonObject {
-                    putAll(updated)
-                    put("version", JsonPrimitive(updatedVersion))
-                }
-                connection.prepareStatement("UPDATE users SET user_json = ?, version = ? WHERE email = ? AND version = ?").use { statement ->
-                    statement.setString(1, apiJson.encodeToString(JsonObject.serializer(), updatedWithVersion))
-                    statement.setLong(2, updatedVersion)
-                    statement.setString(3, email)
-                    statement.setLong(4, currentVersion)
-                    if (statement.executeUpdate() != 1) {
-                        throw ApiException(
-                            io.ktor.http.HttpStatusCode.Conflict,
-                            "CONFLICT",
-                            "El usuario fue modificado por otra operación. Por favor, reintenta.",
-                        )
-                    }
-                }
+                val updatedWithVersion = update(connection, email, transform)
                 connection.commit()
                 updatedWithVersion
             } catch (error: Throwable) {
@@ -126,22 +105,63 @@ class UserDatabase(
         }
     }
 
+    fun update(connection: Connection, email: String, transform: (JsonObject) -> JsonObject): JsonObject {
+        val current = connection.readUser(email)
+            ?: throw ApiException(
+                io.ktor.http.HttpStatusCode.Unauthorized,
+                "UNAUTHORIZED",
+                "La sesión ya no es válida.",
+            )
+        val currentVersion = current.intOrNull("version") ?: 0
+        val updated = transform(current.user)
+        val updatedVersion = currentVersion + 1
+        val updatedWithVersion = buildJsonObject {
+            putAll(updated)
+            put("version", JsonPrimitive(updatedVersion))
+        }
+        connection.prepareStatement("UPDATE users SET user_json = ?, version = ? WHERE email = ? AND version = ?").use { statement ->
+            statement.setString(1, apiJson.encodeToString(JsonObject.serializer(), updatedWithVersion))
+            statement.setLong(2, updatedVersion)
+            statement.setString(3, email)
+            statement.setLong(4, currentVersion)
+            if (statement.executeUpdate() != 1) {
+                throw ApiException(
+                    io.ktor.http.HttpStatusCode.Conflict,
+                    "CONFLICT",
+                    "El usuario fue modificado por otra operación. Por favor, reintenta.",
+                )
+            }
+        }
+        return updatedWithVersion
+    }
+
     fun getOrCreateIdempotentResponse(
         idempotencyKey: String,
         userEmail: String,
         lessonId: String,
-        computeResponse: () -> String,
+        requestHash: String,
+        computeResponse: (Connection) -> String,
     ): String = synchronized(lock) {
         connection().use { connection ->
             connection.autoCommit = false
             try {
                 // Check if this idempotency key already exists
                 connection.prepareStatement(
-                    "SELECT response_json FROM lesson_completions WHERE idempotency_key = ?",
+                    "SELECT user_email, lesson_id, request_hash, response_json FROM lesson_completions WHERE idempotency_key = ?",
                 ).use { statement ->
                     statement.setString(1, idempotencyKey)
                     statement.executeQuery().use { result ->
                         if (result.next()) {
+                            val sameRequest = result.getString("user_email") == userEmail &&
+                                result.getString("lesson_id") == lessonId &&
+                                (result.getString("request_hash") == null || result.getString("request_hash") == requestHash)
+                            if (!sameRequest) {
+                                throw ApiException(
+                                    io.ktor.http.HttpStatusCode.Conflict,
+                                    "IDEMPOTENCY_KEY_REUSED",
+                                    "La clave de idempotencia ya se utilizó para otra solicitud.",
+                                )
+                            }
                             connection.commit()
                             return@synchronized result.getString("response_json")
                         }
@@ -149,19 +169,20 @@ class UserDatabase(
                 }
 
                 // Compute the response
-                val responseJson = computeResponse()
+                val responseJson = computeResponse(connection)
 
                 // Store the idempotent response
                 connection.prepareStatement(
                     """
-                    INSERT INTO lesson_completions (idempotency_key, user_email, lesson_id, completed_at, response_json)
-                    VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
+                    INSERT INTO lesson_completions (idempotency_key, user_email, lesson_id, completed_at, response_json, request_hash)
+                    VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
                     """.trimIndent(),
                 ).use { statement ->
                     statement.setString(1, idempotencyKey)
                     statement.setString(2, userEmail)
                     statement.setString(3, lessonId)
                     statement.setString(4, responseJson)
+                    statement.setString(5, requestHash)
                     statement.executeUpdate()
                 }
 

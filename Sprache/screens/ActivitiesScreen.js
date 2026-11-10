@@ -10,6 +10,7 @@ import { colors } from '../theme';
 export default function ActivitiesScreen({ navigation }) {
   const { user } = useApp();
   const [activeLevel, setActiveLevel] = useState(user.placementAssessment?.recommendedLevel || 'A1');
+  const [activeCategory, setActiveCategory] = useState('Todos');
 
   const handleActivityPress = (activity) => {
     navigation.navigate('Lesson', { activityId: activity.id });
@@ -25,8 +26,17 @@ export default function ActivitiesScreen({ navigation }) {
           title="Actividades"
           subtitle="Elige un nivel y explora las lecciones por tema."
         />
-        <ActivityFilter activeFilter={activeLevel} onChange={setActiveLevel} />
-        <ActivityList levelCode={activeLevel} onActivityPress={handleActivityPress} />
+        <ActivityFilter
+          activeFilter={activeLevel}
+          onChange={setActiveLevel}
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+        />
+        <ActivityList
+          levelCode={activeLevel}
+          category={activeCategory}
+          onActivityPress={handleActivityPress}
+        />
       </ScrollView>
     </SafeAreaView>
   );

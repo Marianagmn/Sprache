@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import ActivityCard from './ActivityCard';
-import { filterActivitiesByLevel, getActivities } from '../../services/activityService';
+import { filterActivitiesByLevelAndCategory, getActivities } from '../../services/activityService';
 import EmptyState from '../common/EmptyState';
 import Loading from '../common/Loading';
 import { api, isRemoteApiConfigured } from '../../services/apiService';
 import { colors, spacing, typography } from '../../theme';
 
-export default function ActivityList({ onActivityPress, levelCode = 'Todos' }) {
+export default function ActivityList({ onActivityPress, levelCode = 'Todos', category = 'Todos' }) {
     const [remoteActivities, setRemoteActivities] = useState(isRemoteApiConfigured ? [] : null);
     const [isLoading, setIsLoading] = useState(isRemoteApiConfigured);
     const [loadError, setLoadError] = useState('');
@@ -18,7 +18,7 @@ export default function ActivityList({ onActivityPress, levelCode = 'Todos' }) {
         let isActive = true;
         setIsLoading(true);
         setLoadError('');
-        api.get(`/activities?level=${encodeURIComponent(levelCode)}`)
+        api.get(`/activities?level=${encodeURIComponent(levelCode)}&category=${encodeURIComponent(category)}`)
             .then((items) => {
                 if (isActive) setRemoteActivities(items);
             })
@@ -32,7 +32,7 @@ export default function ActivityList({ onActivityPress, levelCode = 'Todos' }) {
         return () => {
             isActive = false;
         };
-    }, [levelCode, retryCount]);
+    }, [levelCode, category, retryCount]);
 
     if (isLoading) {
         return <Loading message="Cargando actividades..." />;
@@ -49,9 +49,10 @@ export default function ActivityList({ onActivityPress, levelCode = 'Todos' }) {
         );
     }
 
-    const activities = filterActivitiesByLevel(
+    const activities = filterActivitiesByLevelAndCategory(
         isRemoteApiConfigured ? remoteActivities || [] : getActivities(),
         levelCode,
+        category,
     );
     const activitiesByLevel = activities.reduce((groups, activity) => {
         const level = activity.levelCode || 'Otros';

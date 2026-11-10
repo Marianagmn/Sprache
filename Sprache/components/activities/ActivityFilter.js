@@ -2,13 +2,22 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, StyleSheet, View } from 'react-native';
 import { colors, radii } from '../../theme';
 
-export default function ActivityFilter({ activeFilter = 'Todos', onChange }) {
-  const filters = [
+export default function ActivityFilter({ activeFilter = 'Todos', onChange, activeCategory = 'Todos', onCategoryChange }) {
+  const levelFilters = [
     { value: 'Todos', label: 'Todos los niveles' },
     { value: 'A1', label: 'A1 · Inicial' },
     { value: 'A2', label: 'A2 · Elemental' },
     { value: 'B1', label: 'B1 · Intermedio' },
     { value: 'B2', label: 'B2 · Intermedio Alto' },
+  ];
+  const categoryFilters = [
+    { value: 'Todos', label: 'Todas' },
+    { value: 'Vocabulario', label: 'Vocabulario' },
+    { value: 'Lectura', label: 'Lectura' },
+    { value: 'Gramática', label: 'Gramática' },
+    { value: 'Escucha', label: 'Escucha' },
+    { value: 'Escritura', label: 'Escritura' },
+    { value: 'Práctica', label: 'Práctica' },
   ];
 
   return (
@@ -18,7 +27,7 @@ export default function ActivityFilter({ activeFilter = 'Todos', onChange }) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {filters.map((filter) => {
+        {levelFilters.map((filter) => {
           const isActive = activeFilter === filter.value;
           
           return (
@@ -46,6 +55,34 @@ export default function ActivityFilter({ activeFilter = 'Todos', onChange }) {
           );
         })}
       </ScrollView>
+      {onCategoryChange && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          accessibilityLabel="Filtros por categoría"
+        >
+          {categoryFilters.map((filter) => {
+            const isActive = activeCategory === filter.value;
+
+            return (
+              <TouchableOpacity
+                key={filter.value}
+                style={[styles.filterChip, isActive ? styles.activeChip : styles.inactiveChip]}
+                onPress={() => onCategoryChange(filter.value)}
+                activeOpacity={0.7}
+                accessibilityRole="radio"
+                accessibilityLabel={`Filtrar por categoría: ${filter.label}`}
+                accessibilityState={{ selected: isActive }}
+              >
+                <Text style={[styles.filterText, isActive ? styles.activeText : styles.inactiveText]}>
+                  {filter.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
   );
 }
