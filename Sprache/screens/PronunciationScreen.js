@@ -10,7 +10,7 @@ import { colors, radii, spacing, typography } from '../theme';
 
 const levels = ['A1', 'A2', 'B1', 'B2'];
 
-export default function PronunciationScreen() {
+export default function PronunciationScreen({ navigation }) {
   const { user, saveLearningProgress } = useApp();
   const [level, setLevel] = useState('A1');
   const reading = readingLessons.find((lesson) => lesson.level === level);
@@ -37,7 +37,12 @@ export default function PronunciationScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Practica la pronunciación" subtitle="Voz alemana estándar (Alemania). Reproduce palabras, ejemplos y lecturas tantas veces como necesites." />
+        <ScreenHeader
+          title="Practica la pronunciación"
+          subtitle="Voz alemana estándar (Alemania). Reproduce palabras, ejemplos y lecturas tantas veces como necesites."
+          showBack
+          onBack={() => navigation.goBack()}
+        />
         <View style={styles.levels}>
           {levels.map((item) => (
             <TouchableOpacity key={item} onPress={() => setLevel(item)} style={[styles.level, item === level && styles.selectedLevel]} accessibilityRole="button" accessibilityState={{ selected: item === level }}>

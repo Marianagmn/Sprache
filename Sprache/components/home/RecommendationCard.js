@@ -16,7 +16,7 @@ export default function RecommendationCard({
 			style={styles.card}
 			onPress={onPress}
 			accessibilityRole="button"
-			accessibilityLabel={`${title}. ${description}. Duración: ${time}`}
+			accessibilityLabel={`${title}. ${description}${time ? `. Duración: ${time}` : ''}`}
 		>
 			<View style={styles.icon}>
 				<Ionicons name={iconName} size={24} color={colors.black} />
@@ -25,7 +25,7 @@ export default function RecommendationCard({
 				<Text style={styles.title}>{title}</Text>
 				<Text style={styles.description}>{description}</Text>
 			</View>
-			<Text style={styles.time}>{time} →</Text>
+			{Boolean(time) && <Text style={styles.time}>{time} →</Text>}
 		</MotionPressable>
 	);
 }

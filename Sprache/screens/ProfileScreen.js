@@ -12,6 +12,7 @@ import SettingsSection from '../components/profile/SettingsSection';
 import SettingsRow from '../components/profile/SettingsRow';
 import SettingsSwitchRow from '../components/profile/SettingsSwitchRow';
 import MascotCustomization from '../components/profile/MascotCustomization';
+import { isRemoteApiConfigured } from '../services/apiService';
 import { colors, radii, spacing, typography } from '../theme';
 
 export default function ProfileScreen({ navigation }) {
@@ -29,12 +30,23 @@ export default function ProfileScreen({ navigation }) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [accountActionError, setAccountActionError] = useState('');
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const studiedTime = user.studiedSeconds >= 60
     ? `${Math.floor(user.studiedSeconds / 60)} min ${user.studiedSeconds % 60} s`
     : `${user.studiedSeconds || 0} s`;
 
   const handleLogout = async () => {
-    await logoutUser();
+    setAccountActionError('');
+    setIsLoggingOut(true);
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error('No se pudo cerrar la sesión.', error);
+      setAccountActionError('No pudimos cerrar la sesión. Inténtalo de nuevo.');
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   const handleSaveProfile = async () => {
@@ -59,16 +71,40 @@ export default function ProfileScreen({ navigation }) {
   const handleResetProgress = () => {
     Alert.alert('Reiniciar progreso', 'Se borrarán tus sesiones y estadísticas de práctica. Tu perfil, días aprendidos y accesorios de la mascota se conservarán.', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Reiniciar', style: 'destructive', onPress: resetUserProgress },
+      {
+        text: 'Reiniciar',
+        style: 'destructive',
+        onPress: async () => {
+          setAccountActionError('');
+          try {
+            await resetUserProgress();
+          } catch (error) {
+            console.error('No se pudo reiniciar el progreso.', error);
+            setAccountActionError('No pudimos reiniciar el progreso. Inténtalo de nuevo.');
+          }
+        },
+      },
     ]);
   };
 
   const handleGoalChange = async (dailyGoal) => {
-    await editProfile({ dailyGoal });
+    setAccountActionError('');
+    try {
+      await editProfile({ dailyGoal });
+    } catch (error) {
+      console.error('No se pudo actualizar la meta diaria.', error);
+      setAccountActionError('No pudimos guardar la meta diaria. Comprueba tu conexión e inténtalo de nuevo.');
+    }
   };
 
   const handleHapticsChange = async (hapticsEnabled) => {
-    await editProfile({ preferences: { hapticsEnabled } });
+    setAccountActionError('');
+    try {
+      await editProfile({ preferences: { hapticsEnabled } });
+    } catch (error) {
+      console.error('No se pudo actualizar la preferencia háptica.', error);
+      setAccountActionError('No pudimos guardar este ajuste. Inténtalo de nuevo.');
+    }
   };
 
   return (
@@ -91,6 +127,8 @@ export default function ProfileScreen({ navigation }) {
             { iconName: 'school', color: colors.gold, value: `${user.learnedWords}`, label: 'Palabras' },
           ]}
         />
+
+        {accountActionError ? <Text style={styles.accountActionError} accessibilityRole="alert">{accountActionError}</Text> : null}
 
         <MascotCustomization
           totalLearningDays={user.totalLearningDays || 0}
@@ -115,8 +153,17 @@ export default function ProfileScreen({ navigation }) {
 
         <SettingsSection title="Ajustes de la cuenta">
           <SettingsRow iconName="person-outline" title="Editar nombre" onPress={() => { setName(user.name); setIsEditing(true); }} />
-          <SettingsRow iconName="refresh-outline" title="Reiniciar progreso local" onPress={handleResetProgress} />
-          <SettingsRow iconName="log-out-outline" title="Cerrar sesión" danger onPress={handleLogout} />
+          <SettingsRow
+            iconName="refresh-outline"
+            title={isRemoteApiConfigured ? 'Reiniciar progreso' : 'Reiniciar progreso local'}
+            onPress={handleResetProgress}
+          />
+          <SettingsRow
+            iconName="log-out-outline"
+            title={isLoggingOut ? 'Cerrando sesión...' : 'Cerrar sesión'}
+            danger
+            onPress={isLoggingOut ? undefined : handleLogout}
+          />
         </SettingsSection>
       </ScrollView>
 
@@ -165,4 +212,5 @@ const styles = StyleSheet.create({
   modalButton: { marginBottom: spacing.sm },
   errorText: { color: colors.red, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
   successText: { color: colors.green, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
+  accountActionError: { color: colors.red, fontSize: typography.small, lineHeight: 20, marginVertical: spacing.md, textAlign: 'center' },
 });

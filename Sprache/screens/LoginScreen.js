@@ -6,6 +6,7 @@ import AppButton from '../components/common/AppButton';
 import AppInput from '../components/common/AppInput';
 import BrandLogo from '../components/common/BrandLogo';
 import { useApp } from '../context/AppContext';
+import { isRemoteApiConfigured } from '../services/apiService';
 import { colors, elevation, radii, spacing, typography } from '../theme';
 
 export default function LoginScreen({ navigation }) {
@@ -46,7 +47,9 @@ export default function LoginScreen({ navigation }) {
         <View style={styles.noticeBox}>
           <Ionicons accessible={false} name="information-circle-outline" size={18} color={colors.black} style={styles.noticeIcon} />
           <Text style={styles.localNotice}>
-            Esta demo guarda tu cuenta y progreso solo en este dispositivo.
+            {isRemoteApiConfigured
+              ? 'Inicia sesión con tu cuenta remota. Necesitarás conexión para sincronizar tu progreso.'
+              : 'Esta demo guarda tu cuenta y progreso solo en este dispositivo.'}
           </Text>
         </View>
 

@@ -1284,7 +1284,7 @@
     "title": "Cuento B1: Un fin de semana especial",
     "description": "Lee un cuento de nivel B1 y responde preguntas.",
     "time": "10 min",
-    "iconName": "book-open-outline",
+    "iconName": "book-outline",
     "category": "Lectura",
     "levelCode": "B1",
     "topic": "Cuento"
@@ -1294,7 +1294,7 @@
     "title": "Cuento B2: Un cambio de carrera",
     "description": "Lee un cuento de nivel B2 sobre temas de vida.",
     "time": "12 min",
-    "iconName": "book-open-outline",
+    "iconName": "book-outline",
     "category": "Lectura",
     "levelCode": "B2",
     "topic": "Cuento"
@@ -1454,7 +1454,7 @@
     "title": "Cuento A1: Mi familia",
     "description": "Lee un cuento sencillo de nivel A1.",
     "time": "8 min",
-    "iconName": "book-open-outline",
+    "iconName": "book-outline",
     "category": "Lectura",
     "levelCode": "A1",
     "topic": "Cuento"
@@ -1464,7 +1464,7 @@
     "title": "Cuento A2: Mi fin de semana",
     "description": "Lee un cuento de nivel A2 sobre rutinas.",
     "time": "10 min",
-    "iconName": "book-open-outline",
+    "iconName": "book-outline",
     "category": "Lectura",
     "levelCode": "A2",
     "topic": "Cuento"
@@ -1474,7 +1474,7 @@
     "title": "Cuento B2: Un viaje inolvidable",
     "description": "Lee un cuento de nivel B2 sobre viajes.",
     "time": "12 min",
-    "iconName": "book-open-outline",
+    "iconName": "book-outline",
     "category": "Lectura",
     "levelCode": "B2",
     "topic": "Cuento"

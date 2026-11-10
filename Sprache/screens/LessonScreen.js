@@ -88,6 +88,8 @@ export default function LessonScreen({ navigation, route }) {
   const [progressSaveError, setProgressSaveError] = useState('');
   const [wordSaveError, setWordSaveError] = useState('');
   const completionRecorded = useRef(false);
+  const exitSaveInProgress = useRef(false);
+  const allowNextRemoval = useRef(false);
   const elapsedActiveMs = useRef(resumedProgress?.elapsedActiveMs || 0);
   const activeSinceMs = useRef(Date.now());
 
@@ -100,7 +102,7 @@ export default function LessonScreen({ navigation, route }) {
   );
   lessonProgressRef.current = {
     activityId: lesson?.activityId,
-    ...(lesson?.activityId === 'failed-words-review' ? { reviewLesson: lesson } : {}),
+    ...(route.params?.reviewLesson ? { reviewLesson: route.params.reviewLesson } : {}),
     questionIndex,
     selectedAnswer,
     answered,
@@ -111,6 +113,47 @@ export default function LessonScreen({ navigation, route }) {
     orderedWords,
     elapsedActiveMs: currentElapsedMs,
   };
+
+  React.useEffect(() => {
+    if (!lesson || finished) return undefined;
+
+    return navigation.addListener('beforeRemove', (event) => {
+      if (allowNextRemoval.current) {
+        allowNextRemoval.current = false;
+        return;
+      }
+
+      event.preventDefault();
+      if (isCompleting) {
+        setProgressSaveError('Estamos guardando tu sesión. Espera un momento antes de salir.');
+        return;
+      }
+      if (exitSaveInProgress.current) return;
+
+      exitSaveInProgress.current = true;
+      const elapsedMs = elapsedActiveMs.current + (
+        activeSinceMs.current === null ? 0 : Math.max(0, Date.now() - activeSinceMs.current)
+      );
+      const progressToSave = {
+        ...lessonProgressRef.current,
+        elapsedActiveMs: elapsedMs,
+      };
+
+      void saveLessonProgress(progressToSave)
+        .then(() => {
+          setProgressSaveError('');
+          allowNextRemoval.current = true;
+          navigation.dispatch(event.data.action);
+        })
+        .catch((error) => {
+          console.error('No se pudo guardar la lección antes de salir.', error);
+          setProgressSaveError('No pudimos guardar tu avance y la lección sigue abierta. Inténtalo de nuevo antes de salir.');
+        })
+        .finally(() => {
+          exitSaveInProgress.current = false;
+        });
+    });
+  }, [finished, isCompleting, lesson, navigation, saveLessonProgress]);
 
   React.useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {

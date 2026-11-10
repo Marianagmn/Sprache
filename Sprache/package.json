@@ -28,10 +28,12 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "validate:activities": "node data/validateActivities.js && node data/validateActivitiesDetailed.js"
   },
   "private": true,
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.12"
   }

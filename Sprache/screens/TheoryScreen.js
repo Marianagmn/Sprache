@@ -30,7 +30,7 @@ function createReviewQuestion(exercise) {
   };
 }
 
-export default function TheoryScreen() {
+export default function TheoryScreen({ navigation }) {
   const { user, saveLearningProgress, saveWordAttempt } = useApp();
   const [moduleIndex, setModuleIndex] = useState(0);
   const [lessonIndex, setLessonIndex] = useState(0);
@@ -40,6 +40,7 @@ export default function TheoryScreen() {
   const [remoteModules, setRemoteModules] = useState(null);
   const [isLoadingModules, setIsLoadingModules] = useState(isRemoteApiConfigured);
   const [modulesError, setModulesError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     if (!isRemoteApiConfigured) return undefined;
@@ -60,7 +61,7 @@ export default function TheoryScreen() {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [retryCount]);
 
   const modules = isRemoteApiConfigured ? remoteModules || [] : theoryModules;
   if (isLoadingModules || modulesError || modules.length === 0) {
@@ -68,7 +69,16 @@ export default function TheoryScreen() {
       <SafeAreaView style={styles.container}>
         {isLoadingModules
           ? <Loading message="Cargando teoría..." />
-          : <EmptyState title="Teoría no disponible" message={modulesError || 'No hay módulos teóricos disponibles.'} />}
+          : (
+            <EmptyState
+              title="Teoría no disponible"
+              message={modulesError || 'No hay módulos teóricos disponibles.'}
+              actionLabel={modulesError ? 'Reintentar' : 'Volver'}
+              onAction={() => (modulesError
+                ? setRetryCount((current) => current + 1)
+                : navigation.goBack())}
+            />
+          )}
       </SafeAreaView>
     );
   }
@@ -148,7 +158,12 @@ export default function TheoryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Aprende la teoría del alemán" subtitle="Los módulos se desbloquean progresivamente. Los botones de audio requieren una voz alemana (Alemania) instalada." />
+        <ScreenHeader
+          title="Aprende la teoría del alemán"
+          subtitle="Los módulos se desbloquean progresivamente. Los botones de audio requieren una voz alemana (Alemania) instalada."
+          showBack
+          onBack={() => navigation.goBack()}
+        />
         <View style={styles.moduleList}>
           {modules.map((module, index) => {
             const unlocked = index === 0 || theoryModules

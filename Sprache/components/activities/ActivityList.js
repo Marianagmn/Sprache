@@ -11,6 +11,7 @@ export default function ActivityList({ onActivityPress, levelCode = 'Todos' }) {
     const [remoteActivities, setRemoteActivities] = useState(isRemoteApiConfigured ? [] : null);
     const [isLoading, setIsLoading] = useState(isRemoteApiConfigured);
     const [loadError, setLoadError] = useState('');
+    const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
         if (!isRemoteApiConfigured) return undefined;
@@ -31,14 +32,21 @@ export default function ActivityList({ onActivityPress, levelCode = 'Todos' }) {
         return () => {
             isActive = false;
         };
-    }, [levelCode]);
+    }, [levelCode, retryCount]);
 
     if (isLoading) {
         return <Loading message="Cargando actividades..." />;
     }
 
     if (loadError) {
-        return <EmptyState title="Actividades no disponibles" message={loadError} />;
+        return (
+            <EmptyState
+                title="Actividades no disponibles"
+                message={loadError}
+                actionLabel="Reintentar"
+                onAction={() => setRetryCount((current) => current + 1)}
+            />
+        );
     }
 
     const activities = filterActivitiesByLevel(

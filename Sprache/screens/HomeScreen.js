@@ -1,35 +1,21 @@
-import React from 'react';
-import { Text, StyleSheet, ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
+import { Text, StyleSheet, ScrollView, View, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
 import WelcomeHeader from '../components/home/WelcomeHeader';
 import StreakBadge from '../components/home/StreakBadge';
 import DailyGoalCard from '../components/home/DailyGoalCard';
 import RecommendationCard from '../components/home/RecommendationCard';
-import { getRecommendedActivity } from '../services/activityService';
-import { getFailedWordsReviewLesson, getLessonByActivityId, getSpacedReviewLesson } from '../services/lessonService';
-import { getLearningPath } from '../services/learningPathService';
+import { getHomePracticeState } from '../services/homeService';
 import { colors, spacing, typography } from '../theme';
 import AppButton from '../components/common/AppButton';
 
 export default function HomeScreen({ navigation }) {
   const { user } = useApp();
-  // Usar la meta diaria como tiempo disponible para recomendación, restando tiempo ya cumplido
-  const remainingGoalMinutes = Math.max(0, (user.dailyGoal || 10) - Math.floor((user.todaySeconds || 0) / 60));
-  const recommendation = getRecommendedActivity(user.sessions, remainingGoalMinutes);
-  const reviewLesson = getSpacedReviewLesson(user.wordProgress || {});
-  const failedWordsLesson = getFailedWordsReviewLesson(user.failedWords || {});
-  const activeLessonProgress = user.activeLessonProgress;
-  const activeLesson = activeLessonProgress?.activityId === 'spaced-review'
-    ? reviewLesson
-    : activeLessonProgress?.activityId === 'failed-words-review'
-      ? activeLessonProgress.reviewLesson || failedWordsLesson
-      : getLessonByActivityId(activeLessonProgress?.activityId);
-  const hasInProgressLesson = Boolean(activeLessonProgress && activeLesson);
-  const hasReview = Boolean(reviewLesson);
-  const learningPath = getLearningPath(user.sessions, user.placementAssessment);
-  const nextPathLesson = learningPath.nextLesson;
-  const hasPathLesson = !hasReview && Boolean(nextPathLesson);
+  const [moreOptionsVisible, setMoreOptionsVisible] = useState(false);
+  const practice = getHomePracticeState(user);
+  const failedWordsLesson = practice.failedWordsLesson;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -47,63 +33,60 @@ export default function HomeScreen({ navigation }) {
         <DailyGoalCard completedSeconds={user.todaySeconds || 0} goal={user.dailyGoal} unit="min" />
 
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          {hasInProgressLesson
+          {practice.kind === 'resume'
             ? 'Retoma tu lección'
-            : hasReview
+            : practice.kind === 'spaced-review'
               ? 'Tu repaso pendiente'
-              : hasPathLesson
-                ? `Continúa tu ruta · ${nextPathLesson.levelCode}`
+              : practice.kind === 'learning-path'
+                ? `Continúa tu ruta · ${practice.lesson?.levelCode || user.level?.replace('Nivel ', '') || 'A1'}`
                 : 'Tu siguiente práctica'}
         </Text>
         <RecommendationCard
-          title={hasInProgressLesson ? activeLesson.title : hasReview ? 'Repasar palabras' : hasPathLesson ? nextPathLesson.title : recommendation.title}
-          description={hasInProgressLesson
-            ? `Vas por la pregunta ${activeLessonProgress.questionIndex + 1} de ${activeLesson.questions.length}`
-            : hasReview
-              ? `Tienes ${reviewLesson.questions.length} ${reviewLesson.questions.length === 1 ? 'palabra lista' : 'palabras listas'} para repasar.`
-              : hasPathLesson
-                ? `Es el siguiente paso de tu ruta de nivel ${nextPathLesson.levelCode}. ${nextPathLesson.time}`
-                : recommendation.description}
-          time={hasInProgressLesson ? 'Retomar' : hasReview ? '' : hasPathLesson ? nextPathLesson.time : recommendation.time}
-          iconName={hasInProgressLesson ? 'play' : hasReview ? 'refresh' : hasPathLesson ? 'school-outline' : recommendation.iconName}
-          onPress={() => navigation.navigate('Lesson', hasInProgressLesson
-            ? {
-              activityId: activeLessonProgress.activityId,
-              resumeProgress: activeLessonProgress,
-              ...(activeLessonProgress.activityId === 'failed-words-review' ? { reviewLesson: activeLesson } : {}),
-            }
-            : hasReview
-              ? { activityId: reviewLesson.activityId, reviewLesson }
-              : { activityId: hasPathLesson ? nextPathLesson.id : recommendation.id })}
+          title={practice.title}
+          description={practice.description}
+          time={practice.time}
+          iconName={practice.iconName}
+          onPress={() => navigation.navigate('Lesson', practice.navigationParams)}
         />
 
-        <Text style={styles.sectionTitle} accessibilityRole="header">Repasar palabras</Text>
         {failedWordsLesson ? (
-          <RecommendationCard
-            title="Practica tus errores"
-            description={`Tienes ${failedWordsLesson.questions.length} ${failedWordsLesson.questions.length === 1 ? 'palabra' : 'palabras'} para reforzar.`}
-            time=""
-            iconName="refresh"
-            onPress={() => navigation.navigate('Lesson', {
-              activityId: failedWordsLesson.activityId,
-              reviewLesson: failedWordsLesson,
-            })}
-          />
-        ) : (
-          <Text style={styles.emptyReview}>
-            Aquí aparecerán las palabras que quieras volver a practicar.
-          </Text>
+          <View>
+            <Text style={styles.sectionTitle} accessibilityRole="header">Repaso opcional</Text>
+            <RecommendationCard
+              title="Practica tus errores"
+              description={`Tienes ${failedWordsLesson.questions.length} ${failedWordsLesson.questions.length === 1 ? 'palabra' : 'palabras'} para reforzar.`}
+              time=""
+              iconName="refresh"
+              onPress={() => navigation.navigate('Lesson', {
+                activityId: failedWordsLesson.activityId,
+                reviewLesson: failedWordsLesson,
+              })}
+            />
+          </View>
         )}
 
-        <Text style={styles.sectionTitle} accessibilityRole="header">Aprende alemán</Text>
-        <Text style={styles.learningDescription}>
-          Avanza de A1 a B2 con lecturas, gramática y práctica de pronunciación.
-        </Text>
-        <View style={styles.learningActions}>
-          <AppButton title="Lecturas" onPress={() => navigation.navigate('Lecturas')} />
-          <AppButton title="Teoría del alemán" onPress={() => navigation.navigate('Teoría')} />
-          <AppButton title="Pronunciación" onPress={() => navigation.navigate('Pronunciación')} />
-        </View>
+        <TouchableOpacity
+          style={styles.moreOptionsToggle}
+          onPress={() => setMoreOptionsVisible((visible) => !visible)}
+          accessibilityRole="button"
+          accessibilityLabel={moreOptionsVisible ? 'Ocultar otras formas de aprender' : 'Mostrar otras formas de aprender'}
+          accessibilityState={{ expanded: moreOptionsVisible }}
+        >
+          <Text style={styles.moreOptionsText}>{moreOptionsVisible ? 'Otras formas de aprender' : 'Más formas de aprender'}</Text>
+          <Ionicons accessible={false} name={moreOptionsVisible ? 'chevron-up' : 'chevron-down'} size={20} color={colors.black} />
+        </TouchableOpacity>
+        {moreOptionsVisible && (
+          <View style={styles.moreOptionsContent}>
+            <Text style={styles.learningDescription}>
+              Explora lecturas, gramática y pronunciación cuando te apetezca.
+            </Text>
+            <View style={styles.learningActions}>
+              <AppButton title="Lecturas" onPress={() => navigation.navigate('Lecturas')} />
+              <AppButton title="Teoría del alemán" onPress={() => navigation.navigate('Teoría')} />
+              <AppButton title="Pronunciación" onPress={() => navigation.navigate('Pronunciación')} />
+            </View>
+          </View>
+        )}
 
       </ScrollView>
     </SafeAreaView>
@@ -114,7 +97,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: 20 },
   sectionTitle: { fontSize: typography.subtitle, fontWeight: typography.semibold, color: colors.black, marginBottom: spacing.lg },
-  emptyReview: { color: colors.muted, fontSize: typography.small, marginBottom: spacing.xl },
+  moreOptionsToggle: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: spacing.sm, marginBottom: spacing.sm },
+  moreOptionsText: { color: colors.black, fontSize: typography.body, fontWeight: typography.semibold },
+  moreOptionsContent: { marginBottom: spacing.xl },
   learningDescription: { color: colors.muted, fontSize: typography.small, lineHeight: 21, marginBottom: spacing.md },
   learningActions: { gap: spacing.sm, marginBottom: spacing.xl },
   headerBadges: { alignItems: 'flex-end', gap: spacing.xs },

@@ -12,7 +12,7 @@ import { colors, radii, spacing, typography } from '../theme';
 
 const levels = ['A1', 'A2', 'B1', 'B2'];
 
-export default function ReadingScreen() {
+export default function ReadingScreen({ navigation }) {
   const { user, saveLearningProgress, saveWordAttempt } = useApp();
   const [level, setLevel] = useState('A1');
   const [selectedMeaning, setSelectedMeaning] = useState(null);
@@ -22,6 +22,7 @@ export default function ReadingScreen() {
   const [remoteReadings, setRemoteReadings] = useState(null);
   const [isLoadingReadings, setIsLoadingReadings] = useState(isRemoteApiConfigured);
   const [readingsError, setReadingsError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     if (!isRemoteApiConfigured) return undefined;
@@ -42,7 +43,7 @@ export default function ReadingScreen() {
     return () => {
       isActive = false;
     };
-  }, [level]);
+  }, [level, retryCount]);
 
   const lesson = isRemoteApiConfigured
     ? remoteReadings?.find((item) => item.level === level)
@@ -53,7 +54,16 @@ export default function ReadingScreen() {
       <SafeAreaView style={styles.container}>
         {isLoadingReadings
           ? <Loading message="Cargando lectura..." />
-          : <EmptyState title="Lectura no disponible" message={readingsError || 'No hay lecturas para este nivel.'} />}
+          : (
+            <EmptyState
+              title="Lectura no disponible"
+              message={readingsError || 'No hay lecturas para este nivel.'}
+              actionLabel={readingsError ? 'Reintentar' : 'Volver'}
+              onAction={() => (readingsError
+                ? setRetryCount((current) => current + 1)
+                : navigation.goBack())}
+            />
+          )}
       </SafeAreaView>
     );
   }
@@ -108,7 +118,12 @@ export default function ReadingScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Lecturas en alemán" subtitle="Lee, escucha, consulta palabras y comprueba lo que entendiste." />
+        <ScreenHeader
+          title="Lecturas en alemán"
+          subtitle="Lee, escucha, consulta palabras y comprueba lo que entendiste."
+          showBack
+          onBack={() => navigation.goBack()}
+        />
         <View style={styles.row}>
           {levels.map((item) => (
             <TouchableOpacity key={item} onPress={() => { setLevel(item); setSelectedMeaning(null); }} style={[styles.chip, item === level && styles.activeChip]} accessibilityRole="button" accessibilityState={{ selected: item === level }}>

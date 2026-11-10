@@ -35,14 +35,22 @@ export function getRecommendedActivity(sessions = [], availableMinutes = null) {
   let filteredActivities = [...activities];
   if (availableMinutes !== null && availableMinutes > 0) {
     filteredActivities = filteredActivities.filter((activity) => {
-      const estimatedDuration = activity.estimatedMinutes || 10; // Default 10 min si no está especificado
+      // Extraer duración del campo time si estimatedMinutes no existe
+      const timeMatch = activity.time?.match(/(\d+)\s*min/);
+      const estimatedDuration = timeMatch ? parseInt(timeMatch[1]) : 10; // Default 10 min
       return estimatedDuration <= availableMinutes;
     });
   }
 
   // Si no hay actividades que quepan, usar la más corta disponible
   if (filteredActivities.length === 0 && availableMinutes !== null) {
-    const shortestActivity = [...activities].sort((a, b) => (a.estimatedMinutes || 10) - (b.estimatedMinutes || 10))[0];
+    const shortestActivity = [...activities].sort((a, b) => {
+      const timeMatchA = a.time?.match(/(\d+)\s*min/);
+      const timeMatchB = b.time?.match(/(\d+)\s*min/);
+      const durationA = timeMatchA ? parseInt(timeMatchA[1]) : 10;
+      const durationB = timeMatchB ? parseInt(timeMatchB[1]) : 10;
+      return durationA - durationB;
+    })[0];
     return shortestActivity ?? getActivityById('vocabulary');
   }
 
