@@ -181,3 +181,18 @@ test('completar lección sin red guarda progreso local; logout y login conservan
     globalThis.fetch = originalFetch;
   }
 });
+test('eliminar la cuenta de la demo local exige la contraseña y borra sus datos', async () => {
+  const storage = createMemoryStorage();
+  const service = createTestAuthService(storage, createTestCrypto());
+  await service.register({ name: 'Ana', email: 'ana@example.com', password: 'lernen123' });
+  await service.register({ name: 'Otto', email: 'otto@example.com', password: 'lernen456' });
+
+  await assert.rejects(service.deleteAccount('incorrecta'), /no coincide/);
+  assert.equal((await service.restoreSession()).email, 'otto@example.com');
+
+  await service.deleteAccount('lernen456');
+  assert.equal(await service.restoreSession(), null);
+  await assert.rejects(service.login({ email: 'otto@example.com', password: 'lernen456' }), /No encontramos/);
+  // Las demás cuentas del dispositivo no se tocan.
+  assert.equal((await service.login({ email: 'ana@example.com', password: 'lernen123' })).name, 'Ana');
+});

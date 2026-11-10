@@ -13,6 +13,10 @@ import kotlin.math.roundToInt
 
 /** Construcción y actualización del documento JSON que representa a cada usuario. */
 
+internal const val REVIEW_AFTER_MISTAKE_MINUTES = 10
+internal const val REVIEW_AFTER_HINT_MINUTES = 240
+internal val REVIEW_SUCCESS_INTERVAL_DAYS = listOf(1, 3, 7, 14, 30)
+
 internal val CEFR_LEVELS = setOf("A1", "A2", "B1", "B2")
 
 internal fun newUser(
@@ -143,12 +147,12 @@ internal fun addCompletedSession(
         val hintUsed = result.booleanOrNull("hintUsed") == true
         val existing = wordProgress.objectOrEmpty(key)
         val correctCount = (existing.intOrNull("correctAnswers") ?: 0) + if (correct) 1 else 0
+        // Misma regla que calculateNextReview en Sprache/services/spacedRepetitionService.js.
+        val reviewStreak = if (correct && !hintUsed) (existing.intOrNull("reviewStreak") ?: 0).coerceAtLeast(0) + 1 else 0
         val intervalMinutes = when {
-            !correct || hintUsed -> 10
-            correctCount >= 5 -> 10_080
-            correctCount >= 3 -> 1_440
-            correctCount >= 2 -> 360
-            else -> 60
+            !correct -> REVIEW_AFTER_MISTAKE_MINUTES
+            hintUsed -> REVIEW_AFTER_HINT_MINUTES
+            else -> REVIEW_SUCCESS_INTERVAL_DAYS[minOf(reviewStreak, REVIEW_SUCCESS_INTERVAL_DAYS.size) - 1] * 24 * 60
         }
         wordProgress = wordProgress.withFields(buildJsonObject {
             put(key, existing.withFields(buildJsonObject {
@@ -158,6 +162,7 @@ internal fun addCompletedSession(
                 put("mistakes", JsonPrimitive((existing.intOrNull("mistakes") ?: 0) + if (correct) 0 else 1))
                 put("hints", JsonPrimitive((existing.intOrNull("hints") ?: 0) + if (hintUsed) 1 else 0))
                 put("lastPracticedAt", JsonPrimitive(now.toString()))
+                put("reviewStreak", JsonPrimitive(reviewStreak))
                 put("intervalMinutes", JsonPrimitive(intervalMinutes))
                 put("nextReviewAt", JsonPrimitive(now.plusSeconds(intervalMinutes * 60L).toString()))
             }))

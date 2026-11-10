@@ -1,6 +1,6 @@
 package com.sprache
 
-import com.google.auth.oauth2.NoCredentials
+import com.google.cloud.NoCredentials
 import com.google.cloud.firestore.DocumentReference
 import com.google.cloud.firestore.Firestore
 import com.google.cloud.firestore.FirestoreOptions
@@ -23,7 +23,10 @@ class FirestoreUserRepository(
     override fun findByEmail(email: String): UserRecord? {
         val snapshot = userDocument(email).get().get()
         if (!snapshot.exists()) return null
-        return snapshot.toUserRecord(loadSessions(snapshot.reference.collection(SESSIONS_COLLECTION).whereEqualTo("generation", snapshot.getString("sessionGeneration")).get().get()))
+        val sessions = snapshot.reference.collection(SESSIONS_COLLECTION)
+            .whereEqualTo("generation", snapshot.getString("sessionGeneration"))
+            .get().get()
+        return snapshot.toUserRecord(sessions)
     }
 
     override fun create(email: String, passwordHash: String, user: JsonObject) {
@@ -53,11 +56,9 @@ class FirestoreUserRepository(
         return try {
             firestore.runTransaction { transaction ->
                 val snapshot = transaction.get(reference).get()
-                if (!snapshot.exists()) throw unauthorizedUser()
-                val generation = snapshot.getString("sessionGeneration")
-                    ?: throw IllegalStateException("Firestore user document is missing sessionGeneration.")
+                val currentGeneration = snapshot.getString("sessionGeneration")
                 val sessionsSnapshot = transaction.get(
-                    reference.collection(SESSIONS_COLLECTION).whereEqualTo("generation", generation),
+                    reference.collection(SESSIONS_COLLECTION).whereEqualTo("generation", currentGeneration),
                 ).get()
                 val current = snapshot.toUserRecordOrUnauthorized(sessionsSnapshot)
                 val updated = transform(current.user)
@@ -126,6 +127,14 @@ class FirestoreUserRepository(
         } catch (error: ExecutionException) {
             throw error.cause ?: error
         }
+    }
+
+    override fun delete(email: String): Boolean {
+        val reference = userDocument(email)
+        if (!reference.get().get().exists()) return false
+        // Borra el documento y sus subcolecciones (sessions, lessonCompletions).
+        firestore.recursiveDelete(reference).get()
+        return true
     }
 
     override fun close() {

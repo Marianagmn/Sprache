@@ -34,6 +34,19 @@ class UserAccountService(
         return AuthenticatedUser(user, tokens.issue(normalizedEmail))
     }
 
+    /** Borrado definitivo de la cuenta; exige la contraseña actual para evitar borrados accidentales o con un token robado. */
+    fun deleteAccount(email: String, password: String) {
+        val record = users.findByEmail(email)
+        if (record == null || !BCrypt.checkpw(password, record.passwordHash)) {
+            throw ApiException(
+                io.ktor.http.HttpStatusCode.Forbidden,
+                "INVALID_PASSWORD",
+                "La contraseña no coincide. No se eliminó la cuenta.",
+            )
+        }
+        users.delete(email)
+    }
+
     fun login(email: String, password: String): AuthenticatedUser {
         val normalizedEmail = email.trim().lowercase(Locale.ROOT)
         val record = users.findByEmail(normalizedEmail)

@@ -24,6 +24,7 @@ import { getLearningPath, LEARNING_LEVELS } from '../services/learningPathServic
 import { localDateKey, longestRun } from '../services/dateUtils.js';
 import { pickGermanVoice } from '../services/voiceSelection.js';
 import { updateProfile } from '../services/profileService.js';
+import { calculateNextReview } from '../services/spacedRepetitionService.js';
 
 const backendSource = (file) => readFileSync(
   new URL(`../../backend-to-ktor/src/main/kotlin/com/sprache/${file}`, import.meta.url),
@@ -221,4 +222,19 @@ test('se elige la voz alemana disponible y se distingue cuando no hay ninguna (R
   assert.equal(pickGermanVoice(undefined), null);
   assert.equal(pickGermanVoice([{ identifier: 'at', language: 'de-AT' }, { identifier: 'de', language: 'de_DE' }]).identifier, 'de');
   assert.equal(pickGermanVoice([{ identifier: 'ch', language: 'de-CH' }]).identifier, 'ch');
+});
+
+test('el repaso espaciado usa los mismos intervalos que el backend (RNF-071)', () => {
+  const kotlin = backendSource('UserState.kt');
+  const now = new Date('2026-10-12T12:00:00.000Z');
+  const mistake = calculateNextReview({ reviewStreak: 3 }, { correct: false }, now);
+  const hint = calculateNextReview({ reviewStreak: 3 }, { correct: true, hintUsed: true }, now);
+  assert.match(kotlin, new RegExp(`REVIEW_AFTER_MISTAKE_MINUTES = ${mistake.intervalMinutes}\\b`));
+  assert.match(kotlin, new RegExp(`REVIEW_AFTER_HINT_MINUTES = ${hint.intervalMinutes}\\b`));
+  assert.deepEqual([mistake.reviewStreak, hint.reviewStreak], [0, 0]);
+  const days = [0, 1, 2, 3, 4, 9].map((reviewStreak) => (
+    calculateNextReview({ reviewStreak }, { correct: true }, now).intervalMinutes / 1440
+  ));
+  assert.deepEqual(days, [1, 3, 7, 14, 30, 30]);
+  assert.ok(kotlin.includes('REVIEW_SUCCESS_INTERVAL_DAYS = listOf(1, 3, 7, 14, 30)'));
 });

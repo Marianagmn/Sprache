@@ -2,10 +2,12 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppButton from '../components/common/AppButton';
+import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/common/BrandLogo';
 import { colors, elevation, radii, spacing, typography } from '../theme';
 
 export default function StartScreen({ navigation }) {
+  const { sessionError, refreshSession } = useApp();
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -33,6 +35,12 @@ export default function StartScreen({ navigation }) {
             <Text style={styles.benefitText}>Progreso visible</Text>
           </View>
         </View>
+      {!!sessionError && (
+        <View style={styles.sessionError} accessibilityRole="alert">
+          <Text style={styles.sessionErrorText}>No pudimos recuperar tu sesión: {sessionError}</Text>
+          <AppButton title="Reintentar" variant="secondary" onPress={refreshSession} />
+        </View>
+      )}
       <View style={styles.footer}>
         <AppButton
           title="Crear cuenta"
@@ -53,6 +61,8 @@ export default function StartScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  sessionError: { backgroundColor: colors.redSoft, borderRadius: radii.md, padding: spacing.md, marginBottom: spacing.lg, gap: spacing.sm },
+  sessionErrorText: { color: colors.black, fontSize: typography.small, lineHeight: 20 },
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   content: {

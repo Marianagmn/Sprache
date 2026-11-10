@@ -93,6 +93,11 @@ private class InMemoryUserRepository : UserRepository {
         return updated
     }
 
+    override fun delete(email: String): Boolean {
+        completions.entries.removeIf { it.value.first == email }
+        return users.remove(email) != null
+    }
+
     override fun getOrCreateIdempotentResponse(
         idempotencyKey: String,
         userEmail: String,

@@ -214,5 +214,19 @@ export function createAuthService({ storage, secureStore = storage, crypto, user
     await secureStore.deleteItemAsync(SESSION_KEY);
   }
 
-  return { register, login, restoreSession, updateStoredUser, logout };
+  async function deleteAccount(password) {
+    const email = await secureStore.getItemAsync(SESSION_KEY);
+    const accounts = await readAccounts();
+    const account = accounts.find((savedAccount) => savedAccount.email === email);
+    if (!email || !account) {
+      throw new Error('No encontramos la cuenta local activa.');
+    }
+    if (await hashPassword(password || '', account.passwordSalt) !== account.passwordHash) {
+      throw new Error('La contraseña no coincide. No se eliminó la cuenta.');
+    }
+    await storage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts.filter((savedAccount) => savedAccount.email !== email)));
+    await secureStore.deleteItemAsync(SESSION_KEY);
+  }
+
+  return { register, login, restoreSession, updateStoredUser, logout, deleteAccount };
 }

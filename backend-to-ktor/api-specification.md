@@ -107,6 +107,15 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   }
   ```
 
+### 1.5 Eliminar Cuenta
+- **Método:** `DELETE`
+- **Ruta:** `/api/auth/account`
+- **Público:** No (Bearer Token)
+- **Request Body:** `{ "password": "contraseña actual" }`
+- **Response (200 OK):** `{ "deleted": true }`
+- **Errores:** `403 INVALID_PASSWORD` si la contraseña no coincide (no se borra nada).
+- **Nota:** Borra de forma definitiva la cuenta, sus sesiones y sus claves de idempotencia. El token deja de servir y el correo queda libre.
+
 ### 1.4 Actualizar Perfil
 - **Método:** `PUT`
 - **Ruta:** `/api/auth/profile`
@@ -232,6 +241,7 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   }
   ```
 - **XP (fuente de verdad):** cada sesión suma `20 + 10 × aciertos + minutos dedicados (máximo 20 por sesión)`; 100 XP por nivel. `xpGained` es la diferencia del total antes y después, y `unlockedAchievements` trae las insignias y retos semanales conseguidos con esta sesión, listos para mostrar. La app usa estos valores tal cual en modo remoto.
+- **Repaso espaciado:** fallo → 10 min; acierto con pista → 4 h; aciertos seguidos sin pista → 1, 3, 7, 14 y 30 días (`reviewStreak`). Misma regla que `spacedRepetitionService.js`.
 - **Nota:** Si se envía el mismo `Idempotency-Key` en múltiples solicitudes, el servidor retorna la respuesta original sin duplicar la sesión. El cliente HTTP genera automáticamente este header.
 
 ---

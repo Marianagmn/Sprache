@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { createAuthService } from './authServiceCore.js';
-import { api, isRemoteApiConfigured, setApiToken } from './apiService.js';
+import { api, isNetworkError, isRemoteApiConfigured, setApiToken } from './apiService.js';
 import { getDeviceTimezone } from './dateUtils.js';
 
 const sessionStorage = Platform.OS === 'web'
@@ -31,7 +31,8 @@ function normalizeRemoteUser(user) {
 }
 
 export async function cacheRemoteUser(user, { preserveDraft = false } = {}) {
-  const normalizedUser = normalizeRemoteUser(user);
+  const { isOfflineSnapshot, ...serverUser } = user;
+  const normalizedUser = normalizeRemoteUser(serverUser);
   if (preserveDraft) {
     const storedUser = await AsyncStorage.getItem(REMOTE_USER_KEY);
     if (storedUser) {
@@ -101,6 +102,12 @@ async function restoreSession() {
       setApiToken(null);
       return null;
     }
+    // Sin conexión: se muestra la última copia guardada del servidor, marcada como tal.
+    // Solo lectura de cortesía; las escrituras seguirán pidiendo conexión.
+    if (isNetworkError(error)) {
+      const cached = await AsyncStorage.getItem(REMOTE_USER_KEY);
+      if (cached) return { ...JSON.parse(cached), isOfflineSnapshot: true };
+    }
     throw error;
   }
 }
@@ -119,4 +126,17 @@ async function logout() {
   setApiToken(null);
 }
 
-export { register, login, restoreSession, updateStoredUser, logout };
+async function clearRemoteSession() {
+  await tokenStore.deleteItemAsync(TOKEN_KEY);
+  await AsyncStorage.removeItem(REMOTE_USER_KEY);
+  setApiToken(null);
+}
+
+/** Borra la cuenta y todos sus datos (servidor y dispositivo). Requiere la contraseña actual. */
+async function deleteAccount(password) {
+  if (!isRemoteApiConfigured) return authService.deleteAccount(password);
+  await api.delete('/auth/account', { password });
+  await clearRemoteSession();
+}
+
+export { register, login, restoreSession, updateStoredUser, logout, deleteAccount };

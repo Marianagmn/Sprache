@@ -22,6 +22,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
+      // Las pruebas de este directorio usan la demo sin servidor.
+      EXPO_PUBLIC_DATA_MODE: 'local',
       EXPO_PUBLIC_API_URL: '',
       PATH: `${projectDirectory}/node_modules/.bin:${process.env.PATH}`,
     },

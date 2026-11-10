@@ -319,14 +319,15 @@ export default function LessonScreen({ navigation, route }) {
         setSessionSummary({
           ...completion,
           earnedXp,
-          practiceMinutes: Math.floor(durationSeconds / 60),
+          practiceMinutes: Math.floor((completion.durationSeconds || 0) / 60),
           celebrations: [
             sessionNotice,
             ...(updatedUser.unlockedAchievements ?? getNewlyUnlockedAchievements(previousSessions, updatedUser.sessions)),
           ],
         });
         setFinished(true);
-      } catch {
+      } catch (completionFailure) {
+        console.error('No se pudo guardar la sesión completada.', completionFailure);
         completionRecorded.current = false;
         setCompletionError('No pudimos guardar esta sesión. Tu progreso anterior sigue intacto; inténtalo de nuevo cuando quieras.');
       } finally {

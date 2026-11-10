@@ -15,7 +15,16 @@ import { colors, spacing, typography } from '../theme';
 import AppButton from '../components/common/AppButton';
 
 export default function HomeScreen({ navigation }) {
-  const { user, editProfile } = useApp();
+  const { user, editProfile, refreshSession } = useApp();
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  const reconnect = async () => {
+    setIsReconnecting(true);
+    try {
+      await refreshSession();
+    } finally {
+      setIsReconnecting(false);
+    }
+  };
   const [moreOptionsVisible, setMoreOptionsVisible] = useState(false);
   const practice = getHomePracticeState(user);
   const failedWordsLesson = practice.failedWordsLesson;
@@ -33,6 +42,14 @@ export default function HomeScreen({ navigation }) {
             </Text>
           </View>
         </WelcomeHeader>
+
+        {user.isOfflineSnapshot && (
+          <View style={styles.offlineBanner} accessibilityRole="alert">
+            <Ionicons accessible={false} name="cloud-offline-outline" size={20} color={colors.black} />
+            <Text style={styles.offlineText}>Sin conexión. Ves tus datos guardados; para practicar y guardar avances necesitas conectarte.</Text>
+            <AppButton title="Reintentar" variant="secondary" loading={isReconnecting} onPress={reconnect} style={styles.offlineButton} />
+          </View>
+        )}
 
         <MascotGreeting mascot={user.mascot} mood={mascotMood.mood} title={mascotMood.title} message={mascotMood.message} />
 
@@ -115,6 +132,9 @@ const styles = StyleSheet.create({
   moreOptionsContent: { marginBottom: spacing.xl },
   learningDescription: { color: colors.muted, fontSize: typography.small, lineHeight: 21, marginBottom: spacing.md },
   learningActions: { gap: spacing.sm, marginBottom: spacing.xl },
+  offlineBanner: { backgroundColor: colors.goldSoft, borderRadius: 16, padding: spacing.md, marginBottom: spacing.lg, gap: spacing.sm },
+  offlineText: { color: colors.black, fontSize: typography.small, lineHeight: 20 },
+  offlineButton: { alignSelf: 'flex-start' },
   headerBadges: { alignItems: 'flex-end', gap: spacing.xs },
   daysLearned: { color: colors.muted, fontSize: typography.caption, textAlign: 'right' },
 });

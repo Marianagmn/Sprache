@@ -53,7 +53,7 @@ class UserDatabase(
         connection().use { connection -> connection.readUser(email) }
     }
 
-    override fun create(email: String, passwordHash: String, user: JsonObject) = synchronized(lock) {
+    override fun create(email: String, passwordHash: String, user: JsonObject): Unit = synchronized(lock) {
         connection().use { connection ->
             connection.prepareStatement(
                 "INSERT INTO users (email, password_hash, user_json) VALUES (?, ?, ?)",
@@ -185,6 +185,16 @@ class UserDatabase(
                 throw error
             } finally {
                 connection.autoCommit = true
+            }
+        }
+    }
+
+    override fun delete(email: String): Boolean = synchronized(lock) {
+        connection().use { connection ->
+            // lesson_completions se borra en cascada por la clave foránea.
+            connection.prepareStatement("DELETE FROM users WHERE email = ?").use { statement ->
+                statement.setString(1, email)
+                statement.executeUpdate() == 1
             }
         }
     }

@@ -1,7 +1,20 @@
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
+import { resolveApiConfig } from './apiConfig.js';
+
+const apiConfig = resolveApiConfig({
+  apiUrl: process.env.EXPO_PUBLIC_API_URL,
+  dataMode: process.env.EXPO_PUBLIC_DATA_MODE,
+  production: process.env.NODE_ENV === 'production',
+});
+const API_BASE_URL = apiConfig.baseUrl;
 let apiToken = null;
 
-export const isRemoteApiConfigured = Boolean(API_BASE_URL);
+/** true salvo en la demo local (`EXPO_PUBLIC_DATA_MODE=local`): los datos viven en la base de datos del servidor. */
+export const isRemoteApiConfigured = apiConfig.mode === 'remote';
+
+/** Errores de transporte (sin conexión, servidor caído, tiempo agotado), distintos de una respuesta HTTP de error. */
+export function isNetworkError(error) {
+  return Boolean(error) && error.status === undefined;
+}
 
 export function setApiToken(token) {
   apiToken = token || null;
@@ -21,7 +34,14 @@ async function parseResponse(response) {
 
   const contentType = response.headers.get('content-type') || ''; 
 
-  const body = contentType.includes('application/json') ? await response.json() : await response.text(); 
+  let body;
+  try {
+    body = contentType.includes('application/json') ? await response.json() : await response.text();
+  } catch {
+    const error = new Error('El servidor envió una respuesta que no se pudo leer. Inténtalo de nuevo.');
+    error.status = response.status;
+    throw error;
+  }
 
  
 
@@ -45,9 +65,10 @@ async function parseResponse(response) {
 export async function apiRequest(endpoint, options = {}) {
 
   if (!API_BASE_URL) {
-
-    throw new Error('Configura EXPO_PUBLIC_API_URL para usar la API remota.');
-
+    throw new Error('La demo local no usa la API. Quita EXPO_PUBLIC_DATA_MODE=local para conectar con el servidor.');
+  }
+  if (apiConfig.error) {
+    throw new Error(apiConfig.error);
   }
 
   const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
@@ -103,6 +124,12 @@ export async function apiRequest(endpoint, options = {}) {
         continue;
       }
 
+      if (error.name === 'AbortError') {
+        throw new Error('El servidor tardó demasiado en responder. Revisa tu conexión e inténtalo de nuevo.');
+      }
+      if (error.status === undefined && error instanceof TypeError) {
+        throw new Error('No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.');
+      }
       throw error;
     }
   }
@@ -116,6 +143,8 @@ export const api = {
 
   post: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'POST', body }), 
 
-  put: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'PUT', body }), 
+  put: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'PUT', body }),
+
+  delete: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'DELETE', body }),
 
 }; 

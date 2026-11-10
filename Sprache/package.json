@@ -30,7 +30,8 @@
     "web": "expo start --web",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "validate:activities": "node data/validateActivities.js && node data/validateActivitiesDetailed.js"
+    "validate:activities": "node data/validateActivities.js && node data/validateActivitiesDetailed.js",
+    "test:e2e:remote": "playwright test --config playwright.remote.config.mjs"
   },
   "private": true,
   "devDependencies": {

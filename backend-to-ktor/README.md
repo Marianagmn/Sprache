@@ -26,7 +26,7 @@ Desde `backend-to-ktor/`:
 ./gradlew run
 ```
 
-La aplicación Expo permanece en modo local por defecto. Para habilitar las operaciones remotas, define en `Sprache/.env`:
+La aplicación Expo usa esta API por defecto (`http://localhost:8080/api`). Para apuntar a otra dirección copia `Sprache/.env.example` como `Sprache/.env`:
 
 ```env
 EXPO_PUBLIC_API_URL=http://localhost:8080/api

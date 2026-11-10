@@ -6,6 +6,7 @@ import io.ktor.server.request.header
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
@@ -70,6 +71,12 @@ internal fun Route.authRoutes(database: UserRepository, tokens: TokenService, ac
         }
         get("/me") {
             call.respond(userResponse(call.currentUser(database, tokens)))
+        }
+        delete("/account") {
+            val email = tokens.authenticatedEmail(call)
+            val body = call.receive<JsonObject>()
+            accounts.deleteAccount(email, body.string("password"))
+            call.respond(buildJsonObject { put("deleted", JsonPrimitive(true)) })
         }
         put("/profile") {
             val email = tokens.authenticatedEmail(call)
@@ -333,6 +340,27 @@ internal fun Route.lessonRoutes(database: UserRepository, tokens: TokenService, 
 // Progreso
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * Fusiona el avance de un módulo igual que `updateLearningProgress` en la app: los contadores se
+ * incrementan, las listas se unen sin duplicados y un módulo completado no vuelve a pendiente.
+ */
+internal fun mergeLearningModule(previous: JsonObject, payload: JsonObject): JsonObject {
+    val next = previous.toMutableMap()
+    payload.forEach { (property, value) ->
+        val before = previous[property]
+        when {
+            property == "playCountIncrement" -> {
+                val increment = (value as? JsonPrimitive)?.intOrNull ?: 0
+                if (increment > 0) next["playCount"] = JsonPrimitive((previous.intOrNull("playCount") ?: 0) + increment.coerceAtMost(100))
+            }
+            value is JsonArray && before is JsonArray -> next[property] = JsonArray((before + value).distinct())
+            property == "completed" && (before as? JsonPrimitive)?.booleanOrNull == true -> Unit
+            else -> next[property] = value
+        }
+    }
+    return JsonObject(next)
+}
+
 internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService) {
     route("/progress") {
         get {
@@ -405,7 +433,7 @@ internal fun Route.progressRoutes(database: UserRepository, tokens: TokenService
             val updated = database.update(email) { user ->
                 val progress = user.objectOrEmpty("learningProgress")
                 val section = progress.objectOrEmpty(type)
-                val merged = mergeObjects(section.objectOrEmpty(moduleId), payload)
+                val merged = mergeLearningModule(section.objectOrEmpty(moduleId), payload)
                 user.withFields(buildJsonObject {
                     put("learningProgress", progress.withFields(buildJsonObject {
                         put(type, section.withFields(buildJsonObject { put(moduleId, merged) }))

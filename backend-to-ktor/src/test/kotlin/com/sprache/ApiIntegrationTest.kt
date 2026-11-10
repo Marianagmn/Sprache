@@ -1,5 +1,6 @@
 package com.sprache
 
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -10,6 +11,10 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -367,10 +372,196 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.OK, dismiss.status)
     }
 
-    private fun withTestServer(block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit) {
+    @Test
+    fun `every catalog activity resolves to a lesson with questions`() = withTestServer {
+        val activities = Json.parseToJsonElement(client.get("/api/activities").bodyAsText()).jsonArray
+        assertTrue(activities.size > 100)
+        val ids = activities.map { it.jsonObject["id"]!!.jsonPrimitive.content }
+        assertEquals(ids.size, ids.toSet().size, "Los IDs de actividad deben ser únicos.")
+        activities.forEach { activity ->
+            val id = activity.jsonObject["id"]!!.jsonPrimitive.content
+            assertTrue(activity.jsonObject["lessonCount"]!!.jsonPrimitive.content.toInt() >= 1, "$id no tiene lección")
+            val response = client.get("/api/lessons/by-activity/$id")
+            assertEquals(HttpStatusCode.OK, response.status, "La actividad $id debe tener lección.")
+            val lesson = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+            assertEquals(id, lesson["activityId"]!!.jsonPrimitive.content)
+            assertTrue(lesson["questions"]!!.jsonArray.isNotEmpty(), "La lección de $id no tiene preguntas.")
+        }
+    }
+
+    @Test
+    fun `concurrent writes from several devices are all applied`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Multi","email":"multi-${UUID.randomUUID()}@example.com","password":"SecurePass123"}""")
+        }
+        val authHeader = "Bearer ${Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content}"
+        val statuses = coroutineScope {
+            (1..12).map { index ->
+                async(Dispatchers.Default) {
+                    if (index % 2 == 0) {
+                        client.post("/api/lessons/vocabulary-basics/complete") {
+                            header(HttpHeaders.Authorization, authHeader)
+                            header("Idempotency-Key", "device-$index-${UUID.randomUUID()}")
+                            jsonBody("""{"durationSeconds":60,"answers":["Haus","Libro","Morgen"]}""")
+                        }.status
+                    } else {
+                        client.post("/api/progress/learning-module") {
+                            header(HttpHeaders.Authorization, authHeader)
+                            jsonBody("""{"type":"pronunciation","moduleId":"hallo","payload":{"playCountIncrement":1,"heard":["w$index"]}}""")
+                        }.status
+                    }
+                }
+            }.awaitAll()
+        }
+        assertTrue(statuses.all { it == HttpStatusCode.OK }, "Estados: $statuses")
+        val user = Json.parseToJsonElement(
+            client.get("/api/auth/me") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+        ).jsonObject["user"]!!.jsonObject
+        assertEquals(6, user["sessions"]!!.jsonArray.size, "Ninguna sesión concurrente debe perderse.")
+        val module = user["learningProgress"]!!.jsonObject["pronunciation"]!!.jsonObject["hallo"]!!.jsonObject
+        assertEquals(6, module["playCount"]!!.jsonPrimitive.content.toInt())
+        assertEquals(6, module["heard"]!!.jsonArray.size)
+        assertTrue("playCountIncrement" !in module)
+        assertEquals(12, user["version"]!!.jsonPrimitive.content.toInt())
+    }
+
+    @Test
+    fun `spaced repetition follows the shared schedule and module progress never regresses`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Review","email":"review-${UUID.randomUUID()}@example.com","password":"SecurePass123"}""")
+        }
+        val authHeader = "Bearer ${Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content}"
+        suspend fun complete(answers: String, hints: String): kotlinx.serialization.json.JsonObject {
+            val response = client.post("/api/lessons/vocabulary-basics/complete") {
+                header(HttpHeaders.Authorization, authHeader)
+                header("Idempotency-Key", "review-${UUID.randomUUID()}")
+                jsonBody("""{"durationSeconds":30,"answers":$answers,"hintsUsed":$hints}""")
+            }
+            return Json.parseToJsonElement(response.bodyAsText()).jsonObject["updatedUser"]!!.jsonObject["wordProgress"]!!.jsonObject
+        }
+        // Pregunta 1 correcta, 2 fallada, 3 correcta con pista.
+        val first = complete("""["Haus","mal","Morgen"]""", "[false,false,true]").values.map { it.jsonObject }
+        assertEquals(listOf(1440, 10, 240), first.map { it["intervalMinutes"]!!.jsonPrimitive.content.toInt() })
+        assertEquals(listOf(1, 0, 0), first.map { it["reviewStreak"]!!.jsonPrimitive.content.toInt() })
+        val second = complete("""["Haus","Libro","Morgen"]""", "[false,false,false]").values.map { it.jsonObject }
+        assertEquals(listOf(3 * 1440, 1440, 1440), second.map { it["intervalMinutes"]!!.jsonPrimitive.content.toInt() })
+
+        client.post("/api/progress/learning-module") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"type":"readings","moduleId":"r1","payload":{"completed":true,"correctQuestionIds":["q1"]}}""")
+        }
+        val merged = client.post("/api/progress/learning-module") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"type":"readings","moduleId":"r1","payload":{"completed":false,"correctQuestionIds":["q2","q1"]}}""")
+        }.bodyAsText()
+        val reading = Json.parseToJsonElement(merged).jsonObject["learningProgress"]!!.jsonObject["readings"]!!.jsonObject["r1"]!!.jsonObject
+        assertEquals("true", reading["completed"]!!.jsonPrimitive.content)
+        assertEquals(listOf("q1", "q2"), reading["correctQuestionIds"]!!.jsonArray.map { it.jsonPrimitive.content })
+    }
+
+    @Test
+    fun `account deletion requires the password and removes every trace`() = withTestServer {
+        val email = "delete-${UUID.randomUUID()}@example.com"
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Bye","email":"$email","password":"SecurePass123"}""")
+        }
+        val authHeader = "Bearer ${Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content}"
+        client.post("/api/lessons/vocabulary-basics/complete") {
+            header(HttpHeaders.Authorization, authHeader)
+            header("Idempotency-Key", "before-delete")
+            jsonBody("""{"durationSeconds":30,"answers":["Haus","Libro","Morgen"]}""")
+        }
+        assertEquals(HttpStatusCode.Unauthorized, client.delete("/api/auth/account") { jsonBody("""{"password":"SecurePass123"}""") }.status)
+        assertEquals(HttpStatusCode.Forbidden, client.delete("/api/auth/account") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"password":"wrong-password"}""")
+        }.status)
+        assertEquals(HttpStatusCode.OK, client.get("/api/auth/me") { header(HttpHeaders.Authorization, authHeader) }.status)
+
+        val deleted = client.delete("/api/auth/account") {
+            header(HttpHeaders.Authorization, authHeader)
+            jsonBody("""{"password":"SecurePass123"}""")
+        }
+        assertEquals(HttpStatusCode.OK, deleted.status)
+        // El token sigue siendo criptográficamente válido, pero ya no hay cuenta detrás.
+        assertEquals(HttpStatusCode.Unauthorized, client.get("/api/auth/me") { header(HttpHeaders.Authorization, authHeader) }.status)
+        assertEquals(HttpStatusCode.Unauthorized, client.post("/api/auth/login") {
+            jsonBody("""{"email":"$email","password":"SecurePass123"}""")
+        }.status)
+        // El correo queda libre y la cuenta nueva empieza vacía.
+        val again = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Again","email":"$email","password":"SecurePass123"}""")
+        }
+        assertEquals(HttpStatusCode.Created, again.status)
+        assertTrue(Json.parseToJsonElement(again.bodyAsText()).jsonObject["user"]!!.jsonObject["sessions"]!!.jsonArray.isEmpty())
+    }
+
+    @Test
+    fun `accounts and progress survive a server restart and errors never leak internals`() {
+        val directory = java.nio.file.Files.createTempDirectory("sprache-h2")
+        val url = "jdbc:h2:file:${directory.resolve("db")};DB_CLOSE_ON_EXIT=FALSE"
+        val email = "persist-${UUID.randomUUID()}@example.com"
+        try {
+            withTestServer(url) {
+                val register = client.post("/api/auth/register") {
+                    jsonBody("""{"name":"Persist","email":"$email","password":"SecurePass123"}""")
+                }
+                val token = Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content
+                client.post("/api/lessons/vocabulary-basics/complete") {
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                    header("Idempotency-Key", "persisted")
+                    jsonBody("""{"durationSeconds":61,"answers":["Haus","Libro","Morgen"]}""")
+                }
+            }
+            withTestServer(url) {
+                val login = client.post("/api/auth/login") { jsonBody("""{"email":"$email","password":"SecurePass123"}""") }
+                assertEquals(HttpStatusCode.OK, login.status)
+                val body = login.bodyAsText()
+                val user = Json.parseToJsonElement(body).jsonObject["user"]!!.jsonObject
+                assertEquals(1, user["sessions"]!!.jsonArray.size)
+                assertEquals(51, user["xp"]!!.jsonPrimitive.content.toInt())
+                assertTrue("passwordHash" !in body && "password_hash" !in body && "\$2a\$" !in body)
+
+                val malformed = client.post("/api/auth/login") { jsonBody("{not json") }
+                assertEquals(HttpStatusCode.BadRequest, malformed.status)
+                assertTrue(malformed.bodyAsText().contains("BAD_REQUEST"))
+                assertTrue(!malformed.bodyAsText().contains("Exception") && !malformed.bodyAsText().contains("kotlinx"))
+                val forged = client.get("/api/auth/me") { header(HttpHeaders.Authorization, "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiIkZW1haWwifQ.") }
+                assertEquals(HttpStatusCode.Unauthorized, forged.status)
+            }
+        } finally {
+            directory.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `every private route rejects requests without a valid token`() = withTestServer {
+        val gets = listOf("/api/auth/me", "/api/progress", "/api/achievements", "/api/mascot", "/api/lessons/spaced-review", "/api/lessons/failed-words-review")
+        gets.forEach { path -> assertEquals(HttpStatusCode.Unauthorized, client.get(path).status, path) }
+        val posts = listOf(
+            "/api/progress/failed-word", "/api/progress/learning-module", "/api/progress/reset",
+            "/api/mascot/dismiss-reward", "/api/lessons/vocabulary-basics/complete",
+        )
+        posts.forEach { path ->
+            val response = client.post(path) {
+                header(HttpHeaders.Authorization, "Bearer not-a-token")
+                header("Idempotency-Key", "k")
+                jsonBody("{}")
+            }
+            assertEquals(HttpStatusCode.Unauthorized, response.status, path)
+        }
+        listOf("/api/auth/profile", "/api/mascot/accessories").forEach { path ->
+            assertEquals(HttpStatusCode.Unauthorized, client.put(path) { jsonBody("{}") }.status, path)
+        }
+    }
+
+    private fun withTestServer(
+        databaseUrl: String = "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1",
+        block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,
+    ) {
         val previousUrl = System.getProperty("SPRACHE_DB_URL")
         val previousSecret = System.getProperty("JWT_SECRET")
-        System.setProperty("SPRACHE_DB_URL", "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1")
+        System.setProperty("SPRACHE_DB_URL", databaseUrl)
         System.setProperty("JWT_SECRET", "test-secret-with-more-than-thirty-two-characters")
         try {
             testApplication {

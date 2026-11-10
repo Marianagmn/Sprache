@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { login, logout, register, restoreSession, updateStoredUser } from '../services/authService';
+import { deleteAccount, login, logout, register, restoreSession, updateStoredUser } from '../services/authService';
 import { updateProfile } from '../services/profileService';
 import { recordActivity, resetProgress } from '../services/progressService';
 import { updateFailedWords } from '../services/lessonProgressService';
@@ -29,41 +29,32 @@ export function AppProvider({ children }) {
     return operation;
   }, []);
 
+  const [sessionError, setSessionError] = useState('');
+
+  /** Recupera la sesión guardada. Con un fallo de red se conserva el token para poder reintentar. */
+  const refreshSession = useCallback(async () => {
+    setSessionError('');
+    try {
+      const restoredUser = await restoreSession();
+      setUser(restoredUser);
+      return restoredUser;
+    } catch (error) {
+      console.error('No se pudo restaurar la sesión del usuario.', error);
+      setUser(null);
+      setSessionError(error.message || 'No pudimos recuperar tu sesión. Inténtalo de nuevo.');
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
-
-    restoreSession()
-      .then((restoredUser) => {
-        if (isMounted) {
-          setUser(restoredUser);
-        }
-      })
-      .catch((error) => {
-        console.error('No se pudo restaurar la sesión del usuario.', error);
-        // Diferenciar error de red (sin conexión) de token inválido (401)
-        if (isMounted) {
-          if (error.status === 401 || error.message?.includes('401')) {
-            // Token inválido - limpiar sesión
-            setUser(null);
-          } else if (error.name === 'TypeError' || error.message?.includes('fetch') || error.message?.includes('network')) {
-            // Error de red - mantener token para reintento automático, pero no mostrar usuario
-            setUser(null);
-          } else {
-            // Otro error - limpiar sesión por seguridad
-            setUser(null);
-          }
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-
+    refreshSession().finally(() => {
+      if (isMounted) setIsLoading(false);
+    });
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshSession]);
 
   const completeActivity = async (session) => {
     if (isRemoteApiConfigured) {
@@ -227,6 +218,11 @@ export function AppProvider({ children }) {
     setUser(null);
   };
 
+  const deleteUserAccount = async (password) => {
+    await deleteAccount(password);
+    setUser(null);
+  };
+
   const value = useMemo(() => ({
     user,
     isLoading,
@@ -241,7 +237,10 @@ export function AppProvider({ children }) {
     editProfile,
     resetUserProgress,
     logoutUser,
-  }), [user, isLoading, saveLessonProgress, saveWordAttempt, saveLearningProgress, saveMascotAccessory, dismissMascotRewardNotice]);
+    deleteUserAccount,
+    refreshSession,
+    sessionError,
+  }), [user, isLoading, sessionError, refreshSession, saveLessonProgress, saveWordAttempt, saveLearningProgress, saveMascotAccessory, dismissMascotRewardNotice]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

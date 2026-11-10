@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Text, TextInput, StyleSheet, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Text, TextInput, StyleSheet, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { useReduceMotion } from '../context/MotionPreferencesContext';
 import AppButton from '../components/common/AppButton';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import { initialUser } from '../data/user';
 import ProfileHeader from '../components/profile/ProfileHeader';
 import BrandLogo from '../components/common/BrandLogo';
 import GoalCard from '../components/profile/GoalCard';
@@ -18,12 +20,15 @@ import { getMascotMood } from '../services/mascotRewardsService';
 import { isRemoteApiConfigured } from '../services/apiService';
 import { colors, radii, spacing, typography } from '../theme';
 
+const DEFAULT_PREFERENCES = initialUser.preferences;
+
 export default function ProfileScreen({ navigation }) {
   const {
     user,
     editProfile,
     logoutUser,
     resetUserProgress,
+    deleteUserAccount,
     saveMascotAccessory,
     dismissMascotRewardNotice,
   } = useApp();
@@ -35,6 +40,7 @@ export default function ProfileScreen({ navigation }) {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [accountActionError, setAccountActionError] = useState('');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
   const studiedTime = user.studiedSeconds >= 60
     ? `${Math.floor(user.studiedSeconds / 60)} min ${user.studiedSeconds % 60} s`
     : `${user.studiedSeconds || 0} s`;
@@ -71,24 +77,29 @@ export default function ProfileScreen({ navigation }) {
     }
   };
 
-  const handleResetProgress = () => {
-    Alert.alert('Reiniciar progreso', 'Se borrarán tus sesiones y estadísticas de práctica. Tu perfil, días aprendidos y accesorios de la mascota se conservarán.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Reiniciar',
-        style: 'destructive',
-        onPress: async () => {
-          setAccountActionError('');
-          try {
-            await resetUserProgress();
-          } catch (error) {
-            console.error('No se pudo reiniciar el progreso.', error);
-            setAccountActionError('No pudimos reiniciar el progreso. Inténtalo de nuevo.');
-          }
-        },
-      },
-    ]);
+  // Acciones que piden confirmación; el diálogo muestra su propio progreso y error.
+  const confirmations = {
+    resetProgress: {
+      title: 'Reiniciar progreso',
+      message: 'Se borrarán tus sesiones, XP, palabras y avance en lecturas y teoría. Se conservan tu perfil, tus ajustes, los días aprendidos y los accesorios del osito. No se puede deshacer.',
+      confirmLabel: 'Reiniciar progreso',
+      onConfirm: () => resetUserProgress(),
+    },
+    resetPreferences: {
+      title: 'Restablecer ajustes',
+      message: 'Los ajustes de experiencia (tiempo por sesión, animaciones y respuesta háptica) vuelven a sus valores iniciales. Tu progreso, tu meta diaria y tu cuenta no cambian.',
+      confirmLabel: 'Restablecer ajustes',
+      onConfirm: () => editProfile({ preferences: DEFAULT_PREFERENCES }),
+    },
+    deleteAccount: {
+      title: 'Eliminar cuenta',
+      message: `Se eliminarán definitivamente la cuenta ${user.email || ''} y todo su progreso${isRemoteApiConfigured ? ', en el servidor y en este dispositivo' : ' de este dispositivo'}. No se puede deshacer. Escribe tu contraseña para confirmar.`,
+      confirmLabel: 'Eliminar mi cuenta',
+      requirePassword: true,
+      onConfirm: (password) => deleteUserAccount(password),
+    },
   };
+  const activeConfirmation = confirmations[confirmation];
 
   // Cada control muestra su propio estado de guardado y error; aquí solo se delega el cambio.
   const handleGoalChange = (dailyGoal) => editProfile({ dailyGoal });
@@ -159,17 +170,30 @@ export default function ProfileScreen({ navigation }) {
           <SettingsRow iconName="person-outline" title="Editar nombre" onPress={() => { setName(user.name); setIsEditing(true); }} />
           <SettingsRow
             iconName="refresh-outline"
-            title={isRemoteApiConfigured ? 'Reiniciar progreso' : 'Reiniciar progreso local'}
-            onPress={handleResetProgress}
+            title="Reiniciar progreso"
+            onPress={() => setConfirmation('resetProgress')}
           />
+          <SettingsRow iconName="options-outline" title="Restablecer ajustes" onPress={() => setConfirmation('resetPreferences')} />
           <SettingsRow
             iconName="log-out-outline"
             title={isLoggingOut ? 'Cerrando sesión...' : 'Cerrar sesión'}
             danger
             onPress={isLoggingOut ? undefined : handleLogout}
           />
+          <SettingsRow iconName="trash-outline" title="Eliminar cuenta" danger onPress={() => setConfirmation('deleteAccount')} />
         </SettingsSection>
+        <Text style={styles.dataNote}>
+          {isRemoteApiConfigured
+            ? 'Tu cuenta y tu progreso se guardan en el servidor de Sprache. Cerrar sesión solo los quita de este dispositivo; eliminar la cuenta los borra de forma definitiva.'
+            : 'Modo demo: tu cuenta y tu progreso se guardan solo en este dispositivo.'}
+        </Text>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={Boolean(activeConfirmation)}
+        onClose={() => setConfirmation(null)}
+        {...activeConfirmation}
+      />
 
       <Modal
         visible={isEditing}
@@ -218,5 +242,6 @@ const styles = StyleSheet.create({
   sessionTime: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   settingHint: { color: colors.muted, fontSize: typography.caption, marginTop: -spacing.sm, marginBottom: spacing.sm },
   successText: { color: colors.success, fontSize: typography.small, marginBottom: spacing.md, textAlign: 'center' },
+  dataNote: { color: colors.muted, fontSize: typography.caption, lineHeight: 18, textAlign: 'center', marginTop: spacing.md, marginBottom: spacing.xl },
   accountActionError: { color: colors.red, fontSize: typography.small, lineHeight: 20, marginVertical: spacing.md, textAlign: 'center' },
 });

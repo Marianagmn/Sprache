@@ -1,5 +1,9 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
+# entorno local (URL de la API de cada máquina)
+.env
+.env.local
+
 # dependencies
 node_modules/
 

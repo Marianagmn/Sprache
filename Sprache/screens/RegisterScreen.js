@@ -111,11 +111,9 @@ export default function RegisterScreen({ navigation }) {
           setLoading(true);
           try {
             const result = await api.post('/placement/evaluate', {
-              answers: {
-                p1: assessmentAnswers[0],
-                p2: assessmentAnswers[1],
-                p3: assessmentAnswers[2],
-              },
+              answers: Object.fromEntries(
+                PLACEMENT_QUESTIONS.map((question, index) => [question.id, assessmentAnswers[index] ?? null]),
+              ),
             });
             setPlacementAssessment({
               recommendedLevel: result.recommendedLevel,

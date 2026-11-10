@@ -48,7 +48,7 @@ export default function LoginScreen({ navigation }) {
           <Ionicons accessible={false} name="information-circle-outline" size={18} color={colors.black} style={styles.noticeIcon} />
           <Text style={styles.localNotice}>
             {isRemoteApiConfigured
-              ? 'Inicia sesión con tu cuenta remota. Necesitarás conexión para sincronizar tu progreso.'
+              ? 'Tu progreso se guarda en tu cuenta de Sprache. Necesitas conexión para iniciar sesión.'
               : 'Esta demo guarda tu cuenta y progreso solo en este dispositivo.'}
           </Text>
         </View>
