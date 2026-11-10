@@ -10,15 +10,15 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:8082',
+    baseURL: 'http://localhost:8084',
     browserName: 'chromium',
     headless: true,
     viewport: { width: 1280, height: 900 },
   },
   webServer: process.env.E2E_EXTERNAL_SERVER ? undefined : {
-    command: `${projectDirectory}/node_modules/.bin/expo start --web --host localhost --port 8082`,
+    command: `${projectDirectory}/node_modules/.bin/expo start --web --host localhost --port 8084`,
     cwd: projectDirectory,
-    url: 'http://localhost:8082',
+    url: 'http://localhost:8084',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {

@@ -91,7 +91,7 @@ export default function LessonScreen({ navigation, route }) {
   const exitSaveInProgress = useRef(false);
   const allowNextRemoval = useRef(false);
   const completionId = useRef(resumedProgress?.completionId || `${Date.now()}-${Math.random().toString(36).slice(2, 15)}`);
-  const completionPayload = useRef(null);
+  const completionPayload = useRef(resumedProgress?.completionPayload || null);
   const elapsedActiveMs = useRef(resumedProgress?.elapsedActiveMs || 0);
   const activeSinceMs = useRef(Date.now());
 
@@ -298,6 +298,10 @@ export default function LessonScreen({ navigation, route }) {
           };
         }
         const completion = completionPayload.current;
+        await saveLessonProgress({
+          ...lessonProgressRef.current,
+          completionPayload: completion,
+        });
         const previousSessions = user.sessions || [];
         const updatedUser = await completeActivity(completion);
         const previousExperience = getExperience(previousSessions);

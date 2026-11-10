@@ -7,17 +7,17 @@ test('registro, pestañas, rutas de aprendizaje, reanudación tras reinicio y lo
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await page.getByLabel('Nombre').fill('E2E Learner');
   await page.getByLabel('Correo electrónico').fill(`e2e-${Date.now()}@example.com`);
-  await page.getByLabel('Contraseña').fill('lernen123');
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill('lernen123');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Empezar desde lo básico sin evaluación' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: '5 min. Una práctica breve' }).click();
+  await page.getByRole('radio', { name: '5 min. Una práctica breve' }).click();
   await page.getByRole('button', { name: 'Crear perfil' }).click();
 
   await expect(page.getByText(/Hola, E2E Learner/)).toBeVisible();
   await expect(page.getByRole('tab', { name: /Inicio/ })).toBeVisible();
 
-  await page.getByRole('tab', { name: /Actividades/ }).click();
+  await page.getByRole('tab', { name: 'Explorar actividades' }).click();
   await expect(page.getByText('Elige un nivel y explora las lecciones por tema.')).toBeVisible();
   await page.getByRole('tab', { name: /Progreso/ }).click();
   await expect(page.getByText('Tu Progreso')).toBeVisible();
@@ -31,15 +31,15 @@ test('registro, pestañas, rutas de aprendizaje, reanudación tras reinicio y lo
   await page.getByRole('button', { name: 'Volver a la pantalla anterior' }).click();
   await expect(page.getByText(/Hola, E2E Learner/)).toBeVisible();
 
-  await page.getByRole('button', { name: /Duración:.*Nivel:/ }).first().click();
-  await expect(page.getByText(/Pregunta 1 de/)).toBeVisible();
+  await page.getByRole('button', { name: /Vocabulario básico/ }).first().click();
+  await expect(page.getByText(/Pregunta 1 de/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar lección' }).click();
   await expect(page.getByText('Retoma tu lección')).toBeVisible();
 
   await page.reload();
   await expect(page.getByText('Retoma tu lección')).toBeVisible();
-  await page.getByRole('button').first().click();
-  await expect(page.getByText(/Pregunta 1 de/)).toBeVisible();
+  await page.getByRole('button', { name: /Vocabulario básico/ }).first().click();
+  await expect(page.getByText(/Pregunta 1 de/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar lección' }).click();
 
   await page.getByRole('tab', { name: /Perfil/ }).click();

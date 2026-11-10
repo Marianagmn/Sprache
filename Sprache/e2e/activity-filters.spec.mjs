@@ -5,12 +5,12 @@ async function createLocalAccount(page) {
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await page.getByLabel('Nombre').fill('Filter Tester');
   await page.getByLabel('Correo electrónico').fill(`filters-${Date.now()}@example.com`);
-  await page.getByLabel('Contraseña').fill('lernen123');
+  await page.getByRole('textbox', { name: 'Contraseña' }).fill('lernen123');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Empezar desde lo básico sin evaluación' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Crear perfil' }).click();
-  await page.getByRole('tab', { name: /Actividades/ }).click();
+  await page.getByRole('tab', { name: 'Explorar actividades' }).click();
 }
 
 test('combina nivel y categoría, muestra vacío y permite cambiar nivel', async ({ page }) => {
@@ -30,5 +30,5 @@ test('combina nivel y categoría, muestra vacío y permite cambiar nivel', async
 
   await page.getByRole('radio', { name: 'Filtrar por categoría: Todas' }).click();
   await expect(page.getByRole('button', { name: /Lectura: La ciudad/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Lectura:.*B2/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Nivel: B2/ }).first()).toBeVisible();
 });

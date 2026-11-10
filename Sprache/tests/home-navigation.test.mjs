@@ -41,6 +41,8 @@ test('Home retoma el mismo conjunto de preguntas de un repaso guardado', () => {
     activityId: 'spaced-review',
     questionIndex: 0,
     reviewLesson: savedReview,
+    completionId: 'stable-completion-id',
+    completionPayload: { answers: [{ 0: 'Antwort' }], durationSeconds: 42 },
   };
   const practice = getHomePracticeState({
     sessions: [],
@@ -51,4 +53,9 @@ test('Home retoma el mismo conjunto de preguntas de un repaso guardado', () => {
   assert.equal(practice.lesson, savedReview);
   assert.equal(practice.navigationParams.reviewLesson, savedReview);
   assert.equal(practice.navigationParams.resumeProgress, resumeProgress);
+  assert.equal(practice.navigationParams.resumeProgress.completionId, 'stable-completion-id');
+  assert.deepEqual(practice.navigationParams.resumeProgress.completionPayload, {
+    answers: [{ 0: 'Antwort' }],
+    durationSeconds: 42,
+  });
 });
