@@ -129,4 +129,36 @@ class AnswerNormalizationTest {
         assertEquals(1, targets(listOf(session(13, "spaced-review")))["review-words"])
         assertEquals(listOf("a1", "b1", "a2", "a3"), interleaveByCategory(listOf("a1", "a2", "b1", "a3")) { it.take(1) })
     }
+
+    @Test
+    fun `derived statistics stay fast with three years of history`() {
+        // Referencia: 2.200 sesiones (dos al día durante tres años). Se recalcula en cada lectura del usuario.
+        val start = java.time.Instant.parse("2026-10-15T12:00:00Z")
+        val user = buildJsonObject {
+            put("email", JsonPrimitive("carga@example.com"))
+            put("schemaVersion", JsonPrimitive(USER_SCHEMA_VERSION))
+            put("dailyGoalMinutes", JsonPrimitive(10))
+            put("timezone", JsonPrimitive("America/Bogota"))
+            put("sessions", JsonArray((0 until 2200).map { index ->
+                buildJsonObject {
+                    put("activityId", JsonPrimitive("vocabulary"))
+                    put("completedAt", JsonPrimitive(start.minusSeconds(index / 2 * 86_400L + index % 2 * 3_600L).toString()))
+                    put("durationSeconds", JsonPrimitive(300 + index % 7 * 60))
+                    put("correctAnswers", JsonPrimitive(index % 4))
+                    put("totalQuestions", JsonPrimitive(3))
+                    put("learnedWords", JsonArray(listOf(buildJsonObject { put("term", JsonPrimitive("Wort${index % 600}")) })))
+                }
+            }))
+        }
+        repeat(5) { withDerivedStats(user, start) } // calentamiento de la JVM
+        val times = (1..9).map {
+            val begin = System.nanoTime()
+            withDerivedStats(user, start)
+            (System.nanoTime() - begin) / 1_000_000.0
+        }.sorted()
+        val derived = withDerivedStats(user, start)
+        assertEquals(2200, derived.intOrNull("totalSessions"))
+        assertEquals(1100, derived.intOrNull("streak"))
+        assertTrue(times[4] < 150.0, "Mediana: ${times[4]} ms (límite 150 ms)")
+    }
 }

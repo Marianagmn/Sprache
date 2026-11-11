@@ -16,7 +16,7 @@ import { chatWithAiTutor, generateAiExercise } from '../services/aiService';
 import GermanAudioButton from '../components/learning/GermanAudioButton';
 import ExerciseRenderer from '../components/learning/ExerciseRenderer';
 import { isQuestionAnswerCorrect } from '../services/lessonProgressService';
-import { colors, elevation, radii, spacing, typography } from '../theme';
+import { colors, elevation, radii, typography } from '../theme';
 
 export default function AiTutorScreen({ navigation }) {
   const { user } = useApp();
@@ -346,8 +346,8 @@ const styles = StyleSheet.create({
   exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   exerciseTitle: { fontSize: typography.title, fontWeight: typography.bold, color: colors.black },
   resultBox: { padding: 12, borderRadius: radii.md, marginTop: 12 },
-  resultCorrect: { backgroundColor: '#e8f5e9' },
-  resultIncorrect: { backgroundColor: '#ffebee' },
+  resultCorrect: { backgroundColor: colors.successSoft },
+  resultIncorrect: { backgroundColor: colors.redSoft },
   resultText: { fontSize: typography.body, fontWeight: typography.bold, color: colors.black },
   resultExplanation: { fontSize: typography.small, color: colors.text, marginTop: 4 },
   newExerciseBtn: {

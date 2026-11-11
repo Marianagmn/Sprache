@@ -11,6 +11,9 @@ let apiToken = null;
 /** true salvo en la demo local (`EXPO_PUBLIC_DATA_MODE=local`): los datos viven en la base de datos del servidor. */
 export const isRemoteApiConfigured = apiConfig.mode === 'remote';
 
+/** Error de configuración que impide usar la app (p. ej. demo local o HTTP en producción); null si todo está bien. */
+export const apiConfigurationError = apiConfig.error;
+
 /** Errores de transporte (sin conexión, servidor caído, tiempo agotado), distintos de una respuesta HTTP de error. */
 export function isNetworkError(error) {
   return Boolean(error) && error.status === undefined;

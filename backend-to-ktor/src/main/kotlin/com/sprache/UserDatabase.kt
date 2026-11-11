@@ -13,6 +13,19 @@ class UserDatabase(
 ) : UserRepository {
     private val lock = Any()
 
+    override val name = "h2"
+
+    /** Todas las cuentas guardadas; solo se usa para migrarlas a otro almacén. */
+    fun allRecords(): List<UserRecord> = synchronized(lock) {
+        connection().use { connection ->
+            connection.prepareStatement("SELECT email FROM users ORDER BY email").use { statement ->
+                statement.executeQuery().use { result ->
+                    generateSequence { if (result.next()) result.getString("email") else null }.toList()
+                }
+            }.mapNotNull { email -> connection.readUser(email) }
+        }
+    }
+
     override fun initialize() {
         DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
             connection.createStatement().use { statement ->

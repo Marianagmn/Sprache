@@ -20,6 +20,9 @@ import MainTabs from './components/navigation/MainTabs';
 import ReadingScreen from './screens/ReadingScreen';
 import TheoryScreen from './screens/TheoryScreen';
 import PronunciationScreen from './screens/PronunciationScreen';
+import PrivacyScreen from './screens/PrivacyScreen';
+import EmptyState from './components/common/EmptyState';
+import { apiConfigurationError } from './services/apiService';
 import AiTutorScreen from './screens/AiTutorScreen';
 
 const Stack = createNativeStackNavigator();
@@ -76,6 +79,7 @@ function Navigation({ user, isLoading }) {
             <Stack.Screen name="Lecturas" component={ReadingScreen} />
             <Stack.Screen name="Teoría" component={TheoryScreen} />
             <Stack.Screen name="Pronunciación" component={PronunciationScreen} />
+            <Stack.Screen name="Privacidad" component={PrivacyScreen} />
             <Stack.Screen name="AiTutor" component={AiTutorScreen} />
           </Stack.Group>
         ) : (
@@ -83,6 +87,7 @@ function Navigation({ user, isLoading }) {
             <Stack.Screen name="Start" component={StartScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Privacidad" component={PrivacyScreen} />
           </Stack.Group>
         )}
       </Stack.Navigator>
@@ -91,6 +96,17 @@ function Navigation({ user, isLoading }) {
 }
 
 export default function App() {
+  // Configuración insegura (demo local o API sin HTTPS en una versión publicada): la app no arranca.
+  if (apiConfigurationError) {
+    return (
+      <SafeAreaProvider>
+        <View style={styles.loading}>
+          <EmptyState title="Sprache no está bien configurada" message={apiConfigurationError} />
+        </View>
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <AppProvider>

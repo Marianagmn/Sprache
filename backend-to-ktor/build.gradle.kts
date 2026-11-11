@@ -2,6 +2,7 @@ plugins {
     kotlin("jvm") version "2.4.20"
     kotlin("plugin.serialization") version "2.4.20"
     application
+    jacoco
 }
 
 group = "com.sprache"
@@ -50,10 +51,36 @@ sourceSets {
 
 tasks.test {
     useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
 }
+
+// Cobertura: informe en build/reports/jacoco y mínimo exigido en `./gradlew check`.
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports { xml.required.set(true) }
+}
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.jacocoTestReport)
+    classDirectories.setFrom(files(classDirectories.files.map {
+        // Firestore solo se puede ejercitar con el emulador o un proyecto real; se excluye del mínimo.
+        fileTree(it) { exclude("com/sprache/FirestoreUserRepository*") }
+    }))
+    violationRules {
+        rule { limit { counter = "LINE"; minimum = "0.80".toBigDecimal() } }
+    }
+}
+tasks.check { dependsOn(tasks.jacocoTestCoverageVerification) }
 
 tasks.named<JavaExec>("run") {
     // La base H2 local vive en backend-to-ktor/data sin importar desde dónde se lance Gradle.
     workingDir = projectDir
     standardInput = System.`in`
+}
+
+tasks.register<JavaExec>("migrateToFirestore") {
+    group = "application"
+    description = "Copia las cuentas de la base H2 local a Firestore (requiere FIREBASE_PROJECT_ID y credenciales)"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.sprache.MigrateUsersKt")
+    workingDir = projectDir
 }

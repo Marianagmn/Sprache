@@ -295,7 +295,7 @@ test('un repaso de palabras falladas se corrige en el servidor tal como se mostr
   await signIn(page, email);
   // El orden de repaso es un ajuste guardado en el servidor.
   await page.getByRole('tab', { name: /Perfil/ }).click();
-  const mixSwitch = page.getByRole('switch', { name: 'Mezclar temas en los repasos' }).first();
+  const mixSwitch = page.locator('input[aria-label="Mezclar temas en los repasos"]');
   await expect(mixSwitch).toBeChecked();
   await mixSwitch.click();
   await expect.poll(async () => (await (await request.get(`${API}/auth/me`, auth)).json()).user.preferences.reviewOrder).toBe('priority');

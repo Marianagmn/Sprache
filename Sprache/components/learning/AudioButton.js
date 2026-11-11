@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   retryText: { color: colors.black, fontSize: typography.small, fontWeight: typography.semibold },
   container: { alignSelf: 'stretch', marginBottom: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  choice: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginRight: spacing.sm, marginBottom: spacing.sm },
+  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginRight: spacing.sm, marginBottom: spacing.sm },
   selectedChoice: { backgroundColor: colors.goldSoft, borderColor: colors.gold },
   choiceLabel: { color: colors.muted, fontSize: typography.small },
   selectedLabel: { color: colors.black, fontWeight: typography.semibold },
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   controls: { flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.md },
   controlGroup: { marginRight: spacing.xl, marginBottom: spacing.sm },
   controlLabel: { color: colors.muted, fontSize: typography.caption, marginBottom: spacing.xs },
-  smallChoice: { minHeight: 36, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginRight: spacing.xs },
+  smallChoice: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginRight: spacing.xs },
   smallChoiceLabel: { color: colors.muted, fontSize: typography.caption },
   error: { color: colors.redText, fontSize: typography.small, marginTop: spacing.xs },
 });

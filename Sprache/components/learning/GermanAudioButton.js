@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   unavailableBox: { alignItems: 'flex-start', marginVertical: spacing.sm },
   retry: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
   button: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderRadius: radii.pill, backgroundColor: colors.goldSoft },
-  compact: { minWidth: 36, minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  compact: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
   label: { color: colors.black, fontSize: typography.small, fontWeight: typography.bold, marginLeft: spacing.xs },
   unavailable: { color: colors.muted, fontSize: typography.caption, lineHeight: 18, marginVertical: spacing.xs },
   error: { color: colors.redText, fontSize: typography.caption, marginTop: spacing.xs },

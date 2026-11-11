@@ -13,6 +13,13 @@ export const colors = {
   redSoft: '#FEE2E2',
   success: '#166534',
   successSoft: '#DCFCE7',
+  // Insignias de nivel: siempre con texto negro encima.
+  levelA1: '#4CAF50',
+  levelA2: '#8BC34A',
+  levelB1: '#FF9800',
+  levelB2: '#FF7043',
+  mascotGreen: '#1F6F5C',
+  mascotGreenDark: '#17503F',
 };
 
 export const spacing = {

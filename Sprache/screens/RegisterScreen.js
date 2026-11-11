@@ -378,6 +378,16 @@ export default function RegisterScreen({ navigation }) {
             style={[styles.primaryButton, stepIndex === 0 && styles.fullWidthButton]}
           />
         </View>
+        <TouchableOpacity
+          style={{ minHeight: 44, justifyContent: 'center', marginTop: spacing.sm }}
+          onPress={() => navigation.navigate('Privacidad')}
+          accessibilityRole="link"
+          accessibilityLabel="Ver qué datos guarda Sprache y para qué"
+        >
+          <Text style={{ color: colors.muted, fontSize: typography.caption, textAlign: 'center', textDecorationLine: 'underline' }}>
+            Qué datos guardamos y para qué
+          </Text>
+        </TouchableOpacity>
       </View>
       </ScrollView>
       </KeyboardAvoidingView>

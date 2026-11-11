@@ -19,6 +19,9 @@ data class IdempotentUserMutation(
 
 /** Persistence model boundary. Controllers/services depend on this contract, never on a database SDK. */
 interface UserRepository : AutoCloseable {
+    /** Nombre del almacén ("h2", "firestore"…), visible en `/api/health` y en el log de arranque. */
+    val name: String get() = "memory"
+
     fun initialize()
     fun findByEmail(email: String): UserRecord?
     fun create(email: String, passwordHash: String, user: JsonObject)

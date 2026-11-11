@@ -1,71 +1,42 @@
-# Sprache - Proyecto de Aprendizaje de Alemán
+# Sprache
 
-Proyecto para aprender alemán desde el nivel A1 hasta B2, con arquitectura desacoplada entre **Frontend (React Native / Expo)** y **Backend (Ktor con Kotlin)**.
+App para aprender alemán de A1 a B2 con lecciones cortas, repasos espaciados, retos y una mascota. Dos piezas: la **app** (Expo / React Native, en `Sprache/`) y la **API** (Kotlin / Ktor, en `backend-to-ktor/`), que guarda cuentas y progreso en Cloud Firestore o H2.
 
----
+## Arrancar en local
 
-## 📁 Estructura del Repositorio
+Necesitas Node 24 y un JDK 17 o superior (Gradle descarga solo el JDK 21 con el que se compila).
 
-```
-Sprache/
-├── Sprache/                  # Frontend en React Native / Expo
-│   ├── assets/              # Iconos, fuentes y recursos estáticos
-│   ├── components/          # Componentes visuales organizados por dominio
-│   ├── context/             # Estado global de React (AppContext, MotionPreferences)
-│   ├── data/                # Datos y semillas locales para pruebas offline del frontend
-│   │   ├── Activities.js    # Catálogo de actividades
-│   │   ├── lessons.js       # Lecciones de vocabulario, gramática y retos
-│   │   ├── readingLessons.js# Lecturas graduadas por nivel
-│   │   ├── theoryModules.js # Módulos de gramática y teoría
-│   │   └── user.js          # Estructura del usuario inicial
-│   ├── screens/             # Pantallas de la aplicación (Home, Lesson, Reading, etc.)
-│   ├── services/            # Capa de servicios (datos locales + cliente HTTP apiService)
-│   ├── tests/               # Suite de tests unitarios (100% pasando)
-│   ├── App.js               # Entry point de React Native
-│   ├── theme.js             # Sistema de diseño, colores y tipografía
-│   └── README.md            # Documentación técnica del frontend
-│
-└── backend-to-ktor/         # Backend REST en Kotlin/Ktor con persistencia H2
-    ├── api-specification.md # Especificación completa de rutas, endpoints y contratos REST
-    ├── data/                # Semillas de base de datos en JSON
-    │   └── json/            # Archivos JSON listos para importar con kotlinx.serialization
-    ├── src/                 # Código fuente Kotlin (Application.kt, UserDatabase.kt, etc.)
-    └── README.md            # Documentación del backend
-```
+1. API — en `backend-to-ktor/`:
 
----
-
-## 🚀 Frontend: Ejecución y Pruebas Locales
-
-El frontend está completamente limpio y desacoplado, configurado para funcionar **autónomamente con datos locales y almacenamiento en dispositivo (`AsyncStorage`)** sin necesidad de levantar el servidor Ktor.
-
-### 1. Iniciar la aplicación
-```bash
-cd Sprache
-npm install
-npm start
-```
-
-Para probar en un entorno específico:
-```bash
-npm run web      # Navegador web
-npm run android  # Emulador o dispositivo Android
-npm run ios      # Simulador o dispositivo iOS
-```
-
-### 2. Ejecutar los tests
-```bash
-npm test
-```
-*La suite completa contiene 35 tests de flujos críticos, cálculos de progreso, sistema de diseño y accesibilidad WCAG.*
-
----
-
-## 🔌 Conexión con el Backend Ktor
-
-Cuando el backend en Ktor esté desarrollado y en ejecución (por ejemplo en `http://localhost:8080`):
-1. Configura la variable de entorno en `Sprache/`:
    ```bash
-   export EXPO_PUBLIC_API_URL=http://localhost:8080
+   ./gradlew run
    ```
-2. El cliente `Sprache/services/apiService.js` enrutará las peticiones HTTP directamente a tu backend en Ktor según los contratos de `backend-to-ktor/api-specification.md`.
+
+   Queda en `http://localhost:8080` sin configurar nada (base H2 local). En IntelliJ: abre la carpeta `backend-to-ktor` y ejecuta **Sprache API**. Para Firestore y el resto de variables, ver [backend-to-ktor/README.md](backend-to-ktor/README.md).
+
+2. App — en `Sprache/`:
+
+   ```bash
+   npm install
+   ```
+
+   ```bash
+   npm run web
+   ```
+
+   Usa la API de `http://localhost:8080/api`. Para un emulador Android, un teléfono u otra dirección, copia `.env.example` como `.env`. `npm run android` y `npm run ios` abren la app en emulador o dispositivo.
+
+## Pruebas
+
+En `Sprache/`: `npm test` (lógica), `npm run test:coverage`, `npm run test:e2e` (web, demo sin servidor) y `npm run test:e2e:remote` (app contra la API real). En `backend-to-ktor/`: `./gradlew check`. Todo ello corre también en cada push (`.github/workflows/ci.yml`).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [ARQUITECTURA.md](ARQUITECTURA.md) | Capas, fuentes de verdad, definición de cada cifra, entornos, calidad |
+| [OFFLINE_POLICY.md](OFFLINE_POLICY.md) | Dónde vive cada dato, sin conexión, varios dispositivos |
+| [PRIVACIDAD.md](PRIVACIDAD.md) | Qué datos personales se guardan y cómo controlarlos |
+| [backend-to-ktor/api-specification.md](backend-to-ktor/api-specification.md) | Contrato de la API |
+| [Sprache/DESIGN_SYSTEM.md](Sprache/DESIGN_SYSTEM.md) | Sistema de diseño y tono |
+| [AUDITORIA_REQUISITOS.md](AUDITORIA_REQUISITOS.md) | Requisitos que siguen abiertos |

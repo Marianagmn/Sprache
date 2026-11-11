@@ -8,6 +8,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.ContentTransformationException
@@ -46,8 +47,21 @@ class ApiException(val statusCode: HttpStatusCode, val code: String, override va
  */
 fun main(args: Array<String>) = io.ktor.server.netty.EngineMain.main(args)
 
+/** `SPRACHE_ENV=production` activa las comprobaciones de despliegue (secretos, CORS y HTTPS obligatorios). */
+internal fun isProduction(): Boolean = setting("SPRACHE_ENV").equals("production", ignoreCase = true)
+
+/** Variables de `backend-to-ktor/.env` (ignorado por git), para configurar el servidor al lanzarlo desde IntelliJ. */
+private val dotEnv: Map<String, String> by lazy {
+    val file = File(".env")
+    if (!file.isFile) emptyMap() else file.readLines()
+        .map(String::trim)
+        .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains('=') }
+        .associate { line -> line.substringBefore('=').trim() to line.substringAfter('=').trim().removeSurrounding("\"") }
+}
+
+/** Orden de prioridad: propiedad de la JVM, variable de entorno, archivo `.env`. */
 internal fun setting(name: String): String? =
-    (System.getProperty(name) ?: System.getenv(name))?.takeIf(String::isNotBlank)
+    (System.getProperty(name) ?: System.getenv(name) ?: dotEnv[name])?.takeIf(String::isNotBlank)
 
 /** Emite y verifica los JWT de sesión con una única clave para toda la aplicación. */
 class TokenService(secret: String, private val issuer: String, private val ttlSeconds: Long) {
@@ -115,6 +129,11 @@ fun Application.module() {
     val log = environment.log
     val database = createUserRepository(log)
     database.initialize()
+    if (database.name == "firestore") {
+        log.info("Base de datos: Cloud Firestore.")
+    } else {
+        log.warn("Base de datos: {} LOCAL de este equipo. Para usar Firebase define FIREBASE_PROJECT_ID (ver README).", database.name)
+    }
     val tokens = TokenService(
         secret = resolveJwtSecret(log),
         issuer = setting("JWT_ISSUER") ?: "sprache-api",
@@ -137,7 +156,7 @@ fun Application.module() {
         // Sin CORS_ORIGINS solo se permite Expo web en esta misma máquina (desarrollo).
         val origins = setting("CORS_ORIGINS")?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)
             ?: DEV_WEB_ORIGINS
-        origins.forEach { allowHost(it, schemes = listOf("http", "https")) }
+        origins.forEach { allowHost(it, schemes = if (isProduction()) listOf("https") else listOf("http", "https")) }
         allowHeader(HttpHeaders.Authorization)
         allowHeader(HttpHeaders.ContentType)
         allowHeader(HttpHeaders.Accept)
@@ -148,6 +167,26 @@ fun Application.module() {
         allowMethod(HttpMethod.Delete)
         allowMethod(HttpMethod.Options)
     }
+    val production = isProduction()
+    if (production) {
+        // En producción nada se deja al valor de desarrollo: orígenes web explícitos y solo HTTPS.
+        checkNotNull(setting("CORS_ORIGINS")) { "CORS_ORIGINS must be configured when SPRACHE_ENV=production." }
+    }
+    install(createApplicationPlugin("SecurityHeaders") {
+        onCall { call ->
+            call.response.headers.append("X-Content-Type-Options", "nosniff")
+            call.response.headers.append("Referrer-Policy", "no-referrer")
+            if (call.request.path().startsWith("/api")) call.response.headers.append("Cache-Control", "no-store")
+            if (production) {
+                call.response.headers.append("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+                // El TLS lo termina el proxy o la plataforma; aquí se rechaza lo que llegó sin cifrar.
+                val forwardedProto = call.request.header("X-Forwarded-Proto")?.substringBefore(',')?.trim()
+                if (!forwardedProto.equals("https", ignoreCase = true) && call.request.path() != "/api/health") {
+                    call.respond(HttpStatusCode.Forbidden, errorBody("HTTPS_REQUIRED", "Esta API solo acepta conexiones HTTPS."))
+                }
+            }
+        }
+    })
     install(StatusPages) {
         exception<ApiException> { call, cause ->
             call.respond(cause.statusCode, errorBody(cause.code, cause.message))
@@ -180,7 +219,11 @@ fun Application.module() {
         }
         route("/api") {
             get("/health") {
-                call.respond(buildJsonObject { put("status", JsonPrimitive("ok")) })
+                    call.respond(buildJsonObject {
+                    put("status", JsonPrimitive("ok"))
+                    // Permite comprobar de un vistazo dónde se están guardando las cuentas.
+                    put("database", JsonPrimitive(database.name))
+                })
             }
             authRoutes(database, tokens, accounts)
             catalogRoutes(content)
@@ -201,7 +244,9 @@ fun Application.module() {
 
 /** Composition root selects persistence once; controllers depend only on UserRepository. */
 internal fun createUserRepository(log: Logger): UserRepository {
-    val provider = setting("SPRACHE_DATABASE_PROVIDER")?.lowercase() ?: "h2"
+    // Con un proyecto de Firebase configurado se usa Firestore; sin él, la base H2 local de desarrollo.
+    val provider = setting("SPRACHE_DATABASE_PROVIDER")?.lowercase()
+        ?: if (setting("FIREBASE_PROJECT_ID") != null) "firestore" else "h2"
     return when (provider) {
         "h2" -> UserDatabase(
             setting("SPRACHE_DB_URL") ?: "jdbc:h2:file:./data/sprache;DB_CLOSE_ON_EXIT=FALSE",

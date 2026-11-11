@@ -3,6 +3,7 @@ package com.sprache
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.options
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -806,14 +807,139 @@ class ApiIntegrationTest {
         assertTrue(exObj["options"]!!.jsonArray.size >= 3)
     }
 
+    @Test
+    fun `production mode requires https explicit origins and a real secret`() {
+        fun withProperties(vararg pairs: Pair<String, String?>, block: () -> Unit) {
+            val previous = pairs.map { it.first to System.getProperty(it.first) }
+            pairs.forEach { (key, value) -> if (value == null) System.clearProperty(key) else System.setProperty(key, value) }
+            try { block() } finally {
+                previous.forEach { (key, value) -> if (value == null) System.clearProperty(key) else System.setProperty(key, value) }
+            }
+        }
+        withProperties("SPRACHE_ENV" to "production", "CORS_ORIGINS" to "app.sprache.example") {
+            withTestServer {
+                // Sin la marca de HTTPS del proxy, nada salvo la comprobación de salud responde.
+                val plain = client.post("/api/auth/login") { jsonBody("""{"email":"a@b.co","password":"SecurePass123"}""") }
+                assertEquals(HttpStatusCode.Forbidden, plain.status)
+                assertTrue(plain.bodyAsText().contains("HTTPS_REQUIRED"))
+                assertEquals(HttpStatusCode.Forbidden, client.get("/api/activities") { header("X-Forwarded-Proto", "http") }.status)
+                assertEquals(HttpStatusCode.OK, client.get("/api/health").status)
+
+                val secure = client.get("/api/activities?level=A1") { header("X-Forwarded-Proto", "https") }
+                assertEquals(HttpStatusCode.OK, secure.status)
+                assertTrue(secure.headers["Strict-Transport-Security"]!!.startsWith("max-age="))
+                assertEquals("nosniff", secure.headers["X-Content-Type-Options"])
+                assertEquals("no-store", secure.headers["Cache-Control"])
+
+                // Solo el origen configurado, y solo por https, puede llamar desde un navegador.
+                suspend fun preflight(origin: String) = client.options("/api/auth/login") {
+                    header("X-Forwarded-Proto", "https")
+                    header(HttpHeaders.Origin, origin)
+                    header(HttpHeaders.AccessControlRequestMethod, "POST")
+                }
+                assertEquals("https://app.sprache.example", preflight("https://app.sprache.example").headers[HttpHeaders.AccessControlAllowOrigin])
+                assertEquals(HttpStatusCode.Forbidden, preflight("http://app.sprache.example").status)
+                assertEquals(HttpStatusCode.Forbidden, preflight("http://localhost:8081").status)
+            }
+        }
+        // Falta CORS_ORIGINS o el secreto: el servidor no arranca en producción.
+        withProperties("SPRACHE_ENV" to "production", "CORS_ORIGINS" to null) {
+            assertTrue(runCatching { withTestServer { client.get("/api/health") } }.isFailure)
+        }
+        withProperties("SPRACHE_ENV" to "production", "CORS_ORIGINS" to "app.sprache.example") {
+            val secret = System.getProperty("JWT_SECRET")
+            assertTrue(runCatching { withTestServer(jwtSecret = null) { client.get("/api/health") } }.isFailure)
+            assertTrue(runCatching { withTestServer(jwtSecret = "corto") { client.get("/api/health") } }.isFailure)
+            assertEquals(secret, System.getProperty("JWT_SECRET"))
+        }
+    }
+
+    @Test
+    fun `failed writes leave no partial state and logs never contain secrets`() {
+        val logger = org.slf4j.LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME) as ch.qos.logback.classic.Logger
+        val captured = ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>().apply { start() }
+        logger.addAppender(captured)
+        val email = "rollback-${UUID.randomUUID()}@example.com"
+        val password = "Geheim-Passwort-4711"
+        var token = ""
+        try {
+            withTestServer {
+                val register = client.post("/api/auth/register") { jsonBody("""{"name":"Rollback","email":"$email","password":"$password"}""") }
+                token = Json.parseToJsonElement(register.bodyAsText()).jsonObject["token"]!!.jsonPrimitive.content
+                val authHeader = "Bearer $token"
+                suspend fun me() = Json.parseToJsonElement(
+                    client.get("/api/auth/me") { header(HttpHeaders.Authorization, authHeader) }.bodyAsText(),
+                ).jsonObject["user"]!!.jsonObject
+                val before = me()
+
+                // Una escritura rechazada a mitad (ajuste válido + ajuste inválido) no guarda nada.
+                assertEquals(HttpStatusCode.BadRequest, client.put("/api/auth/profile") {
+                    header(HttpHeaders.Authorization, authHeader)
+                    jsonBody("""{"name":"Cambiado","dailyGoalMinutes":20,"preferences":{"hapticsEnabled":true,"sessionMinutes":999}}""")
+                }.status)
+                // Una finalización inválida no consume su clave: el reintento corregido con la misma clave funciona.
+                suspend fun complete(body: String) = client.post("/api/lessons/vocabulary-basics/complete") {
+                    header(HttpHeaders.Authorization, authHeader)
+                    header("Idempotency-Key", "rollback-key")
+                    jsonBody(body)
+                }
+                assertEquals(HttpStatusCode.BadRequest, complete("""{"durationSeconds":10,"answers":["Haus"]}""").status)
+                assertEquals(before, me())
+                assertEquals(HttpStatusCode.OK, complete("""{"durationSeconds":10,"answers":["Haus","Libro","Morgen"]}""").status)
+                assertEquals(1, me()["sessions"]!!.jsonArray.size)
+
+                client.post("/api/auth/login") { jsonBody("""{"email":"$email","password":"otra-$password"}""") }
+                client.get("/api/auth/me") { header(HttpHeaders.Authorization, "Bearer $token-manipulado") }
+                client.post("/api/auth/login") { jsonBody("{json roto $password") }
+            }
+        } finally {
+            logger.detachAppender(captured)
+        }
+        val logs = captured.list.joinToString("\n") { event ->
+            event.formattedMessage + (event.throwableProxy?.let { " ${it.className}: ${it.message}" } ?: "")
+        }
+        assertTrue(logs.contains("/api/auth/login"), "Las peticiones sí quedan registradas.")
+        listOf(password, token, email, "\$2a\$").forEach { secret ->
+            assertTrue(secret.isNotEmpty() && !logs.contains(secret), "Los logs no deben contener datos sensibles: ${secret.take(6)}…")
+        }
+    }
+
+    @Test
+    fun `health reports the database in use and accounts migrate between stores intact`() {
+        withTestServer {
+            assertTrue(client.get("/api/health").bodyAsText().contains("\"database\":\"h2\""))
+        }
+        val source = UserDatabase("jdbc:h2:mem:migration-source-${UUID.randomUUID()};DB_CLOSE_DELAY=-1", "sa", "").apply { initialize() }
+        val target = UserDatabase("jdbc:h2:mem:migration-target-${UUID.randomUUID()};DB_CLOSE_DELAY=-1", "sa", "").apply { initialize() }
+        fun user(email: String, sessions: Int) = Json.parseToJsonElement(
+            """{"email":"$email","name":"Migrada","sessions":[${(1..sessions).joinToString(",") { """{"id":"s$it","completedAt":"2026-10-0${it}T12:00:00Z","durationSeconds":60}""" }}],"mascot":{"unlockedAccessoryIds":["scarf"]}}""",
+        ).jsonObject
+        source.create("ana@example.com", "hash-ana", user("ana@example.com", 3))
+        source.create("otto@example.com", "hash-otto", user("otto@example.com", 0))
+        target.create("otto@example.com", "hash-distinto", user("otto@example.com", 1))
+
+        val result = migrateUsers(source, target)
+        assertEquals(listOf("ana@example.com"), result.migrated)
+        assertEquals(listOf("otto@example.com"), result.alreadyPresent)
+        val ana = target.findByEmail("ana@example.com")!!
+        assertEquals("hash-ana", ana.passwordHash)
+        assertEquals(3, ana.user["sessions"]!!.jsonArray.size)
+        assertEquals(source.findByEmail("ana@example.com")!!.user, ana.user)
+        // Lo que ya estaba en el destino no se pisa, y repetir la migración no duplica nada.
+        assertEquals("hash-distinto", target.findByEmail("otto@example.com")!!.passwordHash)
+        assertEquals(emptyList(), migrateUsers(source, target).migrated)
+        assertEquals(2, target.allRecords().size)
+    }
+
     private fun withTestServer(
         databaseUrl: String = "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1",
+        jwtSecret: String? = "test-secret-with-more-than-thirty-two-characters",
         block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,
     ) {
         val previousUrl = System.getProperty("SPRACHE_DB_URL")
         val previousSecret = System.getProperty("JWT_SECRET")
         System.setProperty("SPRACHE_DB_URL", databaseUrl)
-        System.setProperty("JWT_SECRET", "test-secret-with-more-than-thirty-two-characters")
+        if (jwtSecret == null) System.clearProperty("JWT_SECRET") else System.setProperty("JWT_SECRET", jwtSecret)
         try {
             testApplication {
                 application { module() }

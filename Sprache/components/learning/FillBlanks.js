@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   text: { color: colors.black, fontSize: 18, lineHeight: 28 },
   blank: {
     minWidth: 80,
-    height: 36,
+    height: 44,
     paddingHorizontal: spacing.sm,
     marginHorizontal: spacing.xs,
     borderWidth: 2,

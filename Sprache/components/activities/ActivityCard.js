@@ -52,13 +52,13 @@ export default function ActivityCard({
 function getLevelColor(level) {
     switch (level) {
         case 'A1':
-            return { backgroundColor: '#4CAF50' };
+            return { backgroundColor: colors.levelA1 };
         case 'A2':
-            return { backgroundColor: '#8BC34A' };
+            return { backgroundColor: colors.levelA2 };
         case 'B1':
-            return { backgroundColor: '#FF9800' };
+            return { backgroundColor: colors.levelB1 };
         case 'B2':
-            return { backgroundColor: '#FF5722' };
+            return { backgroundColor: colors.levelB2 };
         default:
             return { backgroundColor: colors.gold };
     }
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     levelText: {
         fontSize: 11,
         fontWeight: 'bold',
-        color: 'white',
+        color: colors.black,
     },
     cardDesc: {
         fontSize: 14,

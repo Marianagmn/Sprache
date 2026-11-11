@@ -6,3 +6,9 @@ data/.dev-jwt-secret
 .idea/
 .kotlin/
 *.iml
+
+# Configuración y credenciales locales: nunca al repositorio
+.env
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json

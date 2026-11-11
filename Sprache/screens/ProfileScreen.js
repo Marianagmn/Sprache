@@ -213,6 +213,7 @@ export default function ProfileScreen({ navigation }) {
             danger
             onPress={isLoggingOut ? undefined : handleLogout}
           />
+          <SettingsRow iconName="shield-checkmark-outline" title="Privacidad y datos" onPress={() => navigation.navigate('Privacidad')} />
           <SettingsRow
             iconName="download-outline"
             title={isExporting ? 'Preparando tu copia...' : 'Descargar mis datos'}

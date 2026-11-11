@@ -18,7 +18,20 @@ class FirestoreUserRepository(
     private val firestore: Firestore,
     private val collectionName: String = "users",
 ) : UserRepository {
-    override fun initialize() = Unit
+    override val name = "firestore"
+
+    /** Comprueba al arrancar que hay credenciales y permisos: mejor fallar aquí que en el primer registro. */
+    override fun initialize() {
+        try {
+            firestore.collection(collectionName).limit(1).get().get()
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "No se pudo conectar con Firestore. Revisa FIREBASE_PROJECT_ID y las credenciales " +
+                    "(GOOGLE_APPLICATION_CREDENTIALS o FIRESTORE_EMULATOR_HOST).",
+                error,
+            )
+        }
+    }
 
     override fun findByEmail(email: String): UserRecord? {
         val snapshot = userDocument(email).get().get()

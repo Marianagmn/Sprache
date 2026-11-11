@@ -1,4 +1,5 @@
 import React from 'react';
+import { useWindowDimensions } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../../screens/HomeScreen';
@@ -10,6 +11,9 @@ import { colors } from '../../theme';
 const Tab = createBottomTabNavigator();
 
 export default function MainTabs() {
+  // Con la letra del sistema muy ampliada las etiquetas no caben: se muestran solo los iconos,
+  // que conservan su nombre accesible.
+  const { fontScale } = useWindowDimensions();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -27,6 +31,7 @@ export default function MainTabs() {
         tabBarActiveTintColor: colors.black,
         tabBarInactiveTintColor: colors.muted,
         headerShown: false,
+        tabBarShowLabel: fontScale <= 1.3,
         tabBarHideOnKeyboard: true,
         tabBarLabelStyle: { fontSize: 12, flexShrink: 1 },
         tabBarStyle: { minHeight: 60, paddingBottom: 5, paddingTop: 5, backgroundColor: colors.surface, borderTopColor: colors.border },

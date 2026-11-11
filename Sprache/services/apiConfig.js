@@ -12,7 +12,13 @@ const LOCAL_HOSTS = /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|\[::1\])(:\d+
 
 export function resolveApiConfig({ apiUrl, dataMode, production = false } = {}) {
   if (String(dataMode || '').trim().toLowerCase() === 'local') {
-    return { mode: 'local', baseUrl: '', error: null };
+    // La demo guarda cuentas y contraseñas (con hash) en el almacenamiento normal del dispositivo.
+    // Vale para pruebas; una versión publicada nunca debe guardar credenciales ahí.
+    return {
+      mode: 'local',
+      baseUrl: '',
+      error: production ? 'La demo local no está disponible en producción. Quita EXPO_PUBLIC_DATA_MODE=local.' : null,
+    };
   }
   const baseUrl = String(apiUrl || '').trim().replace(/\/+$/, '') || DEFAULT_API_URL;
   if (!/^https?:\/\//i.test(baseUrl)) {

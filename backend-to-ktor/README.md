@@ -34,12 +34,29 @@ EXPO_PUBLIC_API_URL=http://localhost:8080/api
 
 En un teléfono físico, reemplaza `localhost` por la dirección IP accesible de la máquina que ejecuta Ktor. Reinicia Expo después de modificar la variable.
 
+## Usar Firebase (Cloud Firestore)
+
+1. Copia `.env.example` como `.env` y pon `FIREBASE_PROJECT_ID=<id de tu proyecto>`.
+2. Da credenciales al servidor: variable de entorno `GOOGLE_APPLICATION_CREDENTIALS` con la ruta al JSON de la cuenta de servicio (guardado fuera del repositorio), o `gcloud auth application-default login`.
+3. Arranca el servidor. Si no puede conectar, se detiene con un mensaje claro. Comprueba el almacén en uso:
+
+   ```bash
+   curl http://localhost:8080/api/health
+   ```
+
+   Debe responder `"database":"firestore"`. Con `"database":"h2"` las cuentas se están guardando en este equipo.
+4. Para llevar a Firestore las cuentas que ya existan en la base H2 local (se puede repetir; no pisa las que ya estén):
+
+   ```bash
+   ./gradlew migrateToFirestore
+   ```
+
 ## Configuración
 
 | Variable | Predeterminado | Uso |
 |---|---|---|
 | `PORT` | `8080` | Puerto HTTP |
-| `SPRACHE_DATABASE_PROVIDER` | `h2` | Backend de persistencia: `h2` o `firestore` |
+| `SPRACHE_DATABASE_PROVIDER` | `firestore` si hay `FIREBASE_PROJECT_ID`; si no, `h2` | Fuerza el almacén: `h2` o `firestore` |
 | `SPRACHE_DB_URL` | `jdbc:h2:file:./data/sprache;DB_CLOSE_ON_EXIT=FALSE` | URL JDBC; H2 mantiene los datos en `backend-to-ktor/data/` al ejecutar desde el proyecto |
 | `SPRACHE_DB_USER` | `sa` | Usuario de la base |
 | `SPRACHE_DB_PASSWORD` | vacío | Contraseña de la base local |

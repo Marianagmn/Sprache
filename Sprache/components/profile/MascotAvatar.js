@@ -77,7 +77,7 @@ export default function MascotAvatar({ mascot = {}, mood = 'happy', size = 'larg
       <View style={[styles.part, { left: px(8), top: px(TOP + 8), width: px(144), height: px(156), borderRadius: px(78), backgroundColor: colors.goldSoft }]} />
 
       {worn.has('backpack') && (
-        <View style={box(22, 96, 116, 58, { backgroundColor: '#1F6F5C', borderRadius: px(18) })} />
+        <View style={box(22, 96, 116, 58, { backgroundColor: colors.mascotGreen, borderRadius: px(18) })} />
       )}
 
       {/* Orejas */}
@@ -101,8 +101,8 @@ export default function MascotAvatar({ mascot = {}, mood = 'happy', size = 'larg
       )}
       {worn.has('backpack') && (
         <>
-          <View style={box(46, 98, 8, 44, { backgroundColor: '#17503F', borderRadius: px(4) })} />
-          <View style={box(106, 98, 8, 44, { backgroundColor: '#17503F', borderRadius: px(4) })} />
+          <View style={box(46, 98, 8, 44, { backgroundColor: colors.mascotGreenDark, borderRadius: px(4) })} />
+          <View style={box(106, 98, 8, 44, { backgroundColor: colors.mascotGreenDark, borderRadius: px(4) })} />
         </>
       )}
 
