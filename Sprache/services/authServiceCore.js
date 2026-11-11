@@ -228,5 +228,41 @@ export function createAuthService({ storage, secureStore = storage, crypto, user
     await secureStore.deleteItemAsync(SESSION_KEY);
   }
 
-  return { register, login, restoreSession, updateStoredUser, logout, deleteAccount };
+  const resetTokens = new Map();
+
+  async function requestPasswordReset(email) {
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    const accounts = await readAccounts();
+    const account = accounts.find((savedAccount) => savedAccount.email === normalizedEmail);
+    if (!account) {
+      throw new Error('No existe una cuenta registrada con ese correo.');
+    }
+    const token = Math.random().toString(36).substring(2, 10).toUpperCase();
+    resetTokens.set(normalizedEmail, { token, expiresAt: Date.now() + 15 * 60 * 1000 });
+    return token;
+  }
+
+  async function resetPassword(email, token, newPassword) {
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    const entry = resetTokens.get(normalizedEmail);
+    if (!entry || entry.token !== (token || '').trim().toUpperCase() || Date.now() > entry.expiresAt) {
+      resetTokens.delete(normalizedEmail);
+      throw new Error('El código de recuperación es inválido o ha expirado.');
+    }
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error('La contraseña debe tener al menos 6 caracteres.');
+    }
+    const accounts = await readAccounts();
+    const accountIndex = accounts.findIndex((savedAccount) => savedAccount.email === normalizedEmail);
+    if (accountIndex < 0) {
+      throw new Error('No encontramos la cuenta.');
+    }
+    const passwordSalt = (crypto?.getRandomValues ? Array.from(crypto.getRandomValues(new Uint8Array(16))) : [1, 2, 3]).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const passwordHash = await hashPassword(newPassword, passwordSalt);
+    accounts[accountIndex] = { ...accounts[accountIndex], passwordHash, passwordSalt };
+    await storage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    resetTokens.delete(normalizedEmail);
+  }
+
+  return { register, login, restoreSession, updateStoredUser, logout, deleteAccount, requestPasswordReset, resetPassword };
 }

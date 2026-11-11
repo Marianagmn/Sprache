@@ -75,7 +75,16 @@ registerExerciseType('multiple-choice', {
 // En dictado y orden de palabras `question.word` es la propia respuesta: no se muestra en pantalla.
 registerExerciseType('dictation', { ...typedText, hasAudio: true, revealsWord: false });
 registerExerciseType('fill-blanks', typedText);
-registerExerciseType('write-response', typedText);
+registerExerciseType('write-response', {
+  ...typedText,
+  isCorrect: (question, answer) => {
+    if (!isText(answer) || !isText(question.answer)) return false;
+    const normAnswer = normalizeTypedAnswer(answer);
+    const normExpected = normalizeTypedAnswer(question.answer);
+    if (!normAnswer || !normExpected) return false;
+    return normAnswer === normExpected || normAnswer.startsWith(`${normExpected} `);
+  },
+});
 
 registerExerciseType('word-order', {
   input: 'words',

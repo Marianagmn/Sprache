@@ -199,6 +199,7 @@ test('las lecciones están completas, agrupadas por nivel y tema, y accesibles d
       && question.hint;
   })));
   assert.ok(activities.every((activity) => activity.levelCode && activity.topic));
+  assert.ok(lessons.every((lesson) => ['A1', 'A2', 'B1', 'B2'].includes(lesson.level)), 'Todas las 152 lecciones deben tener nivel CEFR A1, A2, B1 o B2 (RF-067)');
   assert.equal(LEARNING_LEVELS.length, 4);
   assert.equal(LEARNING_LEVELS[0].activityIds.length, 8);
   assert.equal(LEARNING_LEVELS[1].activityIds.length, 23);

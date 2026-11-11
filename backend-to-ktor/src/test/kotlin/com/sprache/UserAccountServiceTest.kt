@@ -98,6 +98,12 @@ private class InMemoryUserRepository : UserRepository {
         return users.remove(email) != null
     }
 
+    override fun updatePassword(email: String, newPasswordHash: String): Boolean {
+        val current = users[email] ?: return false
+        users[email] = current.copy(passwordHash = newPasswordHash, version = current.version + 1)
+        return true
+    }
+
     override fun getOrCreateIdempotentResponse(
         idempotencyKey: String,
         userEmail: String,

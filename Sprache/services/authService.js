@@ -160,4 +160,15 @@ async function exportAccountData() {
   return { exportedAt: new Date().toISOString(), format: 'sprache-export-v1', user };
 }
 
-export { register, login, restoreSession, updateStoredUser, logout, deleteAccount, exportAccountData, clearRemoteSession };
+async function requestPasswordReset(email) {
+  if (!isRemoteApiConfigured) return authService.requestPasswordReset(email);
+  const response = await api.post('/auth/forgot-password', { email });
+  return response.resetToken;
+}
+
+async function resetPassword({ email, token, newPassword }) {
+  if (!isRemoteApiConfigured) return authService.resetPassword(email, token, newPassword);
+  return api.post('/auth/reset-password', { email, token, newPassword });
+}
+
+export { register, login, restoreSession, updateStoredUser, logout, deleteAccount, exportAccountData, clearRemoteSession, requestPasswordReset, resetPassword };

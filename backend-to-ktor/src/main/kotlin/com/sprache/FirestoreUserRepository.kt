@@ -137,6 +137,13 @@ class FirestoreUserRepository(
         return true
     }
 
+    override fun updatePassword(email: String, newPasswordHash: String): Boolean {
+        val reference = userDocument(email)
+        if (!reference.get().get().exists()) return false
+        reference.update("passwordHash", newPasswordHash).get()
+        return true
+    }
+
     override fun close() {
         firestore.close()
     }

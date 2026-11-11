@@ -20,6 +20,7 @@ import MainTabs from './components/navigation/MainTabs';
 import ReadingScreen from './screens/ReadingScreen';
 import TheoryScreen from './screens/TheoryScreen';
 import PronunciationScreen from './screens/PronunciationScreen';
+import AiTutorScreen from './screens/AiTutorScreen';
 
 const Stack = createNativeStackNavigator();
 const navigationTheme = {
@@ -75,6 +76,7 @@ function Navigation({ user, isLoading }) {
             <Stack.Screen name="Lecturas" component={ReadingScreen} />
             <Stack.Screen name="Teoría" component={TheoryScreen} />
             <Stack.Screen name="Pronunciación" component={PronunciationScreen} />
+            <Stack.Screen name="AiTutor" component={AiTutorScreen} />
           </Stack.Group>
         ) : (
           <Stack.Group>

@@ -23,6 +23,7 @@ interface UserRepository : AutoCloseable {
     fun findByEmail(email: String): UserRecord?
     fun create(email: String, passwordHash: String, user: JsonObject)
     fun update(email: String, transform: (JsonObject) -> JsonObject): JsonObject
+    fun updatePassword(email: String, newPasswordHash: String): Boolean
 
     /** Elimina la cuenta con todo su historial y claves de idempotencia. Devuelve false si no existía. */
     fun delete(email: String): Boolean

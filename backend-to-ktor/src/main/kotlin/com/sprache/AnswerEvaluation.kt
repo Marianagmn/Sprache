@@ -44,6 +44,11 @@ internal fun isCorrectAnswer(question: JsonObject, submitted: JsonElement?): Boo
     val expected = question.stringOrNull("answer") ?: return false
     val answer = (submitted as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull ?: return false
     return when (type) {
+        "write-response" -> {
+            val normAnswer = normalizeTypedAnswer(answer)
+            val normExpected = normalizeTypedAnswer(expected)
+            normAnswer.isNotEmpty() && (normAnswer == normExpected || normAnswer.startsWith("$normExpected "))
+        }
         in FREE_TEXT_TYPES -> normalizeTypedAnswer(answer).let { it.isNotEmpty() && it == normalizeTypedAnswer(expected) }
         "word-order" -> collapseSpaces(answer) == collapseSpaces(expected)
         else -> answer == expected

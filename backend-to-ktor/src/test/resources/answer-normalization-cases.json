@@ -6,6 +6,8 @@
     { "type": "dictation", "expected": "Guten Morgen", "submitted": "Guten Abend", "correct": false, "why": "otra palabra" },
     { "type": "write-response", "expected": "Ich heiße", "submitted": "ich heisse", "correct": true, "why": "ß escrita como ss" },
     { "type": "write-response", "expected": "Ich heiße", "submitted": "ICH HEIẞE", "correct": true, "why": "ß mayúscula" },
+    { "type": "write-response", "expected": "Ich heiße", "submitted": "Ich heiße Hans", "correct": true, "why": "respuesta abierta que completa la frase pedida" },
+    { "type": "write-response", "expected": "Ich heiße", "submitted": "ich bin Hans", "correct": false, "why": "no usa la estructura requerida" },
     { "type": "fill-blanks", "expected": "schön", "submitted": "schoen", "correct": true, "why": "ö escrita como oe" },
     { "type": "fill-blanks", "expected": "schön", "submitted": "schön", "correct": true, "why": "diéresis combinada (NFD)" },
     { "type": "fill-blanks", "expected": "schön", "submitted": "schon", "correct": false, "why": "sin diéresis es otra palabra" },

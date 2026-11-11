@@ -199,6 +199,16 @@ class UserDatabase(
         }
     }
 
+    override fun updatePassword(email: String, newPasswordHash: String): Boolean = synchronized(lock) {
+        connection().use { connection ->
+            connection.prepareStatement("UPDATE users SET password_hash = ? WHERE email = ?").use { statement ->
+                statement.setString(1, newPasswordHash)
+                statement.setString(2, email)
+                statement.executeUpdate() == 1
+            }
+        }
+    }
+
     private fun connection(): Connection = DriverManager.getConnection(jdbcUrl, username, password)
 
     private fun Connection.readUser(email: String): UserRecord? =

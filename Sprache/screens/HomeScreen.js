@@ -129,6 +129,7 @@ export default function HomeScreen({ navigation }) {
               <AppButton title="Lecturas" onPress={() => navigation.navigate('Lecturas')} />
               <AppButton title="Teoría del alemán" onPress={() => navigation.navigate('Teoría')} />
               <AppButton title="Pronunciación" onPress={() => navigation.navigate('Pronunciación')} />
+              <AppButton title="Tutor IA (Conversación y Ejercicios)" onPress={() => navigation.navigate('AiTutor')} />
             </View>
           </View>
         )}

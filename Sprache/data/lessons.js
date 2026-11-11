@@ -140,7 +140,7 @@ export const readingLessonCafe = {
   title: 'Lectura: Café y amigos',
   activityId: 'reading-cafe',
   durationMinutes: 7,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás comprender una conversación en un café.',
   passage: 'Anna und Marta sitzen im Café. Sie trinken Kaffee und reden. Das Café ist gemütlich. Marta empfiehlt den Apfelkuchen. Anna probiert den Kuchen und findet ihn sehr lecker. Die Freunde haben einen entspannten Nachmittag.',
   questions: [
@@ -225,7 +225,7 @@ export const grammarLessonWordOrder = {
   title: 'Orden de palabras',
   activityId: 'grammar-word-order',
   durationMinutes: 8,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás usar el orden básico de palabras en alemán.',
   explanation: {
     rule: 'En alemán, el verbo conjugado va en segunda posición en una oración principal. El sujeto puede ir primero o después del elemento inicial.',
@@ -292,7 +292,7 @@ export const vocabularyLessonTravel = {
   title: 'Viajes y transporte',
   activityId: 'vocabulary-travel',
   durationMinutes: 6,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás usar vocabulario básico de viajes y transporte en alemán.',
   explanation: {
     vocabulary: [
@@ -313,7 +313,7 @@ export const vocabularyLessonFamily = {
   title: 'La familia',
   activityId: 'vocabulary-family',
   durationMinutes: 5,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás nombrar a los miembros de tu familia en alemán.',
   explanation: {
     vocabulary: [
@@ -334,7 +334,7 @@ export const vocabularyLessonShopping = {
   title: 'De compras',
   activityId: 'vocabulary-shopping',
   durationMinutes: 6,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás realizar compras básicas en alemán.',
   explanation: {
     vocabulary: [
@@ -355,7 +355,7 @@ export const readingLessonStation = {
   title: 'Lectura: En la estación',
   activityId: 'reading-station',
   durationMinutes: 7,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás comprender instrucciones en una estación de tren.',
   passage: 'Peter steht im Bahnhof. Er sucht Gleis drei. Auf dem Informationsschirm steht: Der Zug nach München fährt von Gleis drei um zehn Uhr. Peter kauft noch schnell eine Fahrkarte am Automaten. Dann geht er zum Gleis und wartet auf den Zug.',
   questions: [
@@ -370,7 +370,7 @@ export const readingLessonMarket = {
   title: 'Lectura: En el mercado',
   activityId: 'reading-market',
   durationMinutes: 7,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás comprender una compra en el mercado.',
   passage: 'Auf dem Markt gibt es viele Stände. Eine Verkäuferin verkauft frisches Obst und Gemüse. Ein Kunde kommt zu ihrem Stand. Sie fragt: "Was möchten Sie?" Der Kunde sagt: "Ein Kilo Äpfel, bitte." Die Verkäuferin wiegt die Äpfel und sagt den Preis. Der Kunde bezahlt und ist zufrieden.',
   questions: [
@@ -385,7 +385,7 @@ export const readingLessonWeather = {
   title: 'Lectura: El tiempo',
   activityId: 'reading-weather',
   durationMinutes: 7,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás comprender un texto sobre el tiempo atmosférico.',
   passage: 'Heute regnet es. Das Wetter ist nicht gut. Wenn es kalt ist, sollte man eine Jacke tragen. Wenn die Sonne scheint, ist es warm und schön. Viele Menschen gehen dann spazieren. Das Wetter in Deutschland wechselt oft.',
   questions: [
@@ -400,7 +400,7 @@ export const grammarLessonPresent = {
   title: 'Verbos en presente',
   activityId: 'grammar-present',
   durationMinutes: 8,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás conjugar verbos regulares en presente.',
   explanation: {
     rule: 'Los verbos regulares en presente se conjugan añadiendo -e para ich, -st para du, -t para er/sie/es, -en para wir y ihr, y -en para sie/Sie.',
@@ -419,6 +419,7 @@ export const grammarLessonPresent = {
 
 export const grammarLessonNegation = {
   id: 'grammar-negation',
+  level: 'A2',
   title: 'Negación con nicht y kein',
   activityId: 'grammar-negation',
   durationMinutes: 8,
@@ -431,6 +432,7 @@ export const grammarLessonNegation = {
 
 export const grammarLessonAccusative = {
   id: 'grammar-accusative',
+  level: 'A2',
   title: 'Artículos en acusativo',
   activityId: 'grammar-accusative',
   durationMinutes: 8,
@@ -446,7 +448,7 @@ export const vocabularyLessonHome = {
   title: 'La casa y sus habitaciones',
   activityId: 'vocabulary-home',
   durationMinutes: 6,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás describir las habitaciones de una casa en alemán.',
   explanation: {
     vocabulary: [
@@ -467,7 +469,7 @@ export const vocabularyLessonHealth = {
   title: 'Salud y bienestar',
   activityId: 'vocabulary-health',
   durationMinutes: 6,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás expresar estado de salud básico en alemán.',
   explanation: {
     vocabulary: [
@@ -488,7 +490,7 @@ export const vocabularyLessonHobbies = {
   title: 'Tiempo libre y aficiones',
   activityId: 'vocabulary-hobbies',
   durationMinutes: 6,
-  level: 'A1',
+  level: 'A2',
   objective: 'Al terminar esta lección podrás hablar de tus hobbies en alemán.',
   explanation: {
     vocabulary: [
@@ -680,6 +682,7 @@ export const readingLessonApartment = {
 
 export const readingLessonConversation = {
   id: 'reading-conversation',
+  level: 'A2',
   title: 'Conversación: Conocerse',
   activityId: 'reading-conversation',
   durationMinutes: 6,
@@ -730,6 +733,7 @@ export const readingLessonConversation = {
 
 export const grammarLessonModalVerbs = {
   id: 'grammar-modal-verbs',
+  level: 'A2',
   title: 'Verbos modales: können y müssen',
   activityId: 'grammar-modal-verbs',
   durationMinutes: 8,
@@ -742,6 +746,7 @@ export const grammarLessonModalVerbs = {
 
 export const grammarLessonDative = {
   id: 'grammar-dative',
+  level: 'A2',
   title: 'El dativo en frases cotidianas',
   activityId: 'grammar-dative',
   durationMinutes: 8,
@@ -754,6 +759,7 @@ export const grammarLessonDative = {
 
 export const grammarLessonPerfect = {
   id: 'grammar-perfect',
+  level: 'A2',
   title: 'Pasado: Perfekt con haben y sein',
   activityId: 'grammar-perfect',
   durationMinutes: 8,
@@ -767,6 +773,7 @@ export const grammarLessonPerfect = {
 // Additional A1 Vocabulary Lessons
 export const vocabularyLessonNumbers = {
   id: 'vocabulary-numbers',
+  level: 'A1',
   title: 'Números 1-20',
   activityId: 'vocabulary-numbers',
   durationMinutes: 6,
@@ -779,6 +786,7 @@ export const vocabularyLessonNumbers = {
 
 export const vocabularyLessonColors = {
   id: 'vocabulary-colors',
+  level: 'A1',
   title: 'Colores',
   activityId: 'vocabulary-colors',
   durationMinutes: 5,
@@ -791,6 +799,7 @@ export const vocabularyLessonColors = {
 
 export const vocabularyLessonAnimals = {
   id: 'vocabulary-animals',
+  level: 'A1',
   title: 'Animales',
   activityId: 'vocabulary-animals',
   durationMinutes: 5,
@@ -803,6 +812,7 @@ export const vocabularyLessonAnimals = {
 
 export const vocabularyLessonBody = {
   id: 'vocabulary-body',
+  level: 'A1',
   title: 'El cuerpo humano',
   activityId: 'vocabulary-body',
   durationMinutes: 5,
@@ -815,6 +825,7 @@ export const vocabularyLessonBody = {
 
 export const vocabularyLessonWeather = {
   id: 'vocabulary-weather',
+  level: 'A1',
   title: 'El tiempo atmosférico',
   activityId: 'vocabulary-weather',
   durationMinutes: 5,
@@ -827,6 +838,7 @@ export const vocabularyLessonWeather = {
 
 export const vocabularyLessonClothes = {
   id: 'vocabulary-clothes',
+  level: 'A1',
   title: 'Ropa',
   activityId: 'vocabulary-clothes',
   durationMinutes: 5,
@@ -839,6 +851,7 @@ export const vocabularyLessonClothes = {
 
 export const vocabularyLessonTime = {
   id: 'vocabulary-time',
+  level: 'A1',
   title: 'El tiempo y las horas',
   activityId: 'vocabulary-time',
   durationMinutes: 5,
@@ -851,6 +864,7 @@ export const vocabularyLessonTime = {
 
 export const vocabularyLessonDirections = {
   id: 'vocabulary-directions',
+  level: 'A1',
   title: 'Direcciones y lugares',
   activityId: 'vocabulary-directions',
   durationMinutes: 5,
@@ -863,6 +877,7 @@ export const vocabularyLessonDirections = {
 
 export const vocabularyLessonVerbsBasic = {
   id: 'vocabulary-verbs-basic',
+  level: 'A1',
   title: 'Verbos básicos',
   activityId: 'vocabulary-verbs-basic',
   durationMinutes: 6,
@@ -875,6 +890,7 @@ export const vocabularyLessonVerbsBasic = {
 
 export const vocabularyLessonPrepositions = {
   id: 'vocabulary-prepositions',
+  level: 'A1',
   title: 'Preposiciones básicas',
   activityId: 'vocabulary-prepositions',
   durationMinutes: 5,
@@ -887,6 +903,7 @@ export const vocabularyLessonPrepositions = {
 
 export const vocabularyLessonQuestions = {
   id: 'vocabulary-questions',
+  level: 'A1',
   title: 'Palabras interrogativas',
   activityId: 'vocabulary-questions',
   durationMinutes: 5,
@@ -899,6 +916,7 @@ export const vocabularyLessonQuestions = {
 
 export const vocabularyLessonAdjectives = {
   id: 'vocabulary-adjectives',
+  level: 'A1',
   title: 'Adjetivos básicos',
   activityId: 'vocabulary-adjectives',
   durationMinutes: 5,
@@ -911,6 +929,7 @@ export const vocabularyLessonAdjectives = {
 
 export const vocabularyLessonProfessions = {
   id: 'vocabulary-professions',
+  level: 'A1',
   title: 'Profesiones',
   activityId: 'vocabulary-professions',
   durationMinutes: 5,
@@ -923,6 +942,7 @@ export const vocabularyLessonProfessions = {
 
 export const vocabularyLessonSchool = {
   id: 'vocabulary-school',
+  level: 'A1',
   title: 'La escuela',
   activityId: 'vocabulary-school',
   durationMinutes: 5,
@@ -935,6 +955,7 @@ export const vocabularyLessonSchool = {
 
 export const vocabularyLessonNature = {
   id: 'vocabulary-nature',
+  level: 'A1',
   title: 'La naturaleza',
   activityId: 'vocabulary-nature',
   durationMinutes: 5,
@@ -947,6 +968,7 @@ export const vocabularyLessonNature = {
 
 export const vocabularyLessonTransport = {
   id: 'vocabulary-transport',
+  level: 'A1',
   title: 'Transporte',
   activityId: 'vocabulary-transport',
   durationMinutes: 5,
@@ -959,6 +981,7 @@ export const vocabularyLessonTransport = {
 
 export const vocabularyLessonTechnology = {
   id: 'vocabulary-technology',
+  level: 'A1',
   title: 'Tecnología',
   activityId: 'vocabulary-technology',
   durationMinutes: 5,
@@ -971,6 +994,7 @@ export const vocabularyLessonTechnology = {
 
 export const vocabularyLessonEmotions = {
   id: 'vocabulary-emotions',
+  level: 'A1',
   title: 'Emociones',
   activityId: 'vocabulary-emotions',
   durationMinutes: 5,
@@ -983,6 +1007,7 @@ export const vocabularyLessonEmotions = {
 
 export const vocabularyLessonFoodDrinks = {
   id: 'vocabulary-food-drinks',
+  level: 'A1',
   title: 'Comida y bebida extendido',
   activityId: 'vocabulary-food-drinks',
   durationMinutes: 6,
@@ -995,6 +1020,7 @@ export const vocabularyLessonFoodDrinks = {
 
 export const vocabularyLessonFurniture = {
   id: 'vocabulary-furniture',
+  level: 'A1',
   title: 'Muebles',
   activityId: 'vocabulary-furniture',
   durationMinutes: 5,
@@ -1007,6 +1033,7 @@ export const vocabularyLessonFurniture = {
 
 export const vocabularyLessonFruits = {
   id: 'vocabulary-fruits',
+  level: 'A1',
   title: 'Frutas',
   activityId: 'vocabulary-fruits',
   durationMinutes: 5,
@@ -1019,6 +1046,7 @@ export const vocabularyLessonFruits = {
 
 export const vocabularyLessonVegetables = {
   id: 'vocabulary-vegetables',
+  level: 'A1',
   title: 'Verduras',
   activityId: 'vocabulary-vegetables',
   durationMinutes: 5,
@@ -1044,6 +1072,7 @@ export const vocabularyLessons = [
 // Additional A2 Reading Lessons
 export const readingLessonRestaurant = {
   id: 'reading-restaurant',
+  level: 'A2',
   title: 'Lectura: En el restaurante',
   activityId: 'reading-restaurant',
   durationMinutes: 7,
@@ -1056,6 +1085,7 @@ export const readingLessonRestaurant = {
 
 export const readingLessonLibrary = {
   id: 'reading-library',
+  level: 'A2',
   title: 'Lectura: En la biblioteca',
   activityId: 'reading-library',
   durationMinutes: 7,
@@ -1068,6 +1098,7 @@ export const readingLessonLibrary = {
 
 export const grammarLessonNounPlural = {
   id: 'grammar-noun-plural',
+  level: 'A2',
   title: 'Plural de sustantivos',
   activityId: 'grammar-noun-plural',
   durationMinutes: 8,
@@ -1080,6 +1111,7 @@ export const grammarLessonNounPlural = {
 
 export const grammarLessonSeparableVerbs = {
   id: 'grammar-separable-verbs',
+  level: 'A2',
   title: 'Verbos separables',
   activityId: 'grammar-separable-verbs',
   durationMinutes: 8,
@@ -1092,6 +1124,7 @@ export const grammarLessonSeparableVerbs = {
 
 export const grammarLessonGenitive = {
   id: 'grammar-genitive',
+  level: 'B1',
   title: 'El genitivo',
   activityId: 'grammar-genitive',
   durationMinutes: 8,
@@ -1104,6 +1137,7 @@ export const grammarLessonGenitive = {
 
 export const grammarLessonImperative = {
   id: 'grammar-imperative',
+  level: 'A2',
   title: 'El imperativo',
   activityId: 'grammar-imperative',
   durationMinutes: 8,
@@ -1116,6 +1150,7 @@ export const grammarLessonImperative = {
 
 export const grammarLessonFuture = {
   id: 'grammar-future',
+  level: 'A2',
   title: 'Futuro con werden',
   activityId: 'grammar-future',
   durationMinutes: 8,
@@ -1128,6 +1163,7 @@ export const grammarLessonFuture = {
 
 export const grammarLessonSubjunctive = {
   id: 'grammar-subjunctive',
+  level: 'B1',
   title: 'Konjunktiv II (condicional)',
   activityId: 'grammar-subjunctive',
   durationMinutes: 8,
@@ -1141,6 +1177,7 @@ export const grammarLessonSubjunctive = {
 // Additional A2 Grammar Lessons
 export const grammarLessonPrepositions = {
   id: 'grammar-prepositions',
+  level: 'A2',
   title: 'Preposiciones con casos',
   activityId: 'grammar-prepositions',
   durationMinutes: 8,
@@ -1153,6 +1190,7 @@ export const grammarLessonPrepositions = {
 
 export const grammarLessonReflexive = {
   id: 'grammar-reflexive',
+  level: 'A2',
   title: 'Verbos reflexivos',
   activityId: 'grammar-reflexive',
   durationMinutes: 8,
@@ -1165,6 +1203,7 @@ export const grammarLessonReflexive = {
 
 export const grammarLessonRelative = {
   id: 'grammar-relative',
+  level: 'A2',
   title: 'Pronombres relativos',
   activityId: 'grammar-relative',
   durationMinutes: 8,
@@ -1178,6 +1217,7 @@ export const grammarLessonRelative = {
 // New lesson types with different question formats
 export const dictationLessonBasics = {
   id: 'dictation-basics',
+  level: 'A1',
   title: 'Dictado: Frases básicas',
   activityId: 'dictation-basics',
   durationMinutes: 6,
@@ -1220,6 +1260,7 @@ export const dictationLessonBasics = {
 
 export const dictationLessonA2 = {
   id: 'dictation-a2',
+  level: 'A2',
   title: 'Dictado: Rutina diaria',
   activityId: 'dictation-a2',
   durationMinutes: 7,
@@ -1262,6 +1303,7 @@ export const dictationLessonA2 = {
 
 export const dictationLessonB1 = {
   id: 'dictation-b1',
+  level: 'B1',
   title: 'Dictado: Experiencias pasadas',
   activityId: 'dictation-b1',
   durationMinutes: 8,
@@ -1304,6 +1346,7 @@ export const dictationLessonB1 = {
 
 export const dictationLessonB2 = {
   id: 'dictation-b2',
+  level: 'B2',
   title: 'Dictado: Opiniones complejas',
   activityId: 'dictation-b2',
   durationMinutes: 10,
@@ -1346,6 +1389,7 @@ export const dictationLessonB2 = {
 
 export const fillBlanksLesson = {
   id: 'fill-blanks-basics',
+  level: 'A1',
   title: 'Completa los huecos',
   activityId: 'fill-blanks-basics',
   durationMinutes: 6,
@@ -1388,6 +1432,7 @@ export const fillBlanksLesson = {
 
 export const fillBlanksLessonA2 = {
   id: 'fill-blanks-a2',
+  level: 'A2',
   title: 'Completa: Casos y preposiciones',
   activityId: 'fill-blanks-a2',
   durationMinutes: 7,
@@ -1430,6 +1475,7 @@ export const fillBlanksLessonA2 = {
 
 export const fillBlanksLessonB1 = {
   id: 'fill-blanks-b1',
+  level: 'B1',
   title: 'Completa: Perfekt y Futuro',
   activityId: 'fill-blanks-b1',
   durationMinutes: 8,
@@ -1472,6 +1518,7 @@ export const fillBlanksLessonB1 = {
 
 export const fillBlanksLessonB2 = {
   id: 'fill-blanks-b2',
+  level: 'B2',
   title: 'Completa: Konjunktiv II',
   activityId: 'fill-blanks-b2',
   durationMinutes: 8,
@@ -1514,6 +1561,7 @@ export const fillBlanksLessonB2 = {
 
 export const wordOrderLesson = {
   id: 'word-order-basics',
+  level: 'A1',
   title: 'Orden de palabras',
   activityId: 'word-order-basics',
   durationMinutes: 6,
@@ -1553,6 +1601,7 @@ export const wordOrderLesson = {
 
 export const wordOrderLessonA2 = {
   id: 'word-order-a2',
+  level: 'A2',
   title: 'Orden: Tiempo y lugar',
   activityId: 'word-order-a2',
   durationMinutes: 7,
@@ -1592,6 +1641,7 @@ export const wordOrderLessonA2 = {
 
 export const wordOrderLessonB1 = {
   id: 'word-order-b1',
+  level: 'B1',
   title: 'Orden: Perfekt y subordinadas',
   activityId: 'word-order-b1',
   durationMinutes: 8,
@@ -1631,6 +1681,7 @@ export const wordOrderLessonB1 = {
 
 export const wordOrderLessonB2 = {
   id: 'word-order-b2',
+  level: 'B2',
   title: 'Orden: Condicionales complejas',
   activityId: 'word-order-b2',
   durationMinutes: 8,
@@ -1670,6 +1721,7 @@ export const wordOrderLessonB2 = {
 
 export const writeResponseLesson = {
   id: 'write-response-basics',
+  level: 'A1',
   title: 'Escribe tu respuesta',
   activityId: 'write-response-basics',
   durationMinutes: 8,
@@ -1715,6 +1767,7 @@ export const writeResponseLesson = {
 
 export const writeResponseLessonA2 = {
   id: 'write-response-a2',
+  level: 'A2',
   title: 'Escribe: Rutina y preferencias',
   activityId: 'write-response-a2',
   durationMinutes: 8,
@@ -1760,6 +1813,7 @@ export const writeResponseLessonA2 = {
 
 export const writeResponseLessonB1 = {
   id: 'write-response-b1',
+  level: 'B1',
   title: 'Escribe: Experiencias pasadas',
   activityId: 'write-response-b1',
   durationMinutes: 10,
@@ -1805,6 +1859,7 @@ export const writeResponseLessonB1 = {
 
 export const writeResponseLessonB2 = {
   id: 'write-response-b2',
+  level: 'B2',
   title: 'Escribe: Opiniones y argumentos',
   activityId: 'write-response-b2',
   durationMinutes: 12,
@@ -1850,6 +1905,7 @@ export const writeResponseLessonB2 = {
 
 export const listeningLesson = {
   id: 'listening-basics',
+  level: 'A1',
   title: 'Comprensión auditiva',
   activityId: 'listening-basics',
   durationMinutes: 8,
@@ -1913,6 +1969,7 @@ export const listeningLesson = {
 
 export const listeningLessonA2 = {
   id: 'listening-a2',
+  level: 'A2',
   title: 'Escucha: Conversaciones cotidianas',
   activityId: 'listening-a2',
   durationMinutes: 10,
@@ -1976,6 +2033,7 @@ export const listeningLessonA2 = {
 
 export const listeningLessonB1 = {
   id: 'listening-b1',
+  level: 'B1',
   title: 'Escucha: Narraciones y descripciones',
   activityId: 'listening-b1',
   durationMinutes: 12,
@@ -2039,6 +2097,7 @@ export const listeningLessonB1 = {
 
 export const listeningLessonB2 = {
   id: 'listening-b2',
+  level: 'B2',
   title: 'Escucha: Argumentos y debates',
   activityId: 'listening-b2',
   durationMinutes: 15,
@@ -2103,6 +2162,7 @@ export const listeningLessonB2 = {
 // Story Lessons by Level
 export const storyLessonA1 = {
   id: 'story-a1-family',
+  level: 'A1',
   title: 'Cuento A1: Mi familia',
   activityId: 'story-a1-family',
   durationMinutes: 8,
@@ -2142,6 +2202,7 @@ export const storyLessonA1 = {
 
 export const storyLessonA2 = {
   id: 'story-a2-weekend',
+  level: 'A2',
   title: 'Cuento A2: Mi fin de semana',
   activityId: 'story-a2-weekend',
   durationMinutes: 10,
@@ -2183,6 +2244,7 @@ export const storyLessonA2 = {
 
 export const storyLessonB1 = {
   id: 'story-b1-weekend',
+  level: 'B1',
   title: 'Cuento B1: Un fin de semana especial',
   activityId: 'story-b1-weekend',
   durationMinutes: 10,
@@ -2224,6 +2286,7 @@ export const storyLessonB1 = {
 
 export const storyLessonB2_1 = {
   id: 'story-b2-career',
+  level: 'B2',
   title: 'Cuento B2: Un cambio de carrera',
   activityId: 'story-b2-career',
   durationMinutes: 12,
@@ -2265,6 +2328,7 @@ export const storyLessonB2_1 = {
 
 export const storyLessonB2_2 = {
   id: 'story-b2-travel',
+  level: 'B2',
   title: 'Cuento B2: Un viaje inolvidable',
   activityId: 'story-b2-travel',
   durationMinutes: 12,
@@ -2307,6 +2371,7 @@ export const storyLessonB2_2 = {
 // B1 Reading Lessons (27 lessons)
 export const readingLessonB1Bank = {
   id: 'reading-b1-bank',
+  level: 'B1',
   title: 'Lectura B1: El banco',
   activityId: 'reading-b1-bank',
   durationMinutes: 7,
@@ -2319,6 +2384,7 @@ export const readingLessonB1Bank = {
 
 export const readingLessonB1Job = {
   id: 'reading-b1-job',
+  level: 'B1',
   title: 'Lectura B1: El trabajo',
   activityId: 'reading-b1-job',
   durationMinutes: 7,
@@ -2331,6 +2397,7 @@ export const readingLessonB1Job = {
 
 export const readingLessonB1Email = {
   id: 'reading-b1-email',
+  level: 'B1',
   title: 'Lectura B1: El correo electrónico',
   activityId: 'reading-b1-email',
   durationMinutes: 7,
@@ -2343,6 +2410,7 @@ export const readingLessonB1Email = {
 
 export const readingLessonB1Airport = {
   id: 'reading-b1-airport',
+  level: 'B1',
   title: 'Lectura B1: El aeropuerto',
   activityId: 'reading-b1-airport',
   durationMinutes: 7,
@@ -2355,6 +2423,7 @@ export const readingLessonB1Airport = {
 
 export const readingLessonB1Meeting = {
   id: 'reading-b1-meeting',
+  level: 'B1',
   title: 'Lectura B1: La reunión',
   activityId: 'reading-b1-meeting',
   durationMinutes: 7,
@@ -2367,6 +2436,7 @@ export const readingLessonB1Meeting = {
 
 export const readingLessonB1Hotel = {
   id: 'reading-b1-hotel',
+  level: 'B1',
   title: 'Lectura B1: El hotel',
   activityId: 'reading-b1-hotel',
   durationMinutes: 7,
@@ -2379,6 +2449,7 @@ export const readingLessonB1Hotel = {
 
 export const readingLessonB1Sports = {
   id: 'reading-b1-sports',
+  level: 'B1',
   title: 'Lectura B1: Los deportes',
   activityId: 'reading-b1-sports',
   durationMinutes: 7,
@@ -2391,6 +2462,7 @@ export const readingLessonB1Sports = {
 
 export const readingLessonB1Interview = {
   id: 'reading-b1-interview',
+  level: 'B1',
   title: 'Lectura B1: La entrevista de trabajo',
   activityId: 'reading-b1-interview',
   durationMinutes: 7,
@@ -2403,6 +2475,7 @@ export const readingLessonB1Interview = {
 
 export const readingLessonB1Culture = {
   id: 'reading-b1-culture',
+  level: 'B1',
   title: 'Lectura B1: La cultura',
   activityId: 'reading-b1-culture',
   durationMinutes: 7,
@@ -2415,6 +2488,7 @@ export const readingLessonB1Culture = {
 
 export const readingLessonB1Technology = {
   id: 'reading-b1-technology',
+  level: 'B1',
   title: 'Lectura B1: La tecnología',
   activityId: 'reading-b1-technology',
   durationMinutes: 7,
@@ -2427,6 +2501,7 @@ export const readingLessonB1Technology = {
 
 export const readingLessonB1Health = {
   id: 'reading-b1-health',
+  level: 'B1',
   title: 'Lectura B1: La salud',
   activityId: 'reading-b1-health',
   durationMinutes: 7,
@@ -2439,6 +2514,7 @@ export const readingLessonB1Health = {
 
 export const readingLessonB1Travel = {
   id: 'reading-b1-travel',
+  level: 'B1',
   title: 'Lectura B1: Los viajes',
   activityId: 'reading-b1-travel',
   durationMinutes: 7,
@@ -2451,6 +2527,7 @@ export const readingLessonB1Travel = {
 
 export const readingLessonB1Education = {
   id: 'reading-b1-education',
+  level: 'B1',
   title: 'Lectura B1: La educación',
   activityId: 'reading-b1-education',
   durationMinutes: 7,
@@ -2463,6 +2540,7 @@ export const readingLessonB1Education = {
 
 export const readingLessonB1Music = {
   id: 'reading-b1-music',
+  level: 'B1',
   title: 'Lectura B1: La música',
   activityId: 'reading-b1-music',
   durationMinutes: 7,
@@ -2475,6 +2553,7 @@ export const readingLessonB1Music = {
 
 export const readingLessonB1Environment = {
   id: 'reading-b1-environment',
+  level: 'B1',
   title: 'Lectura B1: El medio ambiente',
   activityId: 'reading-b1-environment',
   durationMinutes: 7,
@@ -2487,6 +2566,7 @@ export const readingLessonB1Environment = {
 
 export const readingLessonB1Food = {
   id: 'reading-b1-food',
+  level: 'B1',
   title: 'Lectura B1: La comida',
   activityId: 'reading-b1-food',
   durationMinutes: 7,
@@ -2499,6 +2579,7 @@ export const readingLessonB1Food = {
 
 export const readingLessonB1Housing = {
   id: 'reading-b1-housing',
+  level: 'B1',
   title: 'Lectura B1: La vivienda',
   activityId: 'reading-b1-housing',
   durationMinutes: 7,
@@ -2511,6 +2592,7 @@ export const readingLessonB1Housing = {
 
 export const readingLessonB1Shopping = {
   id: 'reading-b1-shopping',
+  level: 'B1',
   title: 'Lectura B1: Las compras',
   activityId: 'reading-b1-shopping',
   durationMinutes: 7,
@@ -2523,6 +2605,7 @@ export const readingLessonB1Shopping = {
 
 export const readingLessonB1Communication = {
   id: 'reading-b1-communication',
+  level: 'B1',
   title: 'Lectura B1: La comunicación',
   activityId: 'reading-b1-communication',
   durationMinutes: 7,
@@ -2535,6 +2618,7 @@ export const readingLessonB1Communication = {
 
 export const readingLessonB1News = {
   id: 'reading-b1-news',
+  level: 'B1',
   title: 'Lectura B1: Las noticias',
   activityId: 'reading-b1-news',
   durationMinutes: 7,
@@ -2547,6 +2631,7 @@ export const readingLessonB1News = {
 
 export const readingLessonB1History = {
   id: 'reading-b1-history',
+  level: 'B1',
   title: 'Lectura B1: La historia',
   activityId: 'reading-b1-history',
   durationMinutes: 7,
@@ -2559,6 +2644,7 @@ export const readingLessonB1History = {
 
 export const readingLessonB1Art = {
   id: 'reading-b1-art',
+  level: 'B1',
   title: 'Lectura B1: El arte',
   activityId: 'reading-b1-art',
   durationMinutes: 7,
@@ -2571,6 +2657,7 @@ export const readingLessonB1Art = {
 
 export const readingLessonB1Social = {
   id: 'reading-b1-social',
+  level: 'B1',
   title: 'Lectura B1: Lo social',
   activityId: 'reading-b1-social',
   durationMinutes: 7,
@@ -2583,6 +2670,7 @@ export const readingLessonB1Social = {
 
 export const readingLessonB1Volunteer = {
   id: 'reading-b1-volunteer',
+  level: 'B1',
   title: 'Lectura B1: El voluntariado',
   activityId: 'reading-b1-volunteer',
   durationMinutes: 7,
@@ -2595,6 +2683,7 @@ export const readingLessonB1Volunteer = {
 
 export const readingLessonB1Festival = {
   id: 'reading-b1-festival',
+  level: 'B1',
   title: 'Lectura B1: El festival',
   activityId: 'reading-b1-festival',
   durationMinutes: 7,
@@ -2607,6 +2696,7 @@ export const readingLessonB1Festival = {
 
 export const readingLessonB1Politics = {
   id: 'reading-b1-politics',
+  level: 'B1',
   title: 'Lectura B1: La política',
   activityId: 'reading-b1-politics',
   durationMinutes: 7,
@@ -2619,6 +2709,7 @@ export const readingLessonB1Politics = {
 
 export const readingLessonB1Media = {
   id: 'reading-b1-media',
+  level: 'B1',
   title: 'Lectura B1: Los medios de comunicación',
   activityId: 'reading-b1-media',
   durationMinutes: 7,
@@ -2631,6 +2722,7 @@ export const readingLessonB1Media = {
 
 export const readingLessonB1Weather = {
   id: 'reading-b1-weather',
+  level: 'B1',
   title: 'Lectura B1: El tiempo atmosférico',
   activityId: 'reading-b1-weather',
   durationMinutes: 7,
@@ -2643,6 +2735,7 @@ export const readingLessonB1Weather = {
 
 export const readingLessonB1Economy = {
   id: 'reading-b1-economy',
+  level: 'B1',
   title: 'Lectura B1: La economía',
   activityId: 'reading-b1-economy',
   durationMinutes: 7,
@@ -2655,6 +2748,7 @@ export const readingLessonB1Economy = {
 
 export const readingLessonB1Sports2 = {
   id: 'reading-b1-sports2',
+  level: 'B1',
   title: 'Lectura B1: Deportes de equipo',
   activityId: 'reading-b1-sports2',
   durationMinutes: 7,
@@ -2667,6 +2761,7 @@ export const readingLessonB1Sports2 = {
 
 export const readingLessonB1Literature = {
   id: 'reading-b1-literature',
+  level: 'B1',
   title: 'Lectura B1: La literatura',
   activityId: 'reading-b1-literature',
   durationMinutes: 7,
@@ -2679,6 +2774,7 @@ export const readingLessonB1Literature = {
 
 export const readingLessonB1Science = {
   id: 'reading-b1-science',
+  level: 'B1',
   title: 'Lectura B1: La ciencia',
   activityId: 'reading-b1-science',
   durationMinutes: 7,
@@ -2692,6 +2788,7 @@ export const readingLessonB1Science = {
 // B2 Reading Lessons (28 lessons)
 export const readingLessonB2CareerAdvancement = {
   id: 'reading-b2-career-advancement',
+  level: 'B2',
   title: 'Lectura B2: Avance profesional',
   activityId: 'reading-b2-career-advancement',
   durationMinutes: 7,
@@ -2704,6 +2801,7 @@ export const readingLessonB2CareerAdvancement = {
 
 export const readingLessonB2BusinessNegotiation = {
   id: 'reading-b2-business-negotiation',
+  level: 'B2',
   title: 'Lectura B2: Negociación empresarial',
   activityId: 'reading-b2-business-negotiation',
   durationMinutes: 7,
@@ -2716,6 +2814,7 @@ export const readingLessonB2BusinessNegotiation = {
 
 export const readingLessonB2AcademicWriting = {
   id: 'reading-b2-academic-writing',
+  level: 'B2',
   title: 'Lectura B2: Escritura académica',
   activityId: 'reading-b2-academic-writing',
   durationMinutes: 7,
@@ -2728,6 +2827,7 @@ export const readingLessonB2AcademicWriting = {
 
 export const readingLessonB2ScientificResearch = {
   id: 'reading-b2-scientific-research',
+  level: 'B2',
   title: 'Lectura B2: Investigación científica',
   activityId: 'reading-b2-scientific-research',
   durationMinutes: 7,
@@ -2740,6 +2840,7 @@ export const readingLessonB2ScientificResearch = {
 
 export const readingLessonB2PoliticalDebate = {
   id: 'reading-b2-political-debate',
+  level: 'B2',
   title: 'Lectura B2: Debate político',
   activityId: 'reading-b2-political-debate',
   durationMinutes: 7,
@@ -2752,6 +2853,7 @@ export const readingLessonB2PoliticalDebate = {
 
 export const readingLessonB2CulturalAnalysis = {
   id: 'reading-b2-cultural-analysis',
+  level: 'B2',
   title: 'Lectura B2: Análisis cultural',
   activityId: 'reading-b2-cultural-analysis',
   durationMinutes: 7,
@@ -2764,6 +2866,7 @@ export const readingLessonB2CulturalAnalysis = {
 
 export const readingLessonB2EconomicTrends = {
   id: 'reading-b2-economic-trends',
+  level: 'B2',
   title: 'Lectura B2: Tendencias económicas',
   activityId: 'reading-b2-economic-trends',
   durationMinutes: 7,
@@ -2776,6 +2879,7 @@ export const readingLessonB2EconomicTrends = {
 
 export const readingLessonB2GlobalIssues = {
   id: 'reading-b2-global-issues',
+  level: 'B2',
   title: 'Lectura B2: Problemas globales',
   activityId: 'reading-b2-global-issues',
   durationMinutes: 7,
@@ -2788,6 +2892,7 @@ export const readingLessonB2GlobalIssues = {
 
 export const readingLessonB2EnvironmentalPolicy = {
   id: 'reading-b2-environmental-policy',
+  level: 'B2',
   title: 'Lectura B2: Política ambiental',
   activityId: 'reading-b2-environmental-policy',
   durationMinutes: 7,
@@ -2800,6 +2905,7 @@ export const readingLessonB2EnvironmentalPolicy = {
 
 export const readingLessonB2MedicalEthics = {
   id: 'reading-b2-medical-ethics',
+  level: 'B2',
   title: 'Lectura B2: Ética médica',
   activityId: 'reading-b2-medical-ethics',
   durationMinutes: 7,
@@ -2812,6 +2918,7 @@ export const readingLessonB2MedicalEthics = {
 
 export const readingLessonB2LegalSystem = {
   id: 'reading-b2-legal-system',
+  level: 'B2',
   title: 'Lectura B2: El sistema legal',
   activityId: 'reading-b2-legal-system',
   durationMinutes: 7,
@@ -2824,6 +2931,7 @@ export const readingLessonB2LegalSystem = {
 
 export const readingLessonB2FinancialPlanning = {
   id: 'reading-b2-financial-planning',
+  level: 'B2',
   title: 'Lectura B2: Planificación financiera',
   activityId: 'reading-b2-financial-planning',
   durationMinutes: 7,
@@ -2836,6 +2944,7 @@ export const readingLessonB2FinancialPlanning = {
 
 export const readingLessonB2InternationalRelations = {
   id: 'reading-b2-international-relations',
+  level: 'B2',
   title: 'Lectura B2: Relaciones internacionales',
   activityId: 'reading-b2-international-relations',
   durationMinutes: 7,
@@ -2848,6 +2957,7 @@ export const readingLessonB2InternationalRelations = {
 
 export const readingLessonB2Philosophy = {
   id: 'reading-b2-philosophy',
+  level: 'B2',
   title: 'Lectura B2: Filosofía',
   activityId: 'reading-b2-philosophy',
   durationMinutes: 7,
@@ -2860,6 +2970,7 @@ export const readingLessonB2Philosophy = {
 
 export const readingLessonB2AdvancedTechnology = {
   id: 'reading-b2-advanced-technology',
+  level: 'B2',
   title: 'Lectura B2: Tecnología avanzada',
   activityId: 'reading-b2-advanced-technology',
   durationMinutes: 7,
@@ -2872,6 +2983,7 @@ export const readingLessonB2AdvancedTechnology = {
 
 export const readingLessonB2SustainableDevelopment = {
   id: 'reading-b2-sustainable-development',
+  level: 'B2',
   title: 'Lectura B2: Desarrollo sostenible',
   activityId: 'reading-b2-sustainable-development',
   durationMinutes: 7,
@@ -2884,6 +2996,7 @@ export const readingLessonB2SustainableDevelopment = {
 
 export const readingLessonB2SocialJustice = {
   id: 'reading-b2-social-justice',
+  level: 'B2',
   title: 'Lectura B2: Justicia social',
   activityId: 'reading-b2-social-justice',
   durationMinutes: 7,
@@ -2896,6 +3009,7 @@ export const readingLessonB2SocialJustice = {
 
 export const readingLessonB2MediaLiteracy = {
   id: 'reading-b2-media-literacy',
+  level: 'B2',
   title: 'Lectura B2: Alfabetización mediática',
   activityId: 'reading-b2-media-literacy',
   durationMinutes: 7,
@@ -2908,6 +3022,7 @@ export const readingLessonB2MediaLiteracy = {
 
 export const readingLessonB2Psychology = {
   id: 'reading-b2-psychology',
+  level: 'B2',
   title: 'Lectura B2: Psicología',
   activityId: 'reading-b2-psychology',
   durationMinutes: 7,
@@ -2920,6 +3035,7 @@ export const readingLessonB2Psychology = {
 
 export const readingLessonB2Sociology = {
   id: 'reading-b2-sociology',
+  level: 'B2',
   title: 'Lectura B2: Sociología',
   activityId: 'reading-b2-sociology',
   durationMinutes: 7,
@@ -2932,6 +3048,7 @@ export const readingLessonB2Sociology = {
 
 export const readingLessonB2Anthropology = {
   id: 'reading-b2-anthropology',
+  level: 'B2',
   title: 'Lectura B2: Antropología',
   activityId: 'reading-b2-anthropology',
   durationMinutes: 7,
@@ -2944,6 +3061,7 @@ export const readingLessonB2Anthropology = {
 
 export const readingLessonB2Linguistics = {
   id: 'reading-b2-linguistics',
+  level: 'B2',
   title: 'Lectura B2: Lingüística',
   activityId: 'reading-b2-linguistics',
   durationMinutes: 7,
@@ -2956,6 +3074,7 @@ export const readingLessonB2Linguistics = {
 
 export const readingLessonB2ModernArt = {
   id: 'reading-b2-modern-art',
+  level: 'B2',
   title: 'Lectura B2: Arte moderno',
   activityId: 'reading-b2-modern-art',
   durationMinutes: 7,
@@ -2968,6 +3087,7 @@ export const readingLessonB2ModernArt = {
 
 export const readingLessonB2ContemporaryLiterature = {
   id: 'reading-b2-contemporary-literature',
+  level: 'B2',
   title: 'Lectura B2: Literatura contemporánea',
   activityId: 'reading-b2-contemporary-literature',
   durationMinutes: 7,
@@ -2980,6 +3100,7 @@ export const readingLessonB2ContemporaryLiterature = {
 
 export const readingLessonB2Entrepreneurship = {
   id: 'reading-b2-entrepreneurship',
+  level: 'B2',
   title: 'Lectura B2: Emprendimiento',
   activityId: 'reading-b2-entrepreneurship',
   durationMinutes: 7,
@@ -2992,6 +3113,7 @@ export const readingLessonB2Entrepreneurship = {
 
 export const readingLessonB2Innovation = {
   id: 'reading-b2-innovation',
+  level: 'B2',
   title: 'Lectura B2: Innovación',
   activityId: 'reading-b2-innovation',
   durationMinutes: 7,
@@ -3004,6 +3126,7 @@ export const readingLessonB2Innovation = {
 
 export const readingLessonB2CorporateCulture = {
   id: 'reading-b2-corporate-culture',
+  level: 'B2',
   title: 'Lectura B2: Cultura corporativa',
   activityId: 'reading-b2-corporate-culture',
   durationMinutes: 7,
@@ -3016,6 +3139,7 @@ export const readingLessonB2CorporateCulture = {
 
 export const readingLessonB2DigitalPrivacy = {
   id: 'reading-b2-digital-privacy',
+  level: 'B2',
   title: 'Lectura B2: Privacidad digital',
   activityId: 'reading-b2-digital-privacy',
   durationMinutes: 7,
@@ -3028,6 +3152,7 @@ export const readingLessonB2DigitalPrivacy = {
 
 export const readingLessonB2AIEthics = {
   id: 'reading-b2-ai-ethics',
+  level: 'B2',
   title: 'Lectura B2: Ética de la IA',
   activityId: 'reading-b2-ai-ethics',
   durationMinutes: 7,
@@ -3040,6 +3165,7 @@ export const readingLessonB2AIEthics = {
 
 export const challengeLessonA1 = {
   id: 'challenge-a1-city',
+  level: 'A1',
   levelCode: 'A1',
   title: 'Reto dinámico: Un día en la ciudad',
   activityId: 'challenge-a1-city',
@@ -3096,6 +3222,7 @@ export const challengeLessonA1 = {
 
 export const challengeLessonA2 = {
   id: 'challenge-a2-weekend',
+  level: 'A2',
   levelCode: 'A2',
   title: 'Reto dinámico: Planear el fin de semana',
   activityId: 'challenge-a2-weekend',
@@ -3152,6 +3279,7 @@ export const challengeLessonA2 = {
 
 export const challengeLessonB1 = {
   id: 'challenge-b1-travel',
+  level: 'B1',
   levelCode: 'B1',
   title: 'Reto dinámico: Resolver un viaje',
   activityId: 'challenge-b1-travel',
@@ -3209,6 +3337,7 @@ export const challengeLessonB1 = {
 
 export const challengeLessonB2 = {
   id: 'challenge-b2-work',
+  level: 'B2',
   levelCode: 'B2',
   title: 'Reto dinámico: Comunicar ideas en el trabajo',
   activityId: 'challenge-b2-work',

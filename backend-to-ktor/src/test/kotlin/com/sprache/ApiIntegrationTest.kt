@@ -741,6 +741,71 @@ class ApiIntegrationTest {
         assertEquals(mapOf("practice-days" to 3, "completed-sessions" to 3, "practice-time" to 45, "new-words" to 5), targets)
     }
 
+    @Test
+    fun `recuperacion de cuenta genera token y permite cambiar la contrasena (RF-023)`() = withTestServer {
+        val register = client.post("/api/auth/register") {
+            jsonBody("""{"name":"Recovery","email":"rec@example.com","password":"old-password-123","level":"A1","dailyGoalMinutes":10}""")
+        }
+        assertEquals(HttpStatusCode.Created, register.status)
+
+        // Solicita recuperación
+        val forgot = client.post("/api/auth/forgot-password") {
+            jsonBody("""{"email":"rec@example.com"}""")
+        }
+        assertEquals(HttpStatusCode.OK, forgot.status)
+        val token = Json.parseToJsonElement(forgot.bodyAsText()).jsonObject["resetToken"]!!.jsonPrimitive.content
+        assertTrue(token.isNotEmpty())
+
+        // Restablece contraseña
+        val reset = client.post("/api/auth/reset-password") {
+            jsonBody("""{"email":"rec@example.com","token":"$token","newPassword":"new-password-456"}""")
+        }
+        assertEquals(HttpStatusCode.OK, reset.status)
+
+        // Login con contraseña anterior falla
+        val oldLogin = client.post("/api/auth/login") {
+            jsonBody("""{"email":"rec@example.com","password":"old-password-123"}""")
+        }
+        assertEquals(HttpStatusCode.Unauthorized, oldLogin.status)
+
+        // Login con nueva contraseña funciona
+        val newLogin = client.post("/api/auth/login") {
+            jsonBody("""{"email":"rec@example.com","password":"new-password-456"}""")
+        }
+        assertEquals(HttpStatusCode.OK, newLogin.status)
+    }
+
+    @Test
+    fun `tutor de IA responde y genera ejercicios adaptados al nivel (RF-137-149)`() = withTestServer {
+        // Chat con tutor en A1
+        val chatA1 = client.post("/api/ai/chat") {
+            jsonBody("""{"message":"Hallo, ich lerne Deutsch!","level":"A1"}""")
+        }
+        assertEquals(HttpStatusCode.OK, chatA1.status)
+        val chatBody = Json.parseToJsonElement(chatA1.bodyAsText()).jsonObject
+        assertTrue(chatBody["reply"]!!.jsonPrimitive.content.contains("Hallo"))
+        assertTrue(chatBody["suggestions"]!!.jsonArray.isNotEmpty())
+
+        // Consulta gramatical sobre acusativo
+        val grammar = client.post("/api/ai/chat") {
+            jsonBody("""{"message":"¿Cómo funciona el acusativo?","level":"A2"}""")
+        }
+        assertEquals(HttpStatusCode.OK, grammar.status)
+        val grammarBody = Json.parseToJsonElement(grammar.bodyAsText()).jsonObject
+        assertTrue(grammarBody["reply"]!!.jsonPrimitive.content.contains("Akkusativ"))
+        assertEquals("Regla de oro: der -> den en acusativo. Die y das no cambian.", grammarBody["grammarTip"]!!.jsonPrimitive.content)
+
+        // Generación de ejercicio
+        val exercise = client.post("/api/ai/generate-exercise") {
+            jsonBody("""{"level":"A1","topic":"saludos"}""")
+        }
+        assertEquals(HttpStatusCode.OK, exercise.status)
+        val exObj = Json.parseToJsonElement(exercise.bodyAsText()).jsonObject["exercise"]!!.jsonObject
+        assertEquals("multiple-choice", exObj["type"]!!.jsonPrimitive.content)
+        assertEquals("A1", exObj["level"]!!.jsonPrimitive.content)
+        assertTrue(exObj["options"]!!.jsonArray.size >= 3)
+    }
+
     private fun withTestServer(
         databaseUrl: String = "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1",
         block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,

@@ -59,4 +59,48 @@ class UserAccountService(
         }
         return AuthenticatedUser(withDerivedStats(record.user), tokens.issue(normalizedEmail))
     }
+
+    private val resetTokens = java.util.concurrent.ConcurrentHashMap<String, Pair<String, java.time.Instant>>()
+
+    /** Genera un código de restablecimiento de contraseña temporal con caducidad de 15 minutos (RF-023). */
+    fun requestPasswordReset(email: String): String {
+        val normalizedEmail = email.trim().lowercase(Locale.ROOT)
+        users.findByEmail(normalizedEmail)
+            ?: throw ApiException(
+                io.ktor.http.HttpStatusCode.NotFound,
+                "USER_NOT_FOUND",
+                "No existe una cuenta registrada con ese correo.",
+            )
+        val token = java.util.UUID.randomUUID().toString().substring(0, 8).uppercase(Locale.ROOT)
+        resetTokens[normalizedEmail] = token to java.time.Instant.now().plusSeconds(900)
+        return token
+    }
+
+    /** Restablece la contraseña usando el código verificado. */
+    fun resetPassword(email: String, token: String, newPassword: String) {
+        val normalizedEmail = email.trim().lowercase(Locale.ROOT)
+        val entry = resetTokens[normalizedEmail]
+            ?: throw ApiException(
+                io.ktor.http.HttpStatusCode.BadRequest,
+                "INVALID_TOKEN",
+                "El código de recuperación es inválido o ha expirado.",
+            )
+        if (entry.first != token.trim().uppercase(Locale.ROOT) || java.time.Instant.now().isAfter(entry.second)) {
+            resetTokens.remove(normalizedEmail)
+            throw ApiException(
+                io.ktor.http.HttpStatusCode.BadRequest,
+                "INVALID_TOKEN",
+                "El código de recuperación es inválido o ha expirado.",
+            )
+        }
+        if (newPassword.length < 6) {
+            throw ApiException(
+                io.ktor.http.HttpStatusCode.BadRequest,
+                "WEAK_PASSWORD",
+                "La contraseña debe tener al menos 6 caracteres.",
+            )
+        }
+        users.updatePassword(normalizedEmail, BCrypt.hashpw(newPassword, BCrypt.gensalt(12)))
+        resetTokens.remove(normalizedEmail)
+    }
 }

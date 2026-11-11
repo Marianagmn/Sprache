@@ -189,6 +189,7 @@ fun Application.module() {
             achievementRoutes(database, tokens)
             placementRoutes()
             mascotRoutes(database, tokens)
+            aiRoutes()
         }
     }
 

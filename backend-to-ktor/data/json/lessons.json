@@ -285,7 +285,7 @@
     "title": "Viajes y transporte",
     "activityId": "vocabulary-travel",
     "durationMinutes": 6,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás usar vocabulario básico de viajes y transporte en alemán.",
     "explanation": {
       "vocabulary": [
@@ -365,7 +365,7 @@
     "title": "La familia",
     "activityId": "vocabulary-family",
     "durationMinutes": 5,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás nombrar a los miembros de tu familia en alemán.",
     "explanation": {
       "vocabulary": [
@@ -445,7 +445,7 @@
     "title": "De compras",
     "activityId": "vocabulary-shopping",
     "durationMinutes": 6,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás realizar compras básicas en alemán.",
     "explanation": {
       "vocabulary": [
@@ -525,7 +525,7 @@
     "title": "La casa y sus habitaciones",
     "activityId": "vocabulary-home",
     "durationMinutes": 6,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás describir las habitaciones de una casa en alemán.",
     "explanation": {
       "vocabulary": [
@@ -605,7 +605,7 @@
     "title": "Salud y bienestar",
     "activityId": "vocabulary-health",
     "durationMinutes": 6,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás expresar estado de salud básico en alemán.",
     "explanation": {
       "vocabulary": [
@@ -685,7 +685,7 @@
     "title": "Tiempo libre y aficiones",
     "activityId": "vocabulary-hobbies",
     "durationMinutes": 6,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás hablar de tus hobbies en alemán.",
     "explanation": {
       "vocabulary": [
@@ -1075,7 +1075,8 @@
         },
         "hint": "Termina en -zig."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-colors",
@@ -1134,7 +1135,8 @@
         },
         "hint": "El color de la noche."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-animals",
@@ -1193,7 +1195,8 @@
         },
         "hint": "Vuela en el cielo."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-body",
@@ -1252,7 +1255,8 @@
         },
         "hint": "Está al final de la pierna."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-weather",
@@ -1311,7 +1315,8 @@
         },
         "hint": "Es blanca y fría."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-clothes",
@@ -1370,7 +1375,8 @@
         },
         "hint": "Se llevan en los pies."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-time",
@@ -1429,7 +1435,8 @@
         },
         "hint": "El día después de hoy."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-directions",
@@ -1488,7 +1495,8 @@
         },
         "hint": "En este lugar."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-verbs-basic",
@@ -1547,7 +1555,8 @@
         },
         "hint": "Para realizar una acción."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-prepositions",
@@ -1606,7 +1615,8 @@
         },
         "hint": "Para destinatario o propósito."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-questions",
@@ -1665,7 +1675,8 @@
         },
         "hint": "Para preguntar sobre lugar."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-adjectives",
@@ -1724,7 +1735,8 @@
         },
         "hint": "Lo opuesto de malo."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-professions",
@@ -1783,7 +1795,8 @@
         },
         "hint": "Trabaja en una cocina."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-school",
@@ -1842,7 +1855,8 @@
         },
         "hint": "Se hace para evaluar conocimientos."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-nature",
@@ -1901,7 +1915,8 @@
         },
         "hint": "Agua que fluye."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-transport",
@@ -1960,7 +1975,8 @@
         },
         "hint": "Vuela en el cielo."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-technology",
@@ -2019,7 +2035,8 @@
         },
         "hint": "Red mundial de comunicación."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-emotions",
@@ -2078,7 +2095,8 @@
         },
         "hint": "Cuando necesitas dormir."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-food-drinks",
@@ -2137,7 +2155,8 @@
         },
         "hint": "Proteína animal."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-furniture",
@@ -2196,7 +2215,8 @@
         },
         "hint": "Mueble para el salón."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-fruits",
@@ -2256,7 +2276,8 @@
         },
         "hint": "Fruta naranja."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "vocabulary-vegetables",
@@ -2315,7 +2336,8 @@
         },
         "hint": "Tubérculo muy común."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "reading-city",
@@ -2384,7 +2406,7 @@
     "title": "Lectura: Café y amigos",
     "activityId": "reading-cafe",
     "durationMinutes": 7,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás comprender una conversación en un café.",
     "passage": "Anna und Marta sitzen im Café. Sie trinken Kaffee und reden. Das Café ist gemütlich. Marta empfiehlt den Apfelkuchen. Anna probiert den Kuchen und findet ihn sehr lecker. Die Freunde haben einen entspannten Nachmittag.",
     "questions": [
@@ -2446,7 +2468,7 @@
     "title": "Lectura: En la estación",
     "activityId": "reading-station",
     "durationMinutes": 7,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás comprender instrucciones en una estación de tren.",
     "passage": "Peter steht im Bahnhof. Er sucht Gleis drei. Auf dem Informationsschirm steht: Der Zug nach München fährt von Gleis drei um zehn Uhr. Peter kauft noch schnell eine Fahrkarte am Automaten. Dann geht er zum Gleis und wartet auf den Zug.",
     "questions": [
@@ -2508,7 +2530,7 @@
     "title": "Lectura: En el mercado",
     "activityId": "reading-market",
     "durationMinutes": 7,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás comprender una compra en el mercado.",
     "passage": "Auf dem Markt gibt es viele Stände. Eine Verkäuferin verkauft frisches Obst und Gemüse. Ein Kunde kommt zu ihrem Stand. Sie fragt: \"Was möchten Sie?\" Der Kunde sagt: \"Ein Kilo Äpfel, bitte.\" Die Verkäuferin wiegt die Äpfel und sagt den Preis. Der Kunde bezahlt und ist zufrieden.",
     "questions": [
@@ -2570,7 +2592,7 @@
     "title": "Lectura: El tiempo",
     "activityId": "reading-weather",
     "durationMinutes": 7,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás comprender un texto sobre el tiempo atmosférico.",
     "passage": "Heute regnet es. Das Wetter ist nicht gut. Wenn es kalt ist, sollte man eine Jacke tragen. Wenn die Sonne scheint, ist es warm und schön. Viele Menschen gehen dann spazieren. Das Wetter in Deutschland wechselt oft.",
     "questions": [
@@ -2879,7 +2901,8 @@
         "hint": "Wiederholen significa hacer o decir algo otra vez.",
         "explanation": "La frase pide amablemente que repitan algo más despacio."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "reading-restaurant",
@@ -2938,7 +2961,8 @@
         },
         "hint": "Nachspeise es el postre."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "reading-library",
@@ -2997,7 +3021,8 @@
         },
         "hint": "Ausleihen es tomar prestado."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "reading-b1-bank",
@@ -3056,7 +3081,8 @@
         },
         "hint": "Überweisen significa enviar o transferir."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-job",
@@ -3115,7 +3141,8 @@
         },
         "hint": "Es el dinero que recibes por tu trabajo."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-email",
@@ -3174,7 +3201,8 @@
         },
         "hint": "Es la línea que describe el contenido del correo."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-airport",
@@ -3233,7 +3261,8 @@
         },
         "hint": "Es la acción de entrar al avión."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-meeting",
@@ -3292,7 +3321,8 @@
         },
         "hint": "Vorstellen significa presentar o introducir algo."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-hotel",
@@ -3351,7 +3381,8 @@
         },
         "hint": "Zimmer significa habitación y Schlüssel significa llave."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-sports",
@@ -3410,7 +3441,8 @@
         },
         "hint": "Es la persona que dirige al equipo."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-interview",
@@ -3469,7 +3501,8 @@
         },
         "hint": "Son tus puntos a mejorar."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-culture",
@@ -3528,7 +3561,8 @@
         },
         "hint": "Es una celebración especial."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-technology",
@@ -3587,7 +3621,8 @@
         },
         "hint": "Es un programa para el móvil."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-health",
@@ -3646,7 +3681,8 @@
         },
         "hint": "Es el documento que necesitas para comprar medicamentos."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-travel",
@@ -3705,7 +3741,8 @@
         },
         "hint": "Es garantizar un lugar con antelación."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-education",
@@ -3764,7 +3801,8 @@
         },
         "hint": "Es lo que obtienes al terminar tus estudios."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-music",
@@ -3823,7 +3861,8 @@
         },
         "hint": "Es quien canta en una canción."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-environment",
@@ -3882,7 +3921,8 @@
         },
         "hint": "Es energía que no se agota."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-food",
@@ -3941,7 +3981,8 @@
         },
         "hint": "Es el conjunto de instrucciones para cocinar."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-housing",
@@ -4000,7 +4041,8 @@
         },
         "hint": "Es quien alquila la vivienda."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-shopping",
@@ -4059,7 +4101,8 @@
         },
         "hint": "Es el recibo que te dan al pagar."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-communication",
@@ -4118,7 +4161,8 @@
         },
         "hint": "Es un mensaje corto por teléfono."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-news",
@@ -4177,7 +4221,8 @@
         },
         "hint": "Es quien reporta las noticias."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-history",
@@ -4236,7 +4281,8 @@
         },
         "hint": "Es un periodo de 100 años."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-art",
@@ -4295,7 +4341,8 @@
         },
         "hint": "Es una obra tridimensional."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-social",
@@ -4354,7 +4401,8 @@
         },
         "hint": "Es alguien con quien tienes una relación cercana."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-volunteer",
@@ -4413,7 +4461,8 @@
         },
         "hint": "Es dar apoyo a alguien."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-festival",
@@ -4472,7 +4521,8 @@
         },
         "hint": "Es lo que necesitas para entrar."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-politics",
@@ -4531,7 +4581,8 @@
         },
         "hint": "Es ejercer tu derecho electoral."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-media",
@@ -4590,7 +4641,8 @@
         },
         "hint": "Son anuncios para promover productos."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-weather",
@@ -4649,7 +4701,8 @@
         },
         "hint": "Es una tormenta con rayos."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-economy",
@@ -4708,7 +4761,8 @@
         },
         "hint": "Es el medio de intercambio."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-sports2",
@@ -4767,7 +4821,8 @@
         },
         "hint": "Es una competición importante."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-literature",
@@ -4826,7 +4881,8 @@
         },
         "hint": "Es el lugar con muchos libros."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b1-science",
@@ -4885,7 +4941,8 @@
         },
         "hint": "Es encontrar algo nuevo."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "reading-b2-career-advancement",
@@ -4944,7 +5001,8 @@
         },
         "hint": "Es el progreso en tu carrera."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-business-negotiation",
@@ -5003,7 +5061,8 @@
         },
         "hint": "Es el resultado de una negociación exitosa."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-academic-writing",
@@ -5062,7 +5121,8 @@
         },
         "hint": "Es la lista de fuentes consultadas."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-scientific-research",
@@ -5121,7 +5181,8 @@
         },
         "hint": "Es lo que obtienes al final."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-political-debate",
@@ -5180,7 +5241,8 @@
         },
         "hint": "Es un argumento que se opone a otro."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-cultural-analysis",
@@ -5239,7 +5301,8 @@
         },
         "hint": "Es el sentido de pertenencia a una cultura."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-economic-trends",
@@ -5298,7 +5361,8 @@
         },
         "hint": "Es la dirección general de algo."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-global-issues",
@@ -5357,7 +5421,8 @@
         },
         "hint": "Es usar recursos sin agotarlos."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-environmental-policy",
@@ -5416,7 +5481,8 @@
         },
         "hint": "Es energía que no contamina."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-medical-ethics",
@@ -5475,7 +5541,8 @@
         },
         "hint": "Es la ética aplicada a la medicina y biología."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-legal-system",
@@ -5534,7 +5601,8 @@
         },
         "hint": "Es quien representa legalmente a alguien."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-financial-planning",
@@ -5593,7 +5661,8 @@
         },
         "hint": "Es reservar dinero para el futuro."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-international-relations",
@@ -5652,7 +5721,8 @@
         },
         "hint": "Es un acuerdo entre países."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-philosophy",
@@ -5711,7 +5781,8 @@
         },
         "hint": "Es la capacidad de pensar lógicamente."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-advanced-technology",
@@ -5770,7 +5841,8 @@
         },
         "hint": "Es hacer procesos automáticos."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-sustainable-development",
@@ -5829,7 +5901,8 @@
         },
         "hint": "Son las personas que vendrán después."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-social-justice",
@@ -5888,7 +5961,8 @@
         },
         "hint": "Son derechos fundamentales de toda persona."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-media-literacy",
@@ -5947,7 +6021,8 @@
         },
         "hint": "Es un origen de información fiable."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-psychology",
@@ -6006,7 +6081,8 @@
         },
         "hint": "Es el bienestar emocional y psicológico."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-sociology",
@@ -6065,7 +6141,8 @@
         },
         "hint": "Es la organización de la sociedad."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-anthropology",
@@ -6124,7 +6201,8 @@
         },
         "hint": "Es la variedad de culturas."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-linguistics",
@@ -6183,7 +6261,8 @@
         },
         "hint": "Es aprender a hablar."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-modern-art",
@@ -6242,7 +6321,8 @@
         },
         "hint": "Es un grupo de artistas con estilo similar."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-contemporary-literature",
@@ -6301,7 +6381,8 @@
         },
         "hint": "Es el tipo de obra literaria."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-entrepreneurship",
@@ -6360,7 +6441,8 @@
         },
         "hint": "Es el documento que describe tu negocio."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-innovation",
@@ -6419,7 +6501,8 @@
         },
         "hint": "Es crear un nuevo producto."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-corporate-culture",
@@ -6478,7 +6561,8 @@
         },
         "hint": "Son los principios que guían la empresa."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-digital-privacy",
@@ -6537,7 +6621,8 @@
         },
         "hint": "Es tu presencia y datos en internet."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "reading-b2-ai-ethics",
@@ -6596,7 +6681,8 @@
         },
         "hint": "Es ser claro y visible en los procesos."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "grammar-articles",
@@ -6672,7 +6758,7 @@
     "title": "Orden de palabras",
     "activityId": "grammar-word-order",
     "durationMinutes": 8,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás usar el orden básico de palabras en alemán.",
     "explanation": {
       "rule": "En alemán, el verbo conjugado va en segunda posición en una oración principal. El sujeto puede ir primero o después del elemento inicial.",
@@ -6741,7 +6827,7 @@
     "title": "Verbos en presente",
     "activityId": "grammar-present",
     "durationMinutes": 8,
-    "level": "A1",
+    "level": "A2",
     "objective": "Al terminar esta lección podrás conjugar verbos regulares en presente.",
     "explanation": {
       "rule": "Los verbos regulares en presente se conjugan añadiendo -e para ich, -st para du, -t para er/sie/es, -en para wir y ihr, y -en para sie/Sie.",
@@ -6862,7 +6948,8 @@
         },
         "hint": "Kaffee es masculino y aquí es objeto directo."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-accusative",
@@ -6921,7 +7008,8 @@
         },
         "hint": "El artículo neutro ein no cambia en acusativo."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-modal-verbs",
@@ -6980,7 +7068,8 @@
         },
         "hint": "El verbo modal conjugado ocupa la segunda posición."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-dative",
@@ -7039,7 +7128,8 @@
         },
         "hint": "Gehören expresa a quién pertenece algo."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-perfect",
@@ -7098,7 +7188,8 @@
         },
         "hint": "El participio suele ir al final en una oración principal."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-noun-plural",
@@ -7157,7 +7248,8 @@
         },
         "hint": "Algunos sustantivos neutros tienen umlaut (ü) en el plural."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-separable-verbs",
@@ -7216,7 +7308,8 @@
         },
         "hint": "Con er, anziehen se conjuga zieht, y an va al final."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-genitive",
@@ -7275,7 +7368,8 @@
         },
         "hint": "El genitivo expresa posesión."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "grammar-imperative",
@@ -7334,7 +7428,8 @@
         },
         "hint": "El imperativo formal usa el infinitivo + Sie."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-future",
@@ -7393,7 +7488,8 @@
         },
         "hint": "Werden + infinitivo expresa futuro."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-subjunctive",
@@ -7452,7 +7548,8 @@
         },
         "hint": "En condiciones hipotéticas se usa Konjunktiv II."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "grammar-prepositions",
@@ -7511,7 +7608,8 @@
         },
         "hint": "Wechselpräpositionen cambian el caso."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-reflexive",
@@ -7570,7 +7668,8 @@
         },
         "hint": "Sentimiento positivo reflexivo."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "grammar-relative",
@@ -7629,7 +7728,8 @@
         },
         "hint": "Die se usa para femenino y plural."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "dictation-basics",
@@ -7679,7 +7779,8 @@
         },
         "hint": "Es una despedida formal."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "dictation-a2",
@@ -7729,7 +7830,8 @@
         },
         "hint": "Habla de ir a trabajar."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "dictation-b1",
@@ -7779,7 +7881,8 @@
         },
         "hint": "Habla de estudiar un idioma."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "dictation-b2",
@@ -7829,7 +7932,8 @@
         },
         "hint": "Condición hipotética al inicio de la frase."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "fill-blanks-basics",
@@ -7879,7 +7983,8 @@
         },
         "hint": "Zu + der = zur."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "fill-blanks-a2",
@@ -7929,7 +8034,8 @@
         },
         "hint": "Zeit es femenino, usa keine."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "fill-blanks-b1",
@@ -7979,7 +8085,8 @@
         },
         "hint": "Werden se conjuga con ich como werde."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "fill-blanks-b2",
@@ -8029,7 +8136,8 @@
         },
         "hint": "Könnte es forma condicional de können."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "word-order-basics",
@@ -8091,7 +8199,8 @@
         },
         "hint": "El sujeto va primero."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "word-order-a2",
@@ -8159,7 +8268,8 @@
         },
         "hint": "El prefijo va al final."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "word-order-b1",
@@ -8227,7 +8337,8 @@
         },
         "hint": "Con dass, el verbo va al final."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "word-order-b2",
@@ -8297,7 +8408,8 @@
         },
         "hint": "Discurso indirecto con dass."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "write-response-basics",
@@ -8350,7 +8462,8 @@
         "feedback": "Respuestas comunes: Mir geht es gut / Mir geht es nicht so gut / Es geht mir gut.",
         "explanation": "«Mir geht es» inicia una respuesta sobre cómo te sientes; después puedes añadir, por ejemplo, «gut» (bien)."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "write-response-a2",
@@ -8403,7 +8516,8 @@
         "feedback": "Ejemplo: Meine Familie besteht aus meinem Vater, meiner Mutter und meinem Bruder.",
         "explanation": "«Meine Familie» significa «mi familia» y presenta a las personas sobre las que pide escribir la consigna."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "write-response-b1",
@@ -8456,7 +8570,8 @@
         "feedback": "Ejemplo: Im Jahr 2025 werde ich Deutsch lernen und nach Deutschland reisen.",
         "explanation": "«Im Jahr» significa «en el año» y sirve para situar en el tiempo los planes que harás en el futuro."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "write-response-b2",
@@ -8509,7 +8624,8 @@
         "feedback": "Ejemplo: Eine Erfahrung, die mein Leben verändert hat, war mein Auslandsjahr.",
         "explanation": "«Eine Erfahrung» significa «una experiencia» y da inicio al relato personal que solicita la consigna."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "listening-basics",
@@ -8595,7 +8711,8 @@
         },
         "hint": "Escucha \"einen Tisch für zwei Personen\"."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "listening-a2",
@@ -8681,7 +8798,8 @@
         },
         "hint": "Escucha \"zum See\"."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "listening-b1",
@@ -8767,7 +8885,8 @@
         },
         "hint": "Escucha \"weil es die Umwelt schützt\"."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "listening-b2",
@@ -8853,7 +8972,8 @@
         },
         "hint": "Escucha \"mehr öffentliche Verkehrsmittel\"."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "story-a1-family",
@@ -8910,7 +9030,8 @@
         },
         "hint": "El nombre está en el texto."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "story-a2-weekend",
@@ -8971,7 +9092,8 @@
         "feedback": "El narrador lee un libro y descansa el domingo.",
         "explanation": "«Am Sonntag» significa «el domingo» y sitúa en ese día las acciones del narrador que pide contar la consigna."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "story-b1-weekend",
@@ -9030,7 +9152,8 @@
         "feedback": "El texto dice que a Anna le gusta leer y pasear los domingos.",
         "explanation": "«Am Sonntag» significa «el domingo»; esa expresión ubica en ese día las actividades que le gustan a Anna."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "story-b2-career",
@@ -9084,7 +9207,8 @@
         "feedback": "Thomas ahora trabaja como freiberuflicher Berater (consultor independiente).",
         "explanation": "«Sein neuer Job ist» significa «su nuevo trabajo es» y presenta la profesión actual de Thomas."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "story-b2-travel",
@@ -9145,7 +9269,8 @@
         "feedback": "A la protagonista le gustó la cultura y la comida japonesa.",
         "explanation": "«Am besten» significa «lo que más» y sirve para destacar qué fue lo que más disfrutó la protagonista del viaje."
       }
-    ]
+    ],
+    "level": "B2"
   },
   {
     "id": "challenge-a1-city",
@@ -9230,7 +9355,8 @@
         },
         "hint": "Escucha el número que aparece después de «Gleis»."
       }
-    ]
+    ],
+    "level": "A1"
   },
   {
     "id": "challenge-a2-weekend",
@@ -9317,7 +9443,8 @@
         },
         "hint": "Presta atención al día y a la hora del mensaje."
       }
-    ]
+    ],
+    "level": "A2"
   },
   {
     "id": "challenge-b1-travel",
@@ -9397,7 +9524,8 @@
         },
         "hint": "El verbo indica que hay que continuar en otro transporte."
       }
-    ]
+    ],
+    "level": "B1"
   },
   {
     "id": "challenge-b2-work",
@@ -9486,6 +9614,7 @@
         },
         "hint": "Escucha qué acción se debería realizar antes de continuar."
       }
-    ]
+    ],
+    "level": "B2"
   }
 ]

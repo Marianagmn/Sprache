@@ -69,6 +69,25 @@ internal fun Route.authRoutes(database: UserRepository, tokens: TokenService, ac
             val result = accounts.login(email, password)
             call.respond(authResponse(result.user, result.token))
         }
+        post("/forgot-password") {
+            val body = call.receive<JsonObject>()
+            val email = body.string("email").trim().lowercase(Locale.ROOT)
+            val token = accounts.requestPasswordReset(email)
+            call.respond(HttpStatusCode.OK, buildJsonObject {
+                put("message", JsonPrimitive("Código de recuperación generado."))
+                put("resetToken", JsonPrimitive(token))
+            })
+        }
+        post("/reset-password") {
+            val body = call.receive<JsonObject>()
+            val email = body.string("email").trim().lowercase(Locale.ROOT)
+            val token = body.string("token")
+            val newPassword = body.string("newPassword")
+            accounts.resetPassword(email, token, newPassword)
+            call.respond(HttpStatusCode.OK, buildJsonObject {
+                put("message", JsonPrimitive("Contraseña actualizada con éxito."))
+            })
+        }
         get("/me") {
             call.respond(userResponse(call.currentUser(database, tokens)))
         }
@@ -706,6 +725,34 @@ internal fun Route.mascotRoutes(database: UserRepository, tokens: TokenService) 
             call.respond(buildJsonObject {
                 put("success", JsonPrimitive(true))
                 put("mascot", updated.objectOrEmpty("mascot"))
+            })
+        }
+    }
+}
+
+/** Endpoints básicos de Inteligencia Artificial para tutor conversacional y generación (RF-137–149). */
+internal fun Route.aiRoutes(aiService: AiService = AiService()) {
+    route("/ai") {
+        post("/chat") {
+            val body = call.receive<JsonObject>()
+            val message = body.string("message")
+            val level = body.stringOrNull("level") ?: "A1"
+            val topic = body.stringOrNull("topic")
+            val result = aiService.chat(message, level, topic)
+            call.respond(HttpStatusCode.OK, buildJsonObject {
+                put("reply", JsonPrimitive(result.reply))
+                put("suggestions", JsonArray(result.suggestions.map(::JsonPrimitive)))
+                result.grammarTip?.let { put("grammarTip", JsonPrimitive(it)) }
+            })
+        }
+        post("/generate-exercise") {
+            val body = call.receive<JsonObject>()
+            val level = body.stringOrNull("level") ?: "A1"
+            val topic = body.stringOrNull("topic")
+            val type = body.stringOrNull("type")
+            val exercise = aiService.generateExercise(level, topic, type)
+            call.respond(HttpStatusCode.OK, buildJsonObject {
+                put("exercise", exercise)
             })
         }
     }

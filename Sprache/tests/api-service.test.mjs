@@ -172,6 +172,25 @@ test('eliminar la cuenta usa DELETE con la contraseña en el cuerpo', () => {
   });
 });
 
+test('recuperación de contraseña solicita token y restablece clave (RF-023)', async () => {
+  const requests = [];
+  await withFetch(async (url, options) => {
+    requests.push({ url, method: options.method, body: JSON.parse(options.body) });
+    if (url.endsWith('/auth/forgot-password')) {
+      return new Response(JSON.stringify({ resetToken: 'RESET123' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({ message: 'OK' }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }, async () => {
+    const forgot = await api.post('/auth/forgot-password', { email: 'user@example.com' });
+    assert.equal(forgot.resetToken, 'RESET123');
+    const reset = await api.post('/auth/reset-password', { email: 'user@example.com', token: 'RESET123', newPassword: 'new-password' });
+    assert.deepEqual(reset, { message: 'OK' });
+  });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].body.email, 'user@example.com');
+  assert.equal(requests[1].body.newPassword, 'new-password');
+});
+
 test('la app usa la API por defecto, la demo local es explícita y producción exige HTTPS', () => {
   assert.deepEqual(resolveApiConfig({}), { mode: 'remote', baseUrl: DEFAULT_API_URL, error: null });
   assert.equal(resolveApiConfig({ apiUrl: ' https://api.sprache.app/api/ ' }).baseUrl, 'https://api.sprache.app/api');

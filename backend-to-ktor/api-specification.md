@@ -113,6 +113,44 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
 
 ### 1.7 Exportar Datos de la Cuenta
 - **Método:** `GET` · **Ruta:** `/api/auth/export` · **Público:** No (Bearer Token)
+- **Response (200 OK):** Archivo JSON descargable con todos los datos del perfil y sesiones del usuario.
+
+### 1.8 Solicitar Recuperación de Contraseña (RF-023)
+- **Método:** `POST`
+- **Ruta:** `/api/auth/forgot-password`
+- **Público:** Sí
+- **Request Body:**
+  ```json
+  {
+    "email": "juan@example.com"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "message": "Código de recuperación generado.",
+    "resetToken": "A1B2C3D4"
+  }
+  ```
+
+### 1.9 Restablecer Contraseña con Código (RF-023)
+- **Método:** `POST`
+- **Ruta:** `/api/auth/reset-password`
+- **Público:** Sí
+- **Request Body:**
+  ```json
+  {
+    "email": "juan@example.com",
+    "token": "A1B2C3D4",
+    "newPassword": "NuevaPassword123"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "message": "Contraseña actualizada con éxito."
+  }
+  ```
 - **Response (200 OK):** `{ "exportedAt": "...", "format": "sprache-export-v1", "user": { ... } }` con todo el perfil, sesiones y progreso; nunca incluye la contraseña.
 
 ### 1.5 Eliminar Cuenta
@@ -465,5 +503,61 @@ En el servidor implementado, las rutas privadas requieren la cabecera `Authoriza
   ```json
   {
     "success": true
+  }
+  ```
+
+---
+
+## 7. Tutor de Inteligencia Artificial y Ejercicios (`/api/ai`)
+
+### 7.1 Conversación con Tutor IA (RF-137–149)
+- **Método:** `POST`
+- **Ruta:** `/api/ai/chat`
+- **Público:** Sí
+- **Request Body:**
+  ```json
+  {
+    "message": "¿Cómo funciona el acusativo?",
+    "level": "A1",
+    "topic": "gramática"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "reply": "En alemán, el acusativo (Akkusativ) señala el objeto directo...",
+    "suggestions": [
+      "¿Me das un ejemplo con femenino?",
+      "¿Cuál es la diferencia con el dativo?",
+      "Generar ejercicio de acusativo"
+    ],
+    "grammarTip": "Regla de oro: der -> den en acusativo. Die y das no cambian."
+  }
+  ```
+
+### 7.2 Generar Ejercicio Interactivo con IA (RF-137–149)
+- **Método:** `POST`
+- **Ruta:** `/api/ai/generate-exercise`
+- **Público:** Sí
+- **Request Body:**
+  ```json
+  {
+    "level": "A2",
+    "topic": "orden-de-palabras",
+    "type": "word-order"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "exercise": {
+      "id": "ai-ex-a2-1712345678",
+      "type": "word-order",
+      "level": "A2",
+      "prompt": "Ordena la frase en presente respetando la regla del verbo en posición 2:",
+      "words": ["Heute", "trinke", "ich", "einen", "Kaffee"],
+      "answer": "Heute trinke ich einen Kaffee",
+      "explanation": "Al iniciar la frase con un complemento temporal..."
+    }
   }
   ```
