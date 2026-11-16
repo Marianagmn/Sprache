@@ -72,10 +72,11 @@ internal fun Route.authRoutes(database: UserRepository, tokens: TokenService, ac
         post("/forgot-password") {
             val body = call.receive<JsonObject>()
             val email = body.string("email").trim().lowercase(Locale.ROOT)
-            val token = accounts.requestPasswordReset(email)
+            val code = accounts.requestPasswordReset(email)
+            // Respuesta igual exista o no la cuenta. El código solo se incluye en modo demostración (sin servicio de correo).
             call.respond(HttpStatusCode.OK, buildJsonObject {
-                put("message", JsonPrimitive("Código de recuperación generado."))
-                put("resetToken", JsonPrimitive(token))
+                put("message", JsonPrimitive("Si el correo está registrado, se ha generado un código de recuperación."))
+                code?.let { put("resetToken", JsonPrimitive(it)) }
             })
         }
         post("/reset-password") {
@@ -151,6 +152,11 @@ private fun validateCredentials(name: String, email: String, password: String) {
     if (!Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email) || email.length > 254) {
         throw badRequest("El correo no tiene un formato válido.")
     }
+    validatePassword(password)
+}
+
+/** Misma regla para registrarse y para restablecer la contraseña. */
+internal fun validatePassword(password: String) {
     if (password.length < 8 || password.toByteArray(Charsets.UTF_8).size > 72) {
         throw badRequest("La contraseña debe tener al menos 8 caracteres y no superar el límite seguro de BCrypt.")
     }

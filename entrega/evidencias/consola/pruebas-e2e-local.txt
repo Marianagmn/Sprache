@@ -1,0 +1,8 @@
+== App · E2E en navegador con la demo local (sin servidor) y auditoría de accesibilidad
+Running 5 tests using 3 workers
+  ✓  3 e2e/activity-filters.spec.mjs:16:1 › combina nivel y categoría, muestra vacío y permite cambiar nivel (7.0s)
+  ✓  2 e2e/navigation.spec.mjs:3:1 › registro, pestañas, rutas de aprendizaje, reanudación tras reinicio y logout (7.9s)
+  ✓  1 e2e/accessibility.spec.mjs:60:3 › controles con nombre y tamaño táctil suficiente a 412px (12.0s)
+  ✓  4 e2e/accessibility.spec.mjs:60:3 › controles con nombre y tamaño táctil suficiente a 320px (8.3s)
+  ✓  5 e2e/accessibility.spec.mjs:85:1 › el texto ampliado al 200 % no se corta ni se sale de la pantalla (3.1s)
+  5 passed (27.8s)

@@ -1,0 +1,9 @@
+== App contra el backend real · E2E (API Ktor + base H2 en memoria)
+Running 6 tests using 1 worker
+  ✓  1 e2e-remote/account-lifecycle.spec.mjs:6:1 › cuenta en el servidor: registro, lección, ajustes, otra sesión y borrado (10.0s)
+  ✓  2 e2e-remote/account-lifecycle.spec.mjs:95:1 › sin conexión con el servidor la app avisa y permite reintentar (960ms)
+  ✓  3 e2e-remote/account-lifecycle.spec.mjs:153:1 › los seis formatos de ejercicio se completan en pantalla y el servidor los da por correctos (25.5s)
+  ✓  4 e2e-remote/account-lifecycle.spec.mjs:197:1 › una lección a medias se retoma tras cerrar sesión y las pantallas muestran los mismos datos (5.9s)
+  ✓  5 e2e-remote/account-lifecycle.spec.mjs:253:1 › la sesión se recupera al recargar, avisa sin conexión y se cierra si el servidor la rechaza (5.4s)
+  ✓  6 e2e-remote/account-lifecycle.spec.mjs:284:1 › un repaso de palabras falladas se corrige en el servidor tal como se mostró y completa su reto (5.1s)
+  6 passed (1.1m)

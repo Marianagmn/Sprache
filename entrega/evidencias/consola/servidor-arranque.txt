@@ -1,0 +1,6 @@
+17:18:08.547 INFO  Application - Autoreload is disabled because the development mode is off.
+17:18:09.118 WARN  Application - Base de datos: h2 LOCAL de este equipo. Para usar Firebase define FIREBASE_PROJECT_ID (ver README).
+17:18:09.355 INFO  Application - Catálogo cargado: 152 actividades, 152 lecciones, 4 lecturas, 8 módulos de teoría.
+17:18:09.521 INFO  Application - Application started in 1.216 seconds.
+17:18:09.701 INFO  Application - Responding at http://0.0.0.0:8097
+17:18:10.539 INFO  Application - 200 OK: GET - /api/health in 82ms

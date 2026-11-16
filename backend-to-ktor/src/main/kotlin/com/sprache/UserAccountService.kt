@@ -10,6 +10,7 @@ data class AuthenticatedUser(val user: JsonObject, val token: String)
 class UserAccountService(
     private val users: UserRepository,
     private val tokens: TokenService,
+    private val exposeResetCodes: Boolean = !isProduction(),
 ) {
     fun register(
         name: String,
@@ -60,47 +61,60 @@ class UserAccountService(
         return AuthenticatedUser(withDerivedStats(record.user), tokens.issue(normalizedEmail))
     }
 
-    private val resetTokens = java.util.concurrent.ConcurrentHashMap<String, Pair<String, java.time.Instant>>()
+    private data class ResetCode(val code: String, val expiresAt: java.time.Instant, val failedAttempts: Int = 0)
 
-    /** Genera un código de restablecimiento de contraseña temporal con caducidad de 15 minutos (RF-023). */
-    fun requestPasswordReset(email: String): String {
-        val normalizedEmail = email.trim().lowercase(Locale.ROOT)
-        users.findByEmail(normalizedEmail)
-            ?: throw ApiException(
-                io.ktor.http.HttpStatusCode.NotFound,
-                "USER_NOT_FOUND",
-                "No existe una cuenta registrada con ese correo.",
+    private val resetCodes = java.util.concurrent.ConcurrentHashMap<String, ResetCode>()
+
+    /**
+     * Pide un código de recuperación (RF-023). Seguridad:
+     * - La respuesta es idéntica exista o no la cuenta: no se puede averiguar qué correos están registrados.
+     * - El código solo viaja en la respuesta en modo demostración (`exposeResetCodes`, por defecto fuera de
+     *   producción), porque no hay servicio de correo. En producción se rechaza la petición (503) y no se
+     *   emite ningún código: entregarlo a quien lo pide permitiría tomar cualquier cuenta.
+     * - Caduca a los 15 minutos y se anula tras 5 intentos fallidos.
+     * Devuelve el código a mostrar en demostración (falso si la cuenta no existe) o null si no se expone.
+     */
+    fun requestPasswordReset(email: String): String? {
+        if (!exposeResetCodes) {
+            throw ApiException(
+                io.ktor.http.HttpStatusCode.ServiceUnavailable,
+                "RECOVERY_UNAVAILABLE",
+                "La recuperación de contraseña por correo aún no está disponible en esta instalación.",
             )
-        val token = java.util.UUID.randomUUID().toString().substring(0, 8).uppercase(Locale.ROOT)
-        resetTokens[normalizedEmail] = token to java.time.Instant.now().plusSeconds(900)
-        return token
+        }
+        val normalizedEmail = email.trim().lowercase(Locale.ROOT)
+        val code = java.util.UUID.randomUUID().toString().substring(0, 8).uppercase(Locale.ROOT)
+        if (users.findByEmail(normalizedEmail) != null) {
+            resetCodes[normalizedEmail] = ResetCode(code, java.time.Instant.now().plusSeconds(RESET_CODE_SECONDS))
+        }
+        return code
     }
 
-    /** Restablece la contraseña usando el código verificado. */
+    /** Restablece la contraseña con el código recibido; el mismo error para código ausente, caducado o incorrecto. */
     fun resetPassword(email: String, token: String, newPassword: String) {
         val normalizedEmail = email.trim().lowercase(Locale.ROOT)
-        val entry = resetTokens[normalizedEmail]
-            ?: throw ApiException(
-                io.ktor.http.HttpStatusCode.BadRequest,
-                "INVALID_TOKEN",
-                "El código de recuperación es inválido o ha expirado.",
-            )
-        if (entry.first != token.trim().uppercase(Locale.ROOT) || java.time.Instant.now().isAfter(entry.second)) {
-            resetTokens.remove(normalizedEmail)
-            throw ApiException(
-                io.ktor.http.HttpStatusCode.BadRequest,
-                "INVALID_TOKEN",
-                "El código de recuperación es inválido o ha expirado.",
-            )
+        val invalid = ApiException(
+            io.ktor.http.HttpStatusCode.BadRequest,
+            "INVALID_TOKEN",
+            "El código de recuperación es inválido o ha expirado.",
+        )
+        val entry = resetCodes[normalizedEmail] ?: throw invalid
+        if (java.time.Instant.now().isAfter(entry.expiresAt)) {
+            resetCodes.remove(normalizedEmail)
+            throw invalid
         }
-        if (newPassword.length < 6) {
-            throw ApiException(
-                io.ktor.http.HttpStatusCode.BadRequest,
-                "WEAK_PASSWORD",
-                "La contraseña debe tener al menos 6 caracteres.",
-            )
+        if (entry.code != token.trim().uppercase(Locale.ROOT)) {
+            if (entry.failedAttempts + 1 >= MAX_RESET_ATTEMPTS) resetCodes.remove(normalizedEmail)
+            else resetCodes[normalizedEmail] = entry.copy(failedAttempts = entry.failedAttempts + 1)
+            throw invalid
         }
+        validatePassword(newPassword)
         users.updatePassword(normalizedEmail, BCrypt.hashpw(newPassword, BCrypt.gensalt(12)))
-        resetTokens.remove(normalizedEmail)
+        resetCodes.remove(normalizedEmail)
+    }
+
+    private companion object {
+        const val RESET_CODE_SECONDS = 900L
+        const val MAX_RESET_ATTEMPTS = 5
     }
 }

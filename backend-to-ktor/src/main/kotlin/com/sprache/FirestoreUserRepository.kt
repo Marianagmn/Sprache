@@ -25,11 +25,15 @@ class FirestoreUserRepository(
         try {
             firestore.collection(collectionName).limit(1).get().get()
         } catch (error: Exception) {
-            throw IllegalStateException(
-                "No se pudo conectar con Firestore. Revisa FIREBASE_PROJECT_ID y las credenciales " +
-                    "(GOOGLE_APPLICATION_CREDENTIALS o FIRESTORE_EMULATOR_HOST).",
-                error,
-            )
+            val reason = generateSequence<Throwable>(error) { it.cause }.last().message?.lineSequence()?.firstOrNull().orEmpty()
+            val hint = when {
+                "does not exist" in reason || "NOT_FOUND" in reason ->
+                    "La base de datos no existe en ese proyecto: créala en Firebase → Firestore Database con el ID «(default)»."
+                "PERMISSION_DENIED" in reason || "UNAUTHENTICATED" in reason || "credentials" in reason.lowercase() ->
+                    "Faltan credenciales o permisos: define GOOGLE_APPLICATION_CREDENTIALS (cuenta de servicio con rol Cloud Datastore User) o usa FIRESTORE_EMULATOR_HOST."
+                else -> "Revisa FIREBASE_PROJECT_ID, la red y las credenciales (GOOGLE_APPLICATION_CREDENTIALS o FIRESTORE_EMULATOR_HOST)."
+            }
+            throw IllegalStateException("No se pudo conectar con Firestore. $hint\nMotivo de Google: $reason", error)
         }
     }
 

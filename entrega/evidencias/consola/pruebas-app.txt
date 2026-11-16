@@ -1,0 +1,332 @@
+== App · pruebas unitarias, arquitectura, rendimiento y cobertura
+
+> sprache@1.0.0 check
+> npm test && npm run test:coverage && npm run validate:activities
+
+
+> sprache@1.0.0 test
+> node --test tests/*.test.mjs
+
+(node:659810) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/aiService.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ el tutor IA responde de acuerdo al nivel CEFR y provee sugerencias (RF-137–149) (168.186368ms)
+✔ el generador IA produce ejercicios válidos y evaluables para cada nivel (RF-137–149) (29.255372ms)
+(node:659811) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/apiService.js?api-service-tests is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ el cliente agrega el token y serializa el cuerpo JSON (99.909792ms)
+✔ el cliente conserva la clave de idempotencia explícita para reintentos (1.060227ms)
+✔ el cliente propaga el estado HTTP y el mensaje de error del backend (1.760393ms)
+✔ una lectura se reintenta ante un 503 y devuelve la respuesta buena (1002.419285ms)
+✔ una escritura se reintenta una vez con la misma clave de idempotencia y conserva el error final (2.726182ms)
+✔ un 401 con sesión iniciada avisa a la app una vez; sin sesión no (1.935995ms)
+✔ una petición que no responde se cancela por tiempo y avisa con un mensaje claro (21.312363ms)
+✔ sin conexión el error se distingue de una respuesta del servidor (3.173118ms)
+✔ una respuesta JSON malformada produce un error controlado (1.062221ms)
+✔ eliminar la cuenta usa DELETE con la contraseña en el cuerpo (0.906947ms)
+✔ recuperación de contraseña solicita token y restablece clave (RF-023) (0.916776ms)
+✔ la app usa la API por defecto, la demo local es explícita y producción exige HTTPS (0.830172ms)
+✔ todos los imports locales apuntan a archivos que existen (4.98003ms)
+✔ las capas solo dependen de las inferiores (RNF-069–075) (0.970698ms)
+✔ la lógica de negocio no depende de React ni de la interfaz (0.882721ms)
+✔ no hay dependencias circulares entre módulos (RNF-076) (0.879515ms)
+✔ no quedan imports sin usar (RNF-076) (34.993307ms)
+✔ el código sigue las convenciones de nombres y formato del proyecto (RNF-077–079) (13.019882ms)
+(node:659813) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/authServiceCore.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ crear perfil valida los datos y restaura la sesión tras reiniciar el servicio (308.719717ms)
+✔ completar lección sin red guarda progreso local; logout y login conservan el progreso (459.340606ms)
+✔ eliminar la cuenta de la demo local exige la contraseña y borra sus datos (1310.171751ms)
+(node:659814) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/lessons.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ la corrección sigue la misma matriz de casos que el backend (RF-062–064) (5.623869ms)
+✔ cada tipo de ejercicio del contenido está registrado y su clave se corrige a sí misma (7.028097ms)
+✔ la respuesta se toma de la fuente que declara cada tipo (0.79718ms)
+✔ un tipo de ejercicio nuevo funciona solo con registrarlo (RF-066) (2.306387ms)
+✔ dictado y orden de palabras no enseñan la respuesta, y las fichas salen barajadas (3.808462ms)
+(node:659820) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/Activities.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ la recomendación respeta el tiempo disponible y el nivel del usuario (RF-128, RF-129–133) (5.174307ms)
+✔ Inicio cambia la práctica sugerida al elegir un tiempo por sesión (6.853987ms)
+✔ guardar una preferencia no borra las demás (0.604945ms)
+✔ las categorías siguen un orden pedagógico y lo pendiente va primero (2.716203ms)
+✔ el XP usa la misma regla que el backend, incluido el tope de 20 minutos (H-09) (1.928942ms)
+✔ el catálogo de accesorios coincide con el del backend (1.585843ms)
+✔ la mascota anuncia el próximo accesorio y cambia de ánimo sin castigar (0.854298ms)
+✔ la evaluación inicial coincide con la del backend y la ruta se recalcula (RF-118–123) (2.688791ms)
+✔ cada pregunta de escucha tiene audio y una clave que está entre sus opciones (RF-082) (1.12493ms)
+✔ los días se cuentan en hora local y las rachas no se rompen al cambiar de mes (0.88712ms)
+✔ se elige la voz alemana disponible y se distingue cuando no hay ninguna (RF-078–081) (0.518682ms)
+✔ el repaso espaciado usa los mismos intervalos que el backend (RNF-071) (0.977851ms)
+✔ la tendencia compara las últimas semanas sin juzgar (RF-099) (1.652148ms)
+(node:659826) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/homeService.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ Home ofrece una práctica inicial válida a un perfil nuevo (6.42223ms)
+✔ Home pone primero una lección en curso y limita el indicador a sus preguntas (0.650903ms)
+✔ Home retoma el mismo conjunto de preguntas de un repaso guardado (0.648668ms)
+(node:659832) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/Activities.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ rendimiento con 2200 sesiones — Inicio: elegir la práctica recomendada en menos de 40 ms (46.812877ms)
+✔ rendimiento con 2200 sesiones — Estadísticas derivadas del historial en menos de 25 ms (59.906318ms)
+✔ rendimiento con 2200 sesiones — Progreso: XP, insignias y retos en menos de 40 ms (139.599591ms)
+✔ rendimiento con 2200 sesiones — Progreso: semana actual y tendencia en menos de 25 ms (47.753197ms)
+✔ rendimiento con 2200 sesiones — Actividades: filtrar y agrupar el catálogo completo en menos de 10 ms (4.72132ms)
+✔ rendimiento con 2200 sesiones — Guardar una práctica nueva en menos de 60 ms (100.629685ms)
+✔ el usuario de referencia cabe holgadamente en el límite de almacenamiento (4.454814ms)
+(node:659838) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/lessons.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ los retos semanales se adaptan a la meta diaria y a la semana anterior (RF-109) (10.180597ms)
+✔ los repasos intercalan categorías o siguen la prioridad, según la preferencia (RF-117) (8.548045ms)
+✔ la recomendación se adapta a los resultados recientes en ambos sentidos (RF-124) (4.032485ms)
+(node:659850) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/Activities.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ los colores de texto y feedback cumplen contraste WCAG AA para texto normal (3.160033ms)
+✔ el catálogo tiene IDs únicos y cada actividad apunta a una lección (2.595114ms)
+✔ el catálogo local y el de Ktor tienen IDs únicos y campos sincronizados (2.521965ms)
+✔ las lecturas y los módulos teóricos están completos y distribuidos de A1 a B2 (0.556795ms)
+✔ el progreso de lecturas y teoría se fusiona por identificador (1.116594ms)
+✔ las rachas desbloquean accesorios permanentes y los días aprendidos se acumulan (2.554617ms)
+✔ la personalización solo permite elegir accesorios propios de cada categoría (0.500959ms)
+✔ las lecciones están completas, agrupadas por nivel y tema, y accesibles desde la ruta (0.912198ms)
+✔ los filtros devuelven solo la categoría seleccionada (0.444812ms)
+✔ el filtro por nivel solo muestra las lecciones de ese nivel (0.519664ms)
+✔ los filtros de nivel y categoría se pueden combinar y admiten resultado vacío (0.408844ms)
+✔ una actividad desconocida no abre otra lección por defecto (0.172317ms)
+✔ completar una lección registra duración real, aciertos, vocabulario y práctica por palabra (1.369252ms)
+✔ el resumen de sesión refleja resultados, duración y experiencia guardados (0.70751ms)
+✔ las respuestas correctas se validan igual en las lecciones y al guardar la sesión (2.356843ms)
+✔ cada ejercicio explica el significado de su respuesta dentro del contexto y sin mostrar la pista (2.226485ms)
+✔ las palabras falladas se guardan para repasar y se retiran al responderlas correctamente (0.832116ms)
+✔ repetir una palabra acumula intentos y actualiza su última fecha (0.672253ms)
+✔ los errores y las pistas programan repasos más próximos que los aciertos sólidos (0.351626ms)
+✔ el repaso elige primero las palabras difíciles que ya vencieron (0.985656ms)
+✔ el repaso prioriza las palabras cuyo momento recomendado pasó hace más tiempo (0.289338ms)
+✔ la evaluación inicial recomienda A1 o A2 según las respuestas correctas (0.379138ms)
+✔ la ruta desbloquea lecciones en orden y respeta el nivel recomendado (1.671154ms)
+✔ la ruta agrupa IDs únicos que existen en el catálogo (0.303104ms)
+✔ el progreso semanal y la racha se derivan de fechas de sesiones (0.671521ms)
+✔ las sesiones antiguas sin tiempo medido no suman minutos estimados (0.32219ms)
+✔ las metas diarias se comprueban con el tiempo real acumulado por día (0.254772ms)
+✔ la experiencia reconoce práctica completada, tiempo dedicado y aciertos (0.313624ms)
+✔ los retos semanales reconocen días, prácticas, tiempo y palabras distintas (0.890416ms)
+✔ los avisos de celebración aparecen al desbloquear retos o insignias, no en cada visita (1.786453ms)
+✔ las insignias se obtienen por logros históricos (0.35893ms)
+✔ el resumen limita aciertos y maneja sesiones sin preguntas (0.255794ms)
+✔ reiniciar progreso conserva perfil/meta y borra las sesiones (0.654258ms)
+(node:659858) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/theme.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ todos los pares de texto y fondo que usa la interfaz cumplen WCAG AA (RNF-024) (4.107227ms)
+✔ los colores salen del tema: no hay colores sueltos en pantallas ni componentes (12.257629ms)
+✔ ningún control táctil declara menos de 44 puntos (RNF-026–028) (32.585348ms)
+✔ la política de privacidad cubre cada dato que se guarda del usuario (RNF-042–043, RNF-052) (1.480784ms)
+✔ una versión publicada no puede guardar credenciales en el dispositivo ni hablar sin cifrar (RNF-040–041, RNF-044) (0.953074ms)
+✔ la app no pide permisos del dispositivo que no usa (RNF-054) (0.634301ms)
+ℹ tests 93
+ℹ suites 0
+ℹ pass 93
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2449.82594
+
+> sprache@1.0.0 test:coverage
+> node --test --experimental-test-coverage --test-coverage-include='services/**' --test-coverage-lines=88 --test-coverage-branches=72 --test-coverage-functions=88 tests/*.test.mjs
+
+(node:659937) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/aiService.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ el tutor IA responde de acuerdo al nivel CEFR y provee sugerencias (RF-137–149) (196.963856ms)
+✔ el generador IA produce ejercicios válidos y evaluables para cada nivel (RF-137–149) (32.151847ms)
+(node:659938) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/apiService.js?api-service-tests is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ el cliente agrega el token y serializa el cuerpo JSON (111.881218ms)
+✔ el cliente conserva la clave de idempotencia explícita para reintentos (1.140049ms)
+✔ el cliente propaga el estado HTTP y el mensaje de error del backend (2.111218ms)
+✔ una lectura se reintenta ante un 503 y devuelve la respuesta buena (1002.902169ms)
+✔ una escritura se reintenta una vez con la misma clave de idempotencia y conserva el error final (2.660627ms)
+✔ un 401 con sesión iniciada avisa a la app una vez; sin sesión no (1.649253ms)
+✔ una petición que no responde se cancela por tiempo y avisa con un mensaje claro (21.339585ms)
+✔ sin conexión el error se distingue de una respuesta del servidor (2.355179ms)
+✔ una respuesta JSON malformada produce un error controlado (1.005604ms)
+✔ eliminar la cuenta usa DELETE con la contraseña en el cuerpo (1.031714ms)
+✔ recuperación de contraseña solicita token y restablece clave (RF-023) (1.134568ms)
+✔ la app usa la API por defecto, la demo local es explícita y producción exige HTTPS (0.90843ms)
+✔ todos los imports locales apuntan a archivos que existen (6.878935ms)
+✔ las capas solo dependen de las inferiores (RNF-069–075) (2.281109ms)
+✔ la lógica de negocio no depende de React ni de la interfaz (1.719055ms)
+✔ no hay dependencias circulares entre módulos (RNF-076) (1.438534ms)
+✔ no quedan imports sin usar (RNF-076) (56.566134ms)
+✔ el código sigue las convenciones de nombres y formato del proyecto (RNF-077–079) (13.242524ms)
+(node:659940) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/authServiceCore.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ crear perfil valida los datos y restaura la sesión tras reiniciar el servicio (557.39244ms)
+✔ completar lección sin red guarda progreso local; logout y login conservan el progreso (887.75718ms)
+✔ eliminar la cuenta de la demo local exige la contraseña y borra sus datos (2474.679016ms)
+(node:659946) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/lessons.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ la corrección sigue la misma matriz de casos que el backend (RF-062–064) (6.927045ms)
+✔ cada tipo de ejercicio del contenido está registrado y su clave se corrige a sí misma (7.508827ms)
+✔ la respuesta se toma de la fuente que declara cada tipo (0.71262ms)
+✔ un tipo de ejercicio nuevo funciona solo con registrarlo (RF-066) (2.151083ms)
+✔ dictado y orden de palabras no enseñan la respuesta, y las fichas salen barajadas (5.155291ms)
+(node:659947) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/Activities.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ la recomendación respeta el tiempo disponible y el nivel del usuario (RF-128, RF-129–133) (6.133634ms)
+✔ Inicio cambia la práctica sugerida al elegir un tiempo por sesión (7.77415ms)
+✔ guardar una preferencia no borra las demás (0.582583ms)
+✔ las categorías siguen un orden pedagógico y lo pendiente va primero (3.210399ms)
+✔ el XP usa la misma regla que el backend, incluido el tope de 20 minutos (H-09) (2.317237ms)
+✔ el catálogo de accesorios coincide con el del backend (1.912171ms)
+✔ la mascota anuncia el próximo accesorio y cambia de ánimo sin castigar (0.994372ms)
+✔ la evaluación inicial coincide con la del backend y la ruta se recalcula (RF-118–123) (3.400138ms)
+✔ cada pregunta de escucha tiene audio y una clave que está entre sus opciones (RF-082) (1.34707ms)
+✔ los días se cuentan en hora local y las rachas no se rompen al cambiar de mes (0.931063ms)
+✔ se elige la voz alemana disponible y se distingue cuando no hay ninguna (RF-078–081) (0.588845ms)
+✔ el repaso espaciado usa los mismos intervalos que el backend (RNF-071) (1.131692ms)
+✔ la tendencia compara las últimas semanas sin juzgar (RF-099) (1.781262ms)
+(node:659953) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/services/homeService.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ Home ofrece una práctica inicial válida a un perfil nuevo (10.780823ms)
+✔ Home pone primero una lección en curso y limita el indicador a sus preguntas (0.85051ms)
+✔ Home retoma el mismo conjunto de preguntas de un repaso guardado (0.888071ms)
+(node:659959) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/Activities.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ rendimiento con 2200 sesiones — Inicio: elegir la práctica recomendada en menos de 40 ms (69.07596ms)
+✔ rendimiento con 2200 sesiones — Estadísticas derivadas del historial en menos de 25 ms (93.076844ms)
+✔ rendimiento con 2200 sesiones — Progreso: XP, insignias y retos en menos de 40 ms (166.619922ms)
+✔ rendimiento con 2200 sesiones — Progreso: semana actual y tendencia en menos de 25 ms (54.212788ms)
+✔ rendimiento con 2200 sesiones — Actividades: filtrar y agrupar el catálogo completo en menos de 10 ms (6.18416ms)
+✔ rendimiento con 2200 sesiones — Guardar una práctica nueva en menos de 60 ms (116.908398ms)
+✔ el usuario de referencia cabe holgadamente en el límite de almacenamiento (4.862547ms)
+(node:659966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/lessons.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ los retos semanales se adaptan a la meta diaria y a la semana anterior (RF-109) (16.625288ms)
+✔ los repasos intercalan categorías o siguen la prioridad, según la preferencia (RF-117) (13.210843ms)
+✔ la recomendación se adapta a los resultados recientes en ambos sentidos (RF-124) (5.572ms)
+(node:659973) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/data/Activities.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ los colores de texto y feedback cumplen contraste WCAG AA para texto normal (5.157335ms)
+✔ el catálogo tiene IDs únicos y cada actividad apunta a una lección (4.126052ms)
+✔ el catálogo local y el de Ktor tienen IDs únicos y campos sincronizados (3.922227ms)
+✔ las lecturas y los módulos teóricos están completos y distribuidos de A1 a B2 (0.882401ms)
+✔ el progreso de lecturas y teoría se fusiona por identificador (1.705049ms)
+✔ las rachas desbloquean accesorios permanentes y los días aprendidos se acumulan (3.282445ms)
+✔ la personalización solo permite elegir accesorios propios de cada categoría (0.687321ms)
+✔ las lecciones están completas, agrupadas por nivel y tema, y accesibles desde la ruta (1.181718ms)
+✔ los filtros devuelven solo la categoría seleccionada (1.14613ms)
+✔ el filtro por nivel solo muestra las lecciones de ese nivel (0.542708ms)
+✔ los filtros de nivel y categoría se pueden combinar y admiten resultado vacío (0.560932ms)
+✔ una actividad desconocida no abre otra lección por defecto (0.199457ms)
+✔ completar una lección registra duración real, aciertos, vocabulario y práctica por palabra (2.132007ms)
+✔ el resumen de sesión refleja resultados, duración y experiencia guardados (0.832176ms)
+✔ las respuestas correctas se validan igual en las lecciones y al guardar la sesión (4.071419ms)
+✔ cada ejercicio explica el significado de su respuesta dentro del contexto y sin mostrar la pista (4.055369ms)
+✔ las palabras falladas se guardan para repasar y se retiran al responderlas correctamente (1.951234ms)
+✔ repetir una palabra acumula intentos y actualiza su última fecha (1.105003ms)
+✔ los errores y las pistas programan repasos más próximos que los aciertos sólidos (0.452417ms)
+✔ el repaso elige primero las palabras difíciles que ya vencieron (1.396915ms)
+✔ el repaso prioriza las palabras cuyo momento recomendado pasó hace más tiempo (0.586861ms)
+✔ la evaluación inicial recomienda A1 o A2 según las respuestas correctas (0.699525ms)
+✔ la ruta desbloquea lecciones en orden y respeta el nivel recomendado (2.641742ms)
+✔ la ruta agrupa IDs únicos que existen en el catálogo (0.615575ms)
+✔ el progreso semanal y la racha se derivan de fechas de sesiones (1.285484ms)
+✔ las sesiones antiguas sin tiempo medido no suman minutos estimados (0.39118ms)
+✔ las metas diarias se comprueban con el tiempo real acumulado por día (0.449982ms)
+✔ la experiencia reconoce práctica completada, tiempo dedicado y aciertos (0.360703ms)
+✔ los retos semanales reconocen días, prácticas, tiempo y palabras distintas (1.668499ms)
+✔ los avisos de celebración aparecen al desbloquear retos o insignias, no en cada visita (2.334109ms)
+✔ las insignias se obtienen por logros históricos (0.513923ms)
+✔ el resumen limita aciertos y maneja sesiones sin preguntas (0.277996ms)
+✔ reiniciar progreso conserva perfil/meta y borra las sesiones (0.926935ms)
+(node:659984) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/marianaagmn/Projects/University/Sprache/Sprache/theme.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/marianaagmn/Projects/University/Sprache/Sprache/package.json.
+(Use `node-24 --trace-warnings ...` to show where the warning was created)
+✔ todos los pares de texto y fondo que usa la interfaz cumplen WCAG AA (RNF-024) (6.079712ms)
+✔ los colores salen del tema: no hay colores sueltos en pantallas ni componentes (23.654868ms)
+✔ ningún control táctil declara menos de 44 puntos (RNF-026–028) (59.800217ms)
+✔ la política de privacidad cubre cada dato que se guarda del usuario (RNF-042–043, RNF-052) (2.467883ms)
+✔ una versión publicada no puede guardar credenciales en el dispositivo ni hablar sin cifrar (RNF-040–041, RNF-044) (1.50562ms)
+✔ la app no pide permisos del dispositivo que no usa (RNF-054) (0.864807ms)
+ℹ tests 93
+ℹ suites 0
+ℹ pass 93
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4349.711138
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                           | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ services                       |        |          |         | 
+ℹ  achievementService.js         | 100.00 |    89.09 |  100.00 | 
+ℹ  activityService.js            | 100.00 |    92.31 |   93.75 | 
+ℹ  aiService.js                  |  72.41 |    55.56 |  100.00 | 24-29 32-37 40-45 57-62 70-77 79-90 153-154 167-168
+ℹ  apiConfig.js                  | 100.00 |   100.00 |  100.00 | 
+ℹ  apiService.js                 |  70.06 |    25.00 |   28.57 | 19-20 26-27 30-31 50-54 66-70 78-79 81-82 118-123 127-128 131-151 153
+ℹ  authServiceCore.js            |  80.60 |    56.52 |   90.48 | 19-21 102-103 105-106 108-109 152-153 163-164 183-185 197-198 203-204 222-223 234-243 246-265
+ℹ  dateUtils.js                  |  85.37 |   100.00 |   80.00 | 36-41
+ℹ  exerciseTypes.js              |  98.60 |    87.04 |   91.30 | 132-133
+ℹ  homeService.js                |  94.44 |    89.86 |  100.00 | 153-164
+ℹ  learningPathService.js        | 100.00 |    90.63 |  100.00 | 
+ℹ  learningProgressService.js    |  92.68 |    88.00 |  100.00 | 21-23
+ℹ  lessonProgressService.js      |  96.53 |    59.49 |  100.00 | 28-29 56 76-77
+ℹ  lessonService.js              | 100.00 |    72.34 |  100.00 | 
+ℹ  mascotRewardsService.js       |  98.55 |    82.76 |   94.12 | 118-119
+ℹ  placementAssessmentService.js | 100.00 |    88.89 |  100.00 | 
+ℹ  profileService.js             | 100.00 |    50.00 |  100.00 | 
+ℹ  progressService.js            |  98.43 |    80.81 |  100.00 | 112-113 146-147
+ℹ  spacedRepetitionService.js    |  88.89 |    78.26 |   85.71 | 57-63
+ℹ  voiceSelection.js             | 100.00 |    77.78 |  100.00 | 
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files                      |  91.87 |    77.82 |   92.34 | 
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report
+
+> sprache@1.0.0 validate:activities
+> node data/validateActivities.js && node data/validateActivitiesDetailed.js
+
+Frontend activities: 152
+Backend activities: 152
+
+✅ All activity IDs match between frontend and backend
+✅ All activity fields match between frontend and backend

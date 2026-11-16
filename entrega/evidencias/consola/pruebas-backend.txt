@@ -1,0 +1,12 @@
+== Backend · ./gradlew check (tests + cobertura mínima)
+> Task :testClasses
+> Task :test
+> Task :jacocoTestReport
+> Task :jacocoTestCoverageVerification
+BUILD SUCCESSFUL in 25s
+
+com.sprache.AnswerNormalizationTest              pruebas:   6  fallidas: 0
+com.sprache.ApiIntegrationTest                   pruebas:  21  fallidas: 0
+com.sprache.UserAccountServiceTest               pruebas:   3  fallidas: 0
+
+TOTAL backend: 30 pruebas, 0 fallidas, 0 omitidas

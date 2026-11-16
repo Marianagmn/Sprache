@@ -1,0 +1,145 @@
+{
+  "exportedAt": "2026-11-16T22:21:44.480536807Z",
+  "format": "sprache-export-v1",
+  "user": {
+    "id": "usr-25170796-4b74-4671-9cee-d60e4e2d841c",
+    "schemaVersion": 2,
+    "name": "Estudiante Demo (editado)",
+    "email": "estudiante.demo@example.com",
+    "level": "A2",
+    "placementAssessment": {
+      "recommendedLevel": "A2",
+      "correctAnswers": 3,
+      "totalQuestions": 3,
+      "assessedAt": "2026-11-16T22:21:12.887Z",
+      "source": "assessment",
+      "version": 1
+    },
+    "dailyGoal": 10,
+    "dailyGoalMinutes": 10,
+    "motivation": "Viajar",
+    "avatar": "default",
+    "sessions": [
+      {
+        "activityId": "vocabulary",
+        "status": "completed",
+        "startedAt": "2026-11-16T22:21:18.525695423Z",
+        "completedAt": "2026-11-16T22:21:21.269339377Z",
+        "durationSeconds": 2,
+        "durationSource": "measured",
+        "correctAnswers": 3,
+        "totalQuestions": 3,
+        "scorePercentage": 100,
+        "wordResults": [
+          {
+            "term": "Haus",
+            "translation": "casa",
+            "correct": true,
+            "hintUsed": false
+          },
+          {
+            "term": "Buch",
+            "translation": "libro",
+            "correct": true,
+            "hintUsed": false
+          },
+          {
+            "term": "Guten Morgen",
+            "translation": "buenos días",
+            "correct": true,
+            "hintUsed": false
+          }
+        ],
+        "id": "session-c03e4f10-95ab-4786-afa2-e0157d8447ba",
+        "dailyGoalMinutes": 10,
+        "learnedWords": [
+          {
+            "term": "Haus",
+            "translation": "casa"
+          },
+          {
+            "term": "Buch",
+            "translation": "libro"
+          },
+          {
+            "term": "Guten Morgen",
+            "translation": "buenos días"
+          }
+        ]
+      },
+      {
+        "activityId": "dictation-basics",
+        "status": "completed",
+        "startedAt": "2026-11-16T22:21:22.618659807Z",
+        "completedAt": "2026-11-16T22:21:24.559149013Z",
+        "durationSeconds": 1,
+        "durationSource": "measured",
+        "correctAnswers": 3,
+        "totalQuestions": 3,
+        "scorePercentage": 100,
+        "wordResults": [
+          {
+            "term": "Guten Morgen",
+            "translation": "buenos días",
+            "correct": true,
+            "hintUsed": false
+          },
+          {
+            "term": "heißen",
+            "translation": "llamarse",
+            "correct": true,
+            "hintUsed": false
+          },
+          {
+            "term": "Auf Wiedersehen",
+            "translation": "adiós",
+            "correct": true,
+            "hintUsed": false
+          }
+        ],
+        "id": "session-e6085d20-f8b6-43c9-903c-1aa7ecadc8da",
+        "dailyGoalMinutes": 10,
+        "learnedWords": [
+          {
+            "term": "Guten Morgen",
+            "translation": "buenos días"
+          },
+          {
+            "term": "heißen",
+            "translation": "llamarse"
+          },
+          {
+            "term": "Auf Wiedersehen",
+            "translation": "adiós"
+          }
+        ]
+      },
+      {
+        "activityId": "fill-blanks-basics",
+        "status": "completed",
+        "startedAt": "2026-11-16T22:21:25.584687906Z",
+        "completedAt": "2026-11-16T22:21:26.872885026Z",
+        "durationSeconds": 1,
+        "durationSource": "measured",
+        "correctAnswers": 3,
+        "totalQuestions": 3,
+        "scorePercentage": 100,
+        "wordResults": [
+          {
+            "term": "das Buch",
+            "translation": "el libro",
+            "correct": true,
+            "hintUsed": false
+          },
+          {
+            "term": "sprechen",
+            "translation": "hablar",
+            "correct": true,
+            "hintUsed": false
+          },
+          {
+            "term": "zur Schule",
+            "translation": "a la escuela",
+            "correct": true,
+            "hintUsed": false
+    

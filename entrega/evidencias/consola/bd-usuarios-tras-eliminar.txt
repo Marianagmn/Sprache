@@ -1,0 +1,10 @@
+> SELECT email, version, LEFT(password_hash, 7) || '…' AS bcrypt, LENGTH(user_json) AS bytes, REGEXP_SUBSTR(user_json, '"name":"[^"]*"') AS nombre, REGEXP_SUBSTR(user_json, '"totalSessions":[0-9]+') AS sesiones, REGEXP_SUBSTR(user_json, '"xp":[0-9]+') AS xp, REGEXP_SUBSTR(user_json, '"streak":[0-9]+') AS racha FROM users; SELECT COUNT(*) AS cuentas FROM users; SELECT COUNT(*) AS claves_idempotencia FROM lesson_completions
+
+EMAIL | VERSION | BCRYPT | BYTES | NOMBRE | SESIONES | XP | RACHA
+(0 rows, 8 ms)
+CUENTAS
+0
+(1 row, 1 ms)
+CLAVES_IDEMPOTENCIA
+0
+(1 row, 0 ms)

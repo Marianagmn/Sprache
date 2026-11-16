@@ -249,8 +249,8 @@ export function createAuthService({ storage, secureStore = storage, crypto, user
       resetTokens.delete(normalizedEmail);
       throw new Error('El código de recuperación es inválido o ha expirado.');
     }
-    if (!newPassword || newPassword.length < 6) {
-      throw new Error('La contraseña debe tener al menos 6 caracteres.');
+    if (!newPassword || newPassword.length < 8) {
+      throw new Error('La contraseña debe tener al menos 8 caracteres.');
     }
     const accounts = await readAccounts();
     const accountIndex = accounts.findIndex((savedAccount) => savedAccount.email === normalizedEmail);

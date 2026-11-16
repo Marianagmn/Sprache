@@ -1,0 +1,29 @@
+> SELECT LEFT(idempotency_key, 18) AS clave, user_email, lesson_id, completed_at FROM lesson_completions ORDER BY completed_at
+
+CLAVE              | USER_EMAIL                  | LESSON_ID             | COMPLETED_AT
+1794867679187-4jwf | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:19.197963
+1794867679935-k6z9 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:19.941333
+1794867680786-h2w4 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:20.792833
+1794867681085-ex5a | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:21.091747
+1794867678485-hxxt | estudiante.demo@example.com | vocabulary-basics     | 2026-11-16 17:21:21.27248
+1794867683270-qq3m | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:23.277595
+1794867684104-pr3u | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:24.112537
+1794867684387-a5x0 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:24.393301
+1794867682594-u4s4 | estudiante.demo@example.com | dictation-basics      | 2026-11-16 17:21:24.563006
+1794867686236-vu0v | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:26.244489
+1794867686486-e2u1 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:26.4922
+1794867686718-0h87 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:26.725498
+1794867685560-ztb2 | estudiante.demo@example.com | fill-blanks-basics    | 2026-11-16 17:21:26.876817
+1794867688835-08my | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:28.841027
+1794867689285-zwh9 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:29.291542
+1794867689769-54mk | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:29.775665
+1794867687864-1bhd | estudiante.demo@example.com | word-order-basics     | 2026-11-16 17:21:29.953547
+1794867691618-z01e | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:31.624177
+1794867691852-pwbr | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:31.858007
+1794867692102-04x3 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:32.10798
+1794867690960-j9gw | estudiante.demo@example.com | write-response-basics | 2026-11-16 17:21:32.260462
+1794867693868-c2b5 | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:33.87425
+1794867694170-qj1v | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:34.176538
+1794867694453-5tlc | estudiante.demo@example.com | failed-word           | 2026-11-16 17:21:34.459573
+1794867693203-d30i | estudiante.demo@example.com | listening-basics      | 2026-11-16 17:21:34.632692
+(25 rows, 10 ms)

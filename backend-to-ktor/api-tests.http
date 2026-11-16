@@ -1,0 +1,177 @@
+### Colección de pruebas de la API de Sprache (cliente HTTP de IntelliJ IDEA).
+### Arranca el servidor (./gradlew run) y ejecuta cada petición con Ctrl+Enter. El token se guarda solo al registrar o iniciar sesión.
+
+@host = http://localhost:8080
+@email = prueba.http@example.com
+@password = Prueba-HTTP-2026
+
+### Salud: indica también qué base de datos se usa (h2 o firestore)
+GET {{host}}/api/health
+
+### Registro (guarda el token)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Prueba HTTP","email":"{{email}}","password":"{{password}}","initialLevel":"A1","dailyGoalMinutes":10,"timezone":"America/Bogota"}
+
+> {% client.global.set("token", response.body.token); %}
+
+### Registro con correo repetido → 409
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Otra","email":"{{email}}","password":"{{password}}"}
+
+### Registro con datos inválidos → 400
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{"name":"","email":"sin-arroba","password":"abc"}
+
+### Inicio de sesión (guarda el token)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}"}
+
+> {% client.global.set("token", response.body.token); %}
+
+### Inicio de sesión con contraseña incorrecta → 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{"email":"{{email}}","password":"incorrecta-123"}
+
+### Usuario autenticado
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Sin token → 401
+GET {{host}}/api/auth/me
+
+### Renovar el token
+POST {{host}}/api/auth/refresh
+Authorization: Bearer {{token}}
+
+### Actualizar el perfil
+PUT {{host}}/api/auth/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Prueba HTTP Editada","dailyGoalMinutes":20,"preferences":{"sessionMinutes":10,"reviewOrder":"interleaved"}}
+
+### Exportar los datos de la cuenta
+GET {{host}}/api/auth/export
+Authorization: Bearer {{token}}
+
+### Catálogo (público)
+GET {{host}}/api/activities?level=A1&category=Vocabulario
+
+GET {{host}}/api/readings?level=A2
+
+GET {{host}}/api/theory?level=B1
+
+GET {{host}}/api/lessons/vocabulary-basics
+
+GET {{host}}/api/lessons/by-activity/vocabulary
+
+### Evaluación inicial
+GET {{host}}/api/placement/questions
+
+POST {{host}}/api/placement/evaluate
+Content-Type: application/json
+
+{"answers":["Casa","Der","Ich gehe morgen zur Uni."]}
+
+### Lección en curso (borrador)
+PUT {{host}}/api/lessons/draft
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"activityId":"vocabulary","completionId":"http-1","questionIndex":1}
+
+### Completar una lección (idempotente: repite esta petición y la respuesta es idéntica)
+POST {{host}}/api/lessons/vocabulary-basics/complete
+Authorization: Bearer {{token}}
+Idempotency-Key: clave-http-1
+Content-Type: application/json
+
+{"activityId":"vocabulary","durationSeconds":60,"answers":["Haus","Libro","Morgen"],"hintsUsed":[false,false,false]}
+
+### Descartar el borrador
+DELETE {{host}}/api/lessons/draft
+Authorization: Bearer {{token}}
+
+### Progreso y logros
+GET {{host}}/api/progress
+Authorization: Bearer {{token}}
+
+GET {{host}}/api/achievements
+Authorization: Bearer {{token}}
+
+### Palabras falladas y repasos
+POST {{host}}/api/progress/failed-word
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"question":{"id":"q1","vocabulary":{"term":"Hallo","translation":"hola"}},"correct":false}
+
+GET {{host}}/api/lessons/failed-words-review
+Authorization: Bearer {{token}}
+
+GET {{host}}/api/lessons/spaced-review
+Authorization: Bearer {{token}}
+
+POST {{host}}/api/progress/learning-module
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"type":"readings","moduleId":"reading-city","payload":{"completed":true}}
+
+### Mascota
+GET {{host}}/api/mascot
+Authorization: Bearer {{token}}
+
+PUT {{host}}/api/mascot/accessories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"slot":"neck","accessoryId":"scarf"}
+
+POST {{host}}/api/mascot/dismiss-reward
+Authorization: Bearer {{token}}
+
+### Tutor
+POST {{host}}/api/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"message":"Explícame el acusativo","level":"A1"}
+
+POST {{host}}/api/ai/generate-exercise
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"level":"A2"}
+
+### Recuperación de contraseña (en modo demostración la respuesta incluye el código; en producción responde 503)
+POST {{host}}/api/auth/forgot-password
+Content-Type: application/json
+
+{"email":"{{email}}"}
+
+POST {{host}}/api/auth/reset-password
+Content-Type: application/json
+
+{"email":"{{email}}","token":"CODIGO","newPassword":"Nueva-Clave-2026"}
+
+### Reiniciar el progreso
+POST {{host}}/api/progress/reset
+Authorization: Bearer {{token}}
+
+### Eliminar la cuenta (pide la contraseña)
+DELETE {{host}}/api/auth/account
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"password":"{{password}}"}

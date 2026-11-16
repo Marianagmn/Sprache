@@ -931,11 +931,70 @@ class ApiIntegrationTest {
         assertEquals(2, target.allRecords().size)
     }
 
+    @Test
+    fun `password recovery does not reveal accounts or hand codes to strangers`() {
+        val email = "recupera-${UUID.randomUUID()}@example.com"
+        withTestServer {
+            client.post("/api/auth/register") { jsonBody("""{"name":"Recupera","email":"$email","password":"ClaveVieja123"}""") }
+            suspend fun forgot(address: String) = client.post("/api/auth/forgot-password") { jsonBody("""{"email":"$address"}""") }
+            suspend fun reset(code: String, password: String) = client.post("/api/auth/reset-password") {
+                jsonBody("""{"email":"$email","token":"$code","newPassword":"$password"}""")
+            }
+            // Misma forma de respuesta con cuenta o sin ella: no hay forma de saber qué correos existen.
+            val known = forgot(email)
+            val unknown = forgot("nadie-${UUID.randomUUID()}@example.com")
+            assertEquals(HttpStatusCode.OK, known.status)
+            assertEquals(HttpStatusCode.OK, unknown.status)
+            val knownJson = Json.parseToJsonElement(known.bodyAsText()).jsonObject
+            val unknownJson = Json.parseToJsonElement(unknown.bodyAsText()).jsonObject
+            assertEquals(knownJson.keys, unknownJson.keys)
+            assertEquals(knownJson["message"], unknownJson["message"])
+            val code = knownJson["resetToken"]!!.jsonPrimitive.content
+
+            // Un código ajeno o inventado no sirve, y tras 5 fallos el verdadero también se anula.
+            repeat(5) { assertEquals(HttpStatusCode.BadRequest, reset("AAAAAAAA", "ClaveNueva123").status) }
+            assertEquals(HttpStatusCode.BadRequest, reset(code, "ClaveNueva123").status)
+
+            // Código nuevo: la contraseña débil se rechaza sin gastar el código; con una válida se cambia.
+            val fresh = Json.parseToJsonElement(forgot(email).bodyAsText()).jsonObject["resetToken"]!!.jsonPrimitive.content
+            assertEquals(HttpStatusCode.BadRequest, reset(fresh, "corta").status)
+            assertEquals(HttpStatusCode.OK, reset(fresh, "ClaveNueva123").status)
+            assertEquals(HttpStatusCode.BadRequest, reset(fresh, "OtraClave123").status, "El código solo sirve una vez.")
+            assertEquals(HttpStatusCode.Unauthorized, client.post("/api/auth/login") {
+                jsonBody("""{"email":"$email","password":"ClaveVieja123"}""")
+            }.status)
+            assertEquals(HttpStatusCode.OK, client.post("/api/auth/login") {
+                jsonBody("""{"email":"$email","password":"ClaveNueva123"}""")
+            }.status)
+        }
+        // En producción no hay servicio de correo: no se emite ningún código a quien lo pide.
+        val previous = System.getProperty("SPRACHE_ENV")
+        val previousCors = System.getProperty("CORS_ORIGINS")
+        System.setProperty("SPRACHE_ENV", "production")
+        System.setProperty("CORS_ORIGINS", "app.sprache.example")
+        try {
+            withTestServer {
+                val response = client.post("/api/auth/forgot-password") {
+                    header("X-Forwarded-Proto", "https")
+                    jsonBody("""{"email":"$email"}""")
+                }
+                assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
+                assertTrue(!response.bodyAsText().contains("resetToken"))
+            }
+        } finally {
+            if (previous == null) System.clearProperty("SPRACHE_ENV") else System.setProperty("SPRACHE_ENV", previous)
+            if (previousCors == null) System.clearProperty("CORS_ORIGINS") else System.setProperty("CORS_ORIGINS", previousCors)
+        }
+    }
+
     private fun withTestServer(
         databaseUrl: String = "jdbc:h2:mem:sprache-${UUID.randomUUID()};DB_CLOSE_DELAY=-1",
         jwtSecret: String? = "test-secret-with-more-than-thirty-two-characters",
         block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,
     ) {
+        // Los tests nunca deben tocar Firestore aunque exista un .env con FIREBASE_PROJECT_ID: se fuerza H2 en memoria.
+        val previousProvider = System.getProperty("SPRACHE_DATABASE_PROVIDER")
+        System.setProperty("SPRACHE_DATABASE_PROVIDER", "h2")
         val previousUrl = System.getProperty("SPRACHE_DB_URL")
         val previousSecret = System.getProperty("JWT_SECRET")
         System.setProperty("SPRACHE_DB_URL", databaseUrl)
@@ -946,6 +1005,8 @@ class ApiIntegrationTest {
                 block()
             }
         } finally {
+            if (previousProvider == null) System.clearProperty("SPRACHE_DATABASE_PROVIDER")
+            else System.setProperty("SPRACHE_DATABASE_PROVIDER", previousProvider)
             if (previousUrl == null) System.clearProperty("SPRACHE_DB_URL")
             else System.setProperty("SPRACHE_DB_URL", previousUrl)
             if (previousSecret == null) System.clearProperty("JWT_SECRET")

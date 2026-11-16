@@ -1,0 +1,4 @@
+Capturas: 40
+Peticiones HTTP registradas: 142
+Pasos fallidos: 0
+

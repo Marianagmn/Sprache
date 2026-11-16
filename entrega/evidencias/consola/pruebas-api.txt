@@ -1,0 +1,64 @@
+✔ PT-01  GET    /api/health                          esperado 200 · obtenido 200 · 122 ms — Estado del servidor y base de datos en uso
+✔ PT-02  GET    /api/activities?level=A1             esperado 200 · obtenido 200 · 7 ms — Actividades de nivel A1
+✔ PT-03  GET    /api/activities?level=A2&category=Gramática esperado 200 · obtenido 200 · 5 ms — Filtro combinado nivel + categoría
+✔ PT-04  GET    /api/lessons/vocabulary-basics       esperado 200 · obtenido 200 · 4 ms — Lección por identificador
+✔ PT-05  GET    /api/lessons/by-activity/no-existe   esperado 404 · obtenido 404 · 4 ms — Lección de una actividad inexistente
+✔ PT-06  GET    /api/readings?level=A2               esperado 200 · obtenido 200 · 4 ms — Lecturas del nivel A2
+✔ PT-07  GET    /api/theory?level=B1                 esperado 200 · obtenido 200 · 5 ms — Módulos de teoría del nivel B1
+✔ PT-08  GET    /api/placement/questions             esperado 200 · obtenido 200 · 4 ms — Preguntas de la evaluación inicial (sin respuestas)
+✔ PT-09  POST   /api/placement/evaluate              esperado 200 · obtenido 200 · 12 ms — Evaluación con 3 aciertos recomienda A2
+✔ PT-10  POST   /api/placement/evaluate              esperado 400 · obtenido 400 · 5 ms — Evaluación sin respuestas
+✔ PT-11  POST   /api/auth/register                   esperado 400 · obtenido 400 · 5 ms — Registro con campos vacíos
+✔ PT-12  POST   /api/auth/register                   esperado 400 · obtenido 400 · 5 ms — Registro con correo inválido
+✔ PT-13  POST   /api/auth/register                   esperado 400 · obtenido 400 · 4 ms — Registro con contraseña corta
+✔ PT-14  POST   /api/auth/register                   esperado 400 · obtenido 400 · 4 ms — Registro con nivel no válido
+✔ PT-15  POST   /api/auth/register                   esperado 201 · obtenido 201 · 439 ms — Registro válido crea la cuenta y devuelve sesión
+✔ PT-16  POST   /api/auth/register                   esperado 409 · obtenido 409 · 4 ms — Registro con correo repetido
+✔ PT-17  POST   /api/auth/login                      esperado 200 · obtenido 200 · 437 ms — Inicio de sesión correcto
+✔ PT-18  POST   /api/auth/login                      esperado 401 · obtenido 401 · 438 ms — Inicio de sesión con contraseña incorrecta
+✔ PT-19  POST   /api/auth/login                      esperado 400 · obtenido 400 · 5 ms — Cuerpo JSON mal formado
+✔ PT-20  GET    /api/auth/me                         esperado 401 · obtenido 401 · 4 ms — Ruta privada sin token
+✔ PT-21  GET    /api/auth/me                         esperado 401 · obtenido 401 · 4 ms — Ruta privada con token manipulado
+✔ PT-22  GET    /api/auth/me                         esperado 200 · obtenido 200 · 5 ms — Usuario autenticado (restaurar sesión)
+✔ PT-23  POST   /api/auth/refresh                    esperado 200 · obtenido 200 · 7 ms — Renovar el token
+✔ PT-24  PUT    /api/auth/profile                    esperado 200 · obtenido 200 · 7 ms — Actualizar nombre, meta y preferencias
+✔ PT-25  PUT    /api/auth/profile                    esperado 400 · obtenido 400 · 8 ms — Meta diaria fuera de rango
+✔ PT-26  PUT    /api/auth/profile                    esperado 400 · obtenido 400 · 9 ms — Zona horaria inexistente
+✔ PT-27  PUT    /api/auth/profile                    esperado 400 · obtenido 400 · 7 ms — Preferencia con valor no válido
+✔ PT-28  PUT    /api/lessons/draft                   esperado 200 · obtenido 200 · 7 ms — Guardar la lección en curso (borrador)
+✔ PT-29  POST   /api/lessons/vocabulary-basics/complete esperado 200 · obtenido 200 · 10 ms — Completar lección: el servidor corrige y calcula el XP
+✔ PT-30  POST   /api/lessons/vocabulary-basics/complete esperado 200 · obtenido 200 · 7 ms — Reintento con la misma clave de idempotencia
+✔ PT-31  POST   /api/lessons/vocabulary-basics/complete esperado 409 · obtenido 409 · 7 ms — Misma clave con otro contenido
+✔ PT-32  POST   /api/lessons/vocabulary-basics/complete esperado 400 · obtenido 400 · 6 ms — Completar sin cabecera Idempotency-Key
+✔ PT-33  POST   /api/lessons/vocabulary-basics/complete esperado 400 · obtenido 400 · 6 ms — Número de respuestas incorrecto
+✔ PT-34  POST   /api/lessons/no-existe/complete      esperado 404 · obtenido 404 · 8 ms — Lección inexistente
+✔ PT-35  GET    /api/auth/me                         esperado 1 · obtenido 1 · 0 ms — No se duplicó la sesión tras el reintento
+✔ PT-36  GET    /api/progress                        esperado 200 · obtenido 200 · 8 ms — Resumen de progreso
+✔ PT-37  GET    /api/achievements                    esperado 200 · obtenido 200 · 6 ms — Logros y retos semanales
+✔ PT-38  POST   /api/progress/failed-word            esperado 200 · obtenido 200 · 7 ms — Registrar una palabra fallada
+✔ PT-39  GET    /api/lessons/failed-words-review     esperado 200 · obtenido 200 · 5 ms — Lección de repaso de palabras falladas
+✔ PT-40  POST   /api/progress/learning-module        esperado 200 · obtenido 200 · 7 ms — Registrar avance de lectura
+✔ PT-41  POST   /api/progress/learning-module        esperado 400 · obtenido 400 · 4 ms — Tipo de módulo no válido
+✔ PT-42  GET    /api/mascot                          esperado 200 · obtenido 200 · 6 ms — Estado de la mascota y catálogo
+✔ PT-43  PUT    /api/mascot/accessories              esperado 403 · obtenido 403 · 6 ms — Accesorio aún bloqueado
+✔ PT-44  PUT    /api/mascot/accessories              esperado 200 · obtenido 200 · 7 ms — Equipar un accesorio desbloqueado
+✔ PT-45  PUT    /api/mascot/accessories              esperado 400 · obtenido 400 · 5 ms — Accesorio en una categoría equivocada
+✔ PT-46  POST   /api/ai/chat                         esperado 200 · obtenido 200 · 4 ms — Conversación con el tutor (reglas del servidor)
+✔ PT-47  POST   /api/ai/generate-exercise            esperado 200 · obtenido 200 · 4 ms — Generar un ejercicio
+✔ PT-48  POST   /api/auth/forgot-password            esperado 200 · obtenido 200 · 5 ms — Pedir código con una cuenta existente
+✔ PT-49  POST   /api/auth/reset-password             esperado 400 · obtenido 400 · 4 ms — Restablecer con un código incorrecto
+✔ PT-50  POST   /api/auth/reset-password             esperado 200 · obtenido 200 · 434 ms — Restablecer con el código correcto
+✔ PT-51  POST   /api/auth/login                      esperado 401 · obtenido 401 · 435 ms — La contraseña anterior ya no sirve
+✔ PT-52  GET    /api/lessons/by-activity/vocabulary  esperado 200 · obtenido 200 · 4 ms — Lección de una actividad del catálogo
+✔ PT-53  GET    /api/lessons/spaced-review           esperado 200 · obtenido 200 · 7 ms — Lección de repaso espaciado
+✔ PT-54  POST   /api/mascot/dismiss-reward           esperado 200 · obtenido 200 · 7 ms — Descartar el aviso de recompensa
+✔ PT-55  DELETE /api/lessons/draft                   esperado 200 · obtenido 200 · 6 ms — Descartar la lección en curso
+✔ PT-56  GET    /api/auth/export                     esperado 200 · obtenido 200 · 6 ms — Exportar los datos de la cuenta
+✔ PT-57  POST   /api/progress/reset                  esperado 200 · obtenido 200 · 6 ms — Reiniciar el progreso
+✔ PT-58  DELETE /api/auth/account                    esperado 403 · obtenido 403 · 439 ms — Eliminar la cuenta con contraseña incorrecta
+✔ PT-59  DELETE /api/auth/account                    esperado 200 · obtenido 200 · 440 ms — Eliminar la cuenta
+✔ PT-60  GET    /api/auth/me                         esperado 401 · obtenido 401 · 7 ms — El token ya no da acceso a una cuenta eliminada
+✔ PT-61  POST   /api/auth/login                      esperado 401 · obtenido 401 · 7 ms — Iniciar sesión en la cuenta eliminada
+✔ PT-62  GET    /api/no-existe                       esperado 404 · obtenido 404 · 5 ms — Ruta inexistente
+
+Total: 62 · aprobadas: 62 · fallidas: 0

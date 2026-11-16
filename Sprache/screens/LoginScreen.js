@@ -225,7 +225,7 @@ export default function LoginScreen({ navigation }) {
                   onChangeText={setRecoveryToken}
                   autoCapitalize="characters"
                 />
-                <Text style={styles.label}>Nueva contraseña (mínimo 6 caracteres)</Text>
+                <Text style={styles.label}>Nueva contraseña (mínimo 8 caracteres)</Text>
                 <AppInput
                   accessibilityLabel="Nueva contraseña"
                   value={recoveryNewPassword}
@@ -237,7 +237,7 @@ export default function LoginScreen({ navigation }) {
                   title="Restablecer contraseña"
                   onPress={handleResetPassword}
                   loading={recoveryLoading}
-                  disabled={!recoveryToken.trim() || recoveryNewPassword.length < 6}
+                  disabled={!recoveryToken.trim() || recoveryNewPassword.length < 8}
                   style={styles.button}
                 />
               </View>

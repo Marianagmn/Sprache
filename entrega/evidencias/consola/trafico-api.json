@@ -1,0 +1,1138 @@
+[
+  {
+    "n": 1,
+    "metodo": "POST",
+    "ruta": "/placement/evaluate",
+    "estado": 200,
+    "cuerpoPeticion": "{\"answers\":{\"placement-vocabulary\":\"Casa\",\"placement-articles\":\"Der\",\"placement-word-order\":\"Ich gehe morgen zur Uni.\"}}",
+    "cuerpoRespuesta": "{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"score\":3,\"total\":3,\"assessedAt\":\"2026-11-16T22:21:12.883946335Z\",\"source\":\"assessment\",\"version\":1,\"analysis\":\"Puedes continuar en A2; ya dominas algunos fundamentos.\"}"
+  },
+  {
+    "n": 2,
+    "metodo": "POST",
+    "ruta": "/auth/register",
+    "estado": 201,
+    "cuerpoPeticion": "{\"name\":\"Estudiante Demo\",\"email\":\"estudiante.demo@example.com\",\"password\":\"<oculta>\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"motivation\":\"Viajar\",\"dailyGoal\":10,\"initialLevel\":\"A2\",\"dailyGoalMinutes\":10,\"timezone\":\"America/Bogota\"}",
+    "cuerpoRespuesta": "{\"token\":\"<redactado>\",\"user\":{\"id\":\"usr-25170796-4b74-4671-9cee-d60e4e2d841c\",\"schemaVersion\":2,\"name\":\"Estudiante Demo\",\"email\":\"estudiante.demo@example.com\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"dailyGoal\":10,\"dailyGoalMinutes\":10,\"motivation\":\"Viajar\",\"avatar\":\"default\",\"sessions\":[],\"failedWords\":{},\"wordProgress\":{},\"learningProgress\":{\"readings\":{},\"theory\":{},\"pronunciation\":{}},\"mascot\":{\"unlockedAccessoryIds\":[],\"selectedAccessories\":{},\"newlyUnlockedAccessoryIds\":[]},\"learningDayKeys\":[],\"totalLearningDays\":0,\"longestStreak\":0,\"preferences\":{\"noti"
+  },
+  {
+    "n": 3,
+    "metodo": "PUT",
+    "ruta": "/auth/profile",
+    "estado": 200,
+    "cuerpoPeticion": "{\"preferences\":{\"sessionMinutes\":10}}",
+    "cuerpoRespuesta": "{\"user\":{\"id\":\"usr-25170796-4b74-4671-9cee-d60e4e2d841c\",\"schemaVersion\":2,\"name\":\"Estudiante Demo\",\"email\":\"estudiante.demo@example.com\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"dailyGoal\":10,\"dailyGoalMinutes\":10,\"motivation\":\"Viajar\",\"avatar\":\"default\",\"sessions\":[],\"failedWords\":{},\"wordProgress\":{},\"learningProgress\":{\"readings\":{},\"theory\":{},\"pronunciation\":{}},\"mascot\":{\"unlockedAccessoryIds\":[],\"selectedAccessories\":{},\"newlyUnlockedAccessoryIds\":[]},\"learningDayKeys\":[],\"totalLearningDays\":0,\"longestStreak\":0,\"preferences\":{\"notificationsEnabled\":fals"
+  },
+  {
+    "n": 4,
+    "metodo": "GET",
+    "ruta": "/activities?level=A2&category=Todos",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"vocabulary-travel\",\"title\":\"Viajes y transporte\",\"description\":\"Repasa vocabulario para moverte durante un viaje.\",\"time\":\"6 min\",\"iconName\":\"train-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A2\",\"topic\":\"Transporte\",\"lessonCount\":1},{\"id\":\"vocabulary-family\",\"title\":\"La familia\",\"description\":\"Practica cómo nombrar a los miembros de la familia.\",\"time\":\"5 min\",\"iconName\":\"people-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A2\",\"topic\":\"Familia\",\"lessonCount\":1},{\"id\":\"vocabulary-shopping\",\"title\":\"De compras\",\"description\":\"Aprende expresiones útiles para comprar.\",\"time\":\"6 min\",\"iconName\":\"bag-handle-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A2\",\"topic\":\"Compras\",\"lesson"
+  },
+  {
+    "n": 5,
+    "metodo": "GET",
+    "ruta": "/activities?level=A1&category=Todos",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"vocabulary\",\"title\":\"Vocabulario básico\",\"description\":\"Amplía y repasa palabras en alemán.\",\"time\":\"5 min\",\"iconName\":\"file-tray-stacked\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Vocabulario básico\",\"lessonCount\":1},{\"id\":\"vocabulary-daily\",\"title\":\"Rutina diaria\",\"description\":\"Practica palabras útiles para tu día a día.\",\"time\":\"6 min\",\"iconName\":\"time-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Rutina\",\"lessonCount\":1},{\"id\":\"vocabulary-food\",\"title\":\"Comida y bebida\",\"description\":\"Aprende palabras habituales para pedir comida y bebida.\",\"time\":\"6 min\",\"iconName\":\"restaurant-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Comida\",\"lessonCoun"
+  },
+  {
+    "n": 6,
+    "metodo": "GET",
+    "ruta": "/activities?level=A1&category=Gram%C3%A1tica",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"grammar-articles\",\"title\":\"Artículos y género\",\"description\":\"Revisa artículos y género con ejemplos claros.\",\"time\":\"8 min\",\"iconName\":\"school-outline\",\"category\":\"Gramática\",\"levelCode\":\"A1\",\"topic\":\"Gramática\",\"lessonCount\":1},{\"id\":\"word-order-basics\",\"title\":\"Orden de palabras\",\"description\":\"Ordena palabras para formar frases correctas.\",\"time\":\"6 min\",\"iconName\":\"swap-horizontal-outline\",\"category\":\"Gramática\",\"levelCode\":\"A1\",\"topic\":\"Orden\",\"lessonCount\":1}]"
+  },
+  {
+    "n": 7,
+    "metodo": "GET",
+    "ruta": "/activities?level=A1&category=Todos",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"vocabulary\",\"title\":\"Vocabulario básico\",\"description\":\"Amplía y repasa palabras en alemán.\",\"time\":\"5 min\",\"iconName\":\"file-tray-stacked\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Vocabulario básico\",\"lessonCount\":1},{\"id\":\"vocabulary-daily\",\"title\":\"Rutina diaria\",\"description\":\"Practica palabras útiles para tu día a día.\",\"time\":\"6 min\",\"iconName\":\"time-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Rutina\",\"lessonCount\":1},{\"id\":\"vocabulary-food\",\"title\":\"Comida y bebida\",\"description\":\"Aprende palabras habituales para pedir comida y bebida.\",\"time\":\"6 min\",\"iconName\":\"restaurant-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Comida\",\"lessonCoun"
+  },
+  {
+    "n": 8,
+    "metodo": "GET",
+    "ruta": "/activities?level=Todos&category=Todos",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"vocabulary\",\"title\":\"Vocabulario básico\",\"description\":\"Amplía y repasa palabras en alemán.\",\"time\":\"5 min\",\"iconName\":\"file-tray-stacked\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Vocabulario básico\",\"lessonCount\":1},{\"id\":\"vocabulary-daily\",\"title\":\"Rutina diaria\",\"description\":\"Practica palabras útiles para tu día a día.\",\"time\":\"6 min\",\"iconName\":\"time-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Rutina\",\"lessonCount\":1},{\"id\":\"vocabulary-food\",\"title\":\"Comida y bebida\",\"description\":\"Aprende palabras habituales para pedir comida y bebida.\",\"time\":\"6 min\",\"iconName\":\"restaurant-outline\",\"category\":\"Vocabulario\",\"levelCode\":\"A1\",\"topic\":\"Comida\",\"lessonCoun"
+  },
+  {
+    "n": 9,
+    "metodo": "GET",
+    "ruta": "/lessons/by-activity/vocabulary",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"id\":\"vocabulary-basics\",\"title\":\"Vocabulario básico\",\"activityId\":\"vocabulary\",\"durationMinutes\":5,\"level\":\"A1\",\"objective\":\"Al terminar esta lección podrás reconocer y usar 10 palabras básicas en alemán para saludar, despedirte y nombrar objetos comunes.\",\"explanation\":{\"vocabulary\":[{\"term\":\"Hallo\",\"translation\":\"Hola\",\"example\":\"Hallo, wie geht es dir?\"},{\"term\":\"Guten Morgen\",\"translation\":\"Buenos días\",\"example\":\"Guten Morgen, Anna!\"},{\"term\":\"Guten Tag\",\"translation\":\"Buenas tardes\",\"example\":\"Guten Tag, Herr Müller.\"},{\"term\":\"Guten Abend\",\"translation\":\"Buenas noches\",\"example\":\"Guten Abend und gute Nacht.\"},{\"term\":\"Auf Wiedersehen\",\"translation\":\"Adiós\",\"example\":\"Auf Wiedersehen"
+  },
+  {
+    "n": 10,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:18.525695423Z\"}}"
+  },
+  {
+    "n": 11,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Baum\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":620}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Baum\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":620,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:19.114165194Z\"}}"
+  },
+  {
+    "n": 12,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"vocab-q1\",\"prompt\":\"¿Cómo se dice \\\"casa\\\" en alemán?\",\"word\":\"casa\",\"options\":[\"Haus\",\"Baum\",\"Stuhl\",\"Wasser\"],\"answer\":\"Haus\",\"vocabulary\":{\"term\":\"Haus\",\"translation\":\"casa\"},\"hint\":\"Empieza por la letra H.\"},\"correct\":false}",
+    "cuerpoRespuesta": "{\"failedWords\":{\"haus\":{\"term\":\"Haus\",\"translation\":\"casa\",\"question\":{\"id\":\"vocab-q1\",\"prompt\":\"¿Cómo se dice \\\"casa\\\" en alemán?\",\"word\":\"casa\",\"options\":[\"Haus\",\"Baum\",\"Stuhl\",\"Wasser\"],\"answer\":\"Haus\",\"vocabulary\":{\"term\":\"Haus\",\"translation\":\"casa\"},\"hint\":\"Empieza por la letra H.\"},\"mistakes\":1,\"lastFailedAt\":\"2026-11-16T22:21:19.196121443Z\"}}}"
+  },
+  {
+    "n": 13,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Baum\",\"answered\":false,\"answerFeedbackCorrect\":false,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":702}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Baum\",\"answered\":false,\"answerFeedbackCorrect\":false,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":702,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:19.201657827Z\"}}"
+  },
+  {
+    "n": 14,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Baum\",\"answered\":false,\"answerFeedbackCorrect\":false,\"submittedAnswers\":[\"Baum\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":786}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Baum\",\"answered\":false,\"answerFeedbackCorrect\":false,\"submittedAnswers\":[\"Baum\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":786,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:19.285035355Z\"}}"
+  },
+  {
+    "n": 15,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Haus\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Baum\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1385}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Haus\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Baum\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1385,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:19.877080809Z\"}}"
+  },
+  {
+    "n": 16,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"vocab-q1\",\"prompt\":\"¿Cómo se dice \\\"casa\\\" en alemán?\",\"word\":\"casa\",\"options\":[\"Haus\",\"Baum\",\"Stuhl\",\"Wasser\"],\"answer\":\"Haus\",\"vocabulary\":{\"term\":\"Haus\",\"translation\":\"casa\"},\"hint\":\"Empieza por la letra H.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 17,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Haus\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Baum\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1451}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Haus\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Baum\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1451,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:19.945516091Z\"}}"
+  },
+  {
+    "n": 18,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Haus\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1525}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":0,\"selectedAnswer\":\"Haus\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1525,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:20.020169576Z\"}}"
+  },
+  {
+    "n": 19,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2133}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2133,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:20.625494842Z\"}}"
+  },
+  {
+    "n": 20,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":\"Libro\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2218}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":\"Libro\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2218,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:20.709088539Z\"}}"
+  },
+  {
+    "n": 21,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"vocab-q2\",\"prompt\":\"¿Qué significa \\\"Buch\\\"?\",\"word\":\"Buch\",\"options\":[\"Libro\",\"Puerta\",\"Mesa\",\"Ventana\"],\"answer\":\"Libro\",\"vocabulary\":{\"term\":\"Buch\",\"translation\":\"libro\"},\"hint\":\"Es algo que puedes leer.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 22,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":\"Libro\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2302}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":\"Libro\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2302,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:20.794384968Z\"}}"
+  },
+  {
+    "n": 23,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":\"Libro\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2356}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":1,\"selectedAnswer\":\"Libro\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2356,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:20.850218541Z\"}}"
+  },
+  {
+    "n": 24,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2433}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2433,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:20.925317037Z\"}}"
+  },
+  {
+    "n": 25,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2518}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2518,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:21.008904032Z\"}}"
+  },
+  {
+    "n": 26,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"vocab-q3\",\"prompt\":\"Completa: Guten ___\",\"word\":\"Guten ___\",\"options\":[\"Morgen\",\"Nacht\",\"Welt\",\"Tag\"],\"answer\":\"Morgen\",\"vocabulary\":{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"},\"hint\":\"Es el saludo que usamos por la mañana.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 27,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2601}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2601,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:21.093451614Z\"}}"
+  },
+  {
+    "n": 28,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2657}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2657,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"updatedAt\":\"2026-11-16T22:21:21.151839849Z\"}}"
+  },
+  {
+    "n": 29,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2685,\"completionPayload\":{\"lessonId\":\"vocabulary-basics\",\"activityId\":\"vocabulary\",\"durationSeconds\":2,\"answers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"Haus\",\"translation\":\"casa\"},{\"term\":\"Buch\",\"tr",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"vocabulary\",\"completionId\":\"1794867678485-hxxtr1hptxi\",\"questionIndex\":2,\"selectedAnswer\":\"Morgen\",\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":2685,\"completionPayload\":{\"lessonId\":\"vocabulary-basics\",\"activityId\":\"vocabulary\",\"durationSeconds\":2,\"answers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"Haus\",\"translation\":\"casa\"},{\"term\":\"Buch\",\"translation\":\"libro\"},{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"}],\"wordResults\":[{\"term\":\"Haus\",\"translation\":\"casa\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Buch\",\"tra"
+  },
+  {
+    "n": 30,
+    "metodo": "POST",
+    "ruta": "/lessons/vocabulary-basics/complete",
+    "estado": 200,
+    "cuerpoPeticion": "{\"lessonId\":\"vocabulary-basics\",\"activityId\":\"vocabulary\",\"durationSeconds\":2,\"answers\":[\"Haus\",\"Libro\",\"Morgen\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"Haus\",\"translation\":\"casa\"},{\"term\":\"Buch\",\"translation\":\"libro\"},{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"}],\"wordResults\":[{\"term\":\"Haus\",\"translation\":\"casa\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Buch\",\"translation\":\"libro\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\",\"correct\":true,\"hintUs",
+    "cuerpoRespuesta": "{\"session\":{\"activityId\":\"vocabulary\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"completedAt\":\"2026-11-16T22:21:21.269339377Z\",\"durationSeconds\":2,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"Haus\",\"translation\":\"casa\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Buch\",\"translation\":\"libro\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\",\"correct\":true,\"hintUsed\":false}],\"id\":\"session-c03e4f10-95ab-4786-afa2-e0157d8447ba\",\"dailyGoalMinutes\":10,\"learnedWords\":[{\"term\":\"Haus\",\"translation\":\"casa\"},{\"term\":\"Buch\",\"translation\":\"libro\"},{\"term\":\"Guten Morgen\",\"translation\":"
+  },
+  {
+    "n": 31,
+    "metodo": "GET",
+    "ruta": "/lessons/by-activity/dictation-basics",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"id\":\"dictation-basics\",\"title\":\"Dictado: Frases básicas\",\"activityId\":\"dictation-basics\",\"durationMinutes\":6,\"questions\":[{\"id\":\"dictation-q1\",\"type\":\"dictation\",\"prompt\":\"Escucha y escribe la frase\",\"word\":\"Guten Morgen\",\"audioWord\":\"Guten Morgen\",\"audioPhrase\":\"Guten Morgen. Wie geht es dir?\",\"answer\":\"Guten Morgen\",\"vocabulary\":{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"},\"hint\":\"Es el saludo de la mañana.\"},{\"id\":\"dictation-q2\",\"type\":\"dictation\",\"prompt\":\"Escucha y escribe la frase\",\"word\":\"Ich heiße\",\"audioWord\":\"heiße\",\"audioPhrase\":\"Ich heiße Anna.\",\"answer\":\"Ich heiße\",\"vocabulary\":{\"term\":\"heißen\",\"translation\":\"llamarse\"},\"hint\":\"El verbo para decir tu nombre.\"},{\"id\":\"di"
+  },
+  {
+    "n": 32,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:22.618659807Z\"}}"
+  },
+  {
+    "n": 33,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"guten morgen\",\"orderedWords\":[],\"elapsedActiveMs\":595}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"guten morgen\",\"orderedWords\":[],\"elapsedActiveMs\":595,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:23.197633855Z\"}}"
+  },
+  {
+    "n": 34,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"dictation-q1\",\"type\":\"dictation\",\"prompt\":\"Escucha y escribe la frase\",\"word\":\"Guten Morgen\",\"audioWord\":\"Guten Morgen\",\"audioPhrase\":\"Guten Morgen. Wie geht es dir?\",\"answer\":\"Guten Morgen\",\"vocabulary\":{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"},\"hint\":\"Es el saludo de la mañana.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 35,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"guten morgen\",\"orderedWords\":[],\"elapsedActiveMs\":676}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"guten morgen\",\"orderedWords\":[],\"elapsedActiveMs\":676,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:23.279708668Z\"}}"
+  },
+  {
+    "n": 36,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"guten morgen\",\"orderedWords\":[],\"elapsedActiveMs\":755}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"guten morgen\",\"orderedWords\":[],\"elapsedActiveMs\":755,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:23.361872360Z\"}}"
+  },
+  {
+    "n": 37,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1375}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1375,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:23.977744609Z\"}}"
+  },
+  {
+    "n": 38,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":1431}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":1431,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.032655756Z\"}}"
+  },
+  {
+    "n": 39,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"dictation-q2\",\"type\":\"dictation\",\"prompt\":\"Escucha y escribe la frase\",\"word\":\"Ich heiße\",\"audioWord\":\"heiße\",\"audioPhrase\":\"Ich heiße Anna.\",\"answer\":\"Ich heiße\",\"vocabulary\":{\"term\":\"heißen\",\"translation\":\"llamarse\"},\"hint\":\"El verbo para decir tu nombre.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 40,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":1511}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\"],\"hintUsage\":[],\"textInputValue\":\"ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":1511,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.113025595Z\"}}"
+  },
+  {
+    "n": 41,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":1570}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":1570,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.175773467Z\"}}"
+  },
+  {
+    "n": 42,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1659}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1659,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.260192155Z\"}}"
+  },
+  {
+    "n": 43,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1718}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1718,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.317933617Z\"}}"
+  },
+  {
+    "n": 44,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"dictation-q3\",\"type\":\"dictation\",\"prompt\":\"Escucha y escribe la frase\",\"word\":\"Auf Wiedersehen\",\"audioWord\":\"Auf Wiedersehen\",\"audioPhrase\":\"Auf Wiedersehen! Bis bald.\",\"answer\":\"Auf Wiedersehen\",\"vocabulary\":{\"term\":\"Auf Wiedersehen\",\"translation\":\"adiós\"},\"hint\":\"Es una despedida formal.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 45,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1793}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1793,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.394126314Z\"}}"
+  },
+  {
+    "n": 46,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1846}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1846,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"updatedAt\":\"2026-11-16T22:21:24.449290299Z\"}}"
+  },
+  {
+    "n": 47,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1872,\"completionPayload\":{\"lessonId\":\"dictation-basics\",\"activityId\":\"dictation-basics\",\"durationSeconds\":1,\"answers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintsUsed\":[],\"learne",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"dictation-basics\",\"completionId\":\"1794867682594-u4s4knxaxho\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintUsage\":[],\"textInputValue\":\"auf wiedersehen\",\"orderedWords\":[],\"elapsedActiveMs\":1872,\"completionPayload\":{\"lessonId\":\"dictation-basics\",\"activityId\":\"dictation-basics\",\"durationSeconds\":1,\"answers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"},{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"Auf Wiedersehen\",\"translation\":\"adiós\"}],\"wordResults\":[{\"term\""
+  },
+  {
+    "n": 48,
+    "metodo": "POST",
+    "ruta": "/lessons/dictation-basics/complete",
+    "estado": 200,
+    "cuerpoPeticion": "{\"lessonId\":\"dictation-basics\",\"activityId\":\"dictation-basics\",\"durationSeconds\":1,\"answers\":[\"guten morgen\",\"ich heiße\",\"auf wiedersehen\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"},{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"Auf Wiedersehen\",\"translation\":\"adiós\"}],\"wordResults\":[{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\",\"correct\":true,\"hintUsed\":false},{\"term\":\"heißen\",\"translation\":\"llamarse\",\"correct\":true,\"hintUsed\":false},{\"term\":\"A",
+    "cuerpoRespuesta": "{\"session\":{\"activityId\":\"dictation-basics\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:22.618659807Z\",\"completedAt\":\"2026-11-16T22:21:24.559149013Z\",\"durationSeconds\":1,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\",\"correct\":true,\"hintUsed\":false},{\"term\":\"heißen\",\"translation\":\"llamarse\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Auf Wiedersehen\",\"translation\":\"adiós\",\"correct\":true,\"hintUsed\":false}],\"id\":\"session-e6085d20-f8b6-43c9-903c-1aa7ecadc8da\",\"dailyGoalMinutes\":10,\"learnedWords\":[{\"term\":\"Guten Morgen\",\"translation\":\"buenos días\"},{\"term\":\"heißen\",\"translation\":\"llama"
+  },
+  {
+    "n": 49,
+    "metodo": "GET",
+    "ruta": "/lessons/by-activity/fill-blanks-basics",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"id\":\"fill-blanks-basics\",\"title\":\"Completa los huecos\",\"activityId\":\"fill-blanks-basics\",\"durationMinutes\":6,\"questions\":[{\"id\":\"fill-q1\",\"type\":\"fill-blanks\",\"prompt\":\"Completa la frase con el artículo correcto\",\"word\":\"___ Buch ist interessant.\",\"sentence\":\"___ Buch ist interessant.\",\"blankIndex\":0,\"answer\":\"Das\",\"vocabulary\":{\"term\":\"das Buch\",\"translation\":\"el libro\"},\"hint\":\"Buch es un sustantivo neutro.\"},{\"id\":\"fill-q2\",\"type\":\"fill-blanks\",\"prompt\":\"Completa la frase con el verbo correcto\",\"word\":\"Ich ___ Deutsch.\",\"sentence\":\"Ich ___ Deutsch.\",\"blankIndex\":0,\"answer\":\"spreche\",\"vocabulary\":{\"term\":\"sprechen\",\"translation\":\"hablar\"},\"hint\":\"Con ich, sprechen se conjuga spreche.\"},{"
+  },
+  {
+    "n": 50,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:25.584687906Z\"}}"
+  },
+  {
+    "n": 51,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Das\",\"orderedWords\":[],\"elapsedActiveMs\":604}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Das\",\"orderedWords\":[],\"elapsedActiveMs\":604,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.172064227Z\"}}"
+  },
+  {
+    "n": 52,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"fill-q1\",\"type\":\"fill-blanks\",\"prompt\":\"Completa la frase con el artículo correcto\",\"word\":\"___ Buch ist interessant.\",\"sentence\":\"___ Buch ist interessant.\",\"blankIndex\":0,\"answer\":\"Das\",\"vocabulary\":{\"term\":\"das Buch\",\"translation\":\"el libro\"},\"hint\":\"Buch es un sustantivo neutro.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 53,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Das\",\"orderedWords\":[],\"elapsedActiveMs\":677}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Das\",\"orderedWords\":[],\"elapsedActiveMs\":677,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.244103547Z\"}}"
+  },
+  {
+    "n": 54,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"Das\",\"orderedWords\":[],\"elapsedActiveMs\":737}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"Das\",\"orderedWords\":[],\"elapsedActiveMs\":737,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.305458304Z\"}}"
+  },
+  {
+    "n": 55,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":808}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":808,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.373709537Z\"}}"
+  },
+  {
+    "n": 56,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"spreche\",\"orderedWords\":[],\"elapsedActiveMs\":852}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"spreche\",\"orderedWords\":[],\"elapsedActiveMs\":852,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.417172698Z\"}}"
+  },
+  {
+    "n": 57,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"fill-q2\",\"type\":\"fill-blanks\",\"prompt\":\"Completa la frase con el verbo correcto\",\"word\":\"Ich ___ Deutsch.\",\"sentence\":\"Ich ___ Deutsch.\",\"blankIndex\":0,\"answer\":\"spreche\",\"vocabulary\":{\"term\":\"sprechen\",\"translation\":\"hablar\"},\"hint\":\"Con ich, sprechen se conjuga spreche.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 58,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"spreche\",\"orderedWords\":[],\"elapsedActiveMs\":926}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\"],\"hintUsage\":[],\"textInputValue\":\"spreche\",\"orderedWords\":[],\"elapsedActiveMs\":926,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.492560693Z\"}}"
+  },
+  {
+    "n": 59,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"spreche\",\"orderedWords\":[],\"elapsedActiveMs\":976}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"spreche\",\"orderedWords\":[],\"elapsedActiveMs\":976,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.544729382Z\"}}"
+  },
+  {
+    "n": 60,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1041}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1041,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.607759689Z\"}}"
+  },
+  {
+    "n": 61,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1089}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1089,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.654136492Z\"}}"
+  },
+  {
+    "n": 62,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"fill-q3\",\"type\":\"fill-blanks\",\"prompt\":\"Completa la frase con la preposición correcta\",\"word\":\"Ich gehe ___ die Schule.\",\"sentence\":\"Ich gehe ___ die Schule.\",\"blankIndex\":0,\"answer\":\"zur\",\"vocabulary\":{\"term\":\"zur Schule\",\"translation\":\"a la escuela\"},\"hint\":\"Zu + der = zur.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 63,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1159}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1159,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.725398611Z\"}}"
+  },
+  {
+    "n": 64,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\",\"zur\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1209}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\",\"zur\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1209,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"updatedAt\":\"2026-11-16T22:21:26.777600403Z\"}}"
+  },
+  {
+    "n": 65,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\",\"zur\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1235,\"completionPayload\":{\"lessonId\":\"fill-blanks-basics\",\"activityId\":\"fill-blanks-basics\",\"durationSeconds\":1,\"answers\":[\"Das\",\"spreche\",\"zur\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"das Buch\",\"translation\":\"el libro\"",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"fill-blanks-basics\",\"completionId\":\"1794867685560-ztb2a1pjn3p\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Das\",\"spreche\",\"zur\"],\"hintUsage\":[],\"textInputValue\":\"zur\",\"orderedWords\":[],\"elapsedActiveMs\":1235,\"completionPayload\":{\"lessonId\":\"fill-blanks-basics\",\"activityId\":\"fill-blanks-basics\",\"durationSeconds\":1,\"answers\":[\"Das\",\"spreche\",\"zur\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"das Buch\",\"translation\":\"el libro\"},{\"term\":\"sprechen\",\"translation\":\"hablar\"},{\"term\":\"zur Schule\",\"translation\":\"a la escuela\"}],\"wordResults\":[{\"term\":\"das Buch\",\"translation\":\"el libro\",\"correct\":true,\"hint"
+  },
+  {
+    "n": 66,
+    "metodo": "POST",
+    "ruta": "/lessons/fill-blanks-basics/complete",
+    "estado": 200,
+    "cuerpoPeticion": "{\"lessonId\":\"fill-blanks-basics\",\"activityId\":\"fill-blanks-basics\",\"durationSeconds\":1,\"answers\":[\"Das\",\"spreche\",\"zur\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"das Buch\",\"translation\":\"el libro\"},{\"term\":\"sprechen\",\"translation\":\"hablar\"},{\"term\":\"zur Schule\",\"translation\":\"a la escuela\"}],\"wordResults\":[{\"term\":\"das Buch\",\"translation\":\"el libro\",\"correct\":true,\"hintUsed\":false},{\"term\":\"sprechen\",\"translation\":\"hablar\",\"correct\":true,\"hintUsed\":false},{\"term\":\"zur Schule\",\"translation\":\"a la ",
+    "cuerpoRespuesta": "{\"session\":{\"activityId\":\"fill-blanks-basics\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:25.584687906Z\",\"completedAt\":\"2026-11-16T22:21:26.872885026Z\",\"durationSeconds\":1,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"das Buch\",\"translation\":\"el libro\",\"correct\":true,\"hintUsed\":false},{\"term\":\"sprechen\",\"translation\":\"hablar\",\"correct\":true,\"hintUsed\":false},{\"term\":\"zur Schule\",\"translation\":\"a la escuela\",\"correct\":true,\"hintUsed\":false}],\"id\":\"session-abb98df3-df26-4c86-b513-56631463f331\",\"dailyGoalMinutes\":10,\"learnedWords\":[{\"term\":\"das Buch\",\"translation\":\"el libro\"},{\"term\":\"sprechen\",\"translation\":\"hablar\"},{\"te"
+  },
+  {
+    "n": 67,
+    "metodo": "GET",
+    "ruta": "/lessons/by-activity/word-order-basics",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"id\":\"word-order-basics\",\"title\":\"Orden de palabras\",\"activityId\":\"word-order-basics\",\"durationMinutes\":6,\"questions\":[{\"id\":\"wordorder-q1\",\"type\":\"word-order\",\"prompt\":\"Ordena las palabras para formar la frase\",\"word\":\"Ich gehe heute ins Kino\",\"words\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"answer\":\"Ich gehe heute ins Kino\",\"vocabulary\":{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\"},\"hint\":\"El verbo va en segunda posición.\"},{\"id\":\"wordorder-q2\",\"type\":\"word-order\",\"prompt\":\"Ordena las palabras para formar la frase\",\"word\":\"Wir trinken Kaffee\",\"words\":[\"Wir\",\"trinken\",\"Kaffee\"],\"answer\":\"Wir trinken Kaffee\",\"vocabulary\":{\"term\":\"Kaffee trinken\",\"translation\":\"beber café\"},\"hint\":\"Sujeto"
+  },
+  {
+    "n": 68,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:27.890335526Z\"}}"
+  },
+  {
+    "n": 69,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\"],\"elapsedActiveMs\":623}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\"],\"elapsedActiveMs\":623,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.494734841Z\"}}"
+  },
+  {
+    "n": 70,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\"],\"elapsedActiveMs\":689}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\"],\"elapsedActiveMs\":689,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.560789990Z\"}}"
+  },
+  {
+    "n": 71,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\"],\"elapsedActiveMs\":772}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\"],\"elapsedActiveMs\":772,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.643819791Z\"}}"
+  },
+  {
+    "n": 72,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\"],\"elapsedActiveMs\":837}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\"],\"elapsedActiveMs\":837,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.708715667Z\"}}"
+  },
+  {
+    "n": 73,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"elapsedActiveMs\":905}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"elapsedActiveMs\":905,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.776654078Z\"}}"
+  },
+  {
+    "n": 74,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"wordorder-q1\",\"type\":\"word-order\",\"prompt\":\"Ordena las palabras para formar la frase\",\"word\":\"Ich gehe heute ins Kino\",\"words\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"answer\":\"Ich gehe heute ins Kino\",\"vocabulary\":{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\"},\"hint\":\"El verbo va en segunda posición.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 75,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"elapsedActiveMs\":971}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"elapsedActiveMs\":971,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.841736237Z\"}}"
+  },
+  {
+    "n": 76,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"elapsedActiveMs\":1026}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Ich\",\"gehe\",\"heute\",\"ins\",\"Kino\"],\"elapsedActiveMs\":1026,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.899039389Z\"}}"
+  },
+  {
+    "n": 77,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1106}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1106,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:28.975410183Z\"}}"
+  },
+  {
+    "n": 78,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\"],\"elapsedActiveMs\":1190}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\"],\"elapsedActiveMs\":1190,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.059794145Z\"}}"
+  },
+  {
+    "n": 79,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\"],\"elapsedActiveMs\":1273}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\"],\"elapsedActiveMs\":1273,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.143590135Z\"}}"
+  },
+  {
+    "n": 80,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\",\"Kaffee\"],\"elapsedActiveMs\":1356}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\",\"Kaffee\"],\"elapsedActiveMs\":1356,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.225766682Z\"}}"
+  },
+  {
+    "n": 81,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"wordorder-q2\",\"type\":\"word-order\",\"prompt\":\"Ordena las palabras para formar la frase\",\"word\":\"Wir trinken Kaffee\",\"words\":[\"Wir\",\"trinken\",\"Kaffee\"],\"answer\":\"Wir trinken Kaffee\",\"vocabulary\":{\"term\":\"Kaffee trinken\",\"translation\":\"beber café\"},\"hint\":\"Sujeto + verbo + objeto.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 82,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\",\"Kaffee\"],\"elapsedActiveMs\":1422}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\",\"Kaffee\"],\"elapsedActiveMs\":1422,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.291979438Z\"}}"
+  },
+  {
+    "n": 83,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\",\"Kaffee\"],\"elapsedActiveMs\":1472}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Wir\",\"trinken\",\"Kaffee\"],\"elapsedActiveMs\":1472,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.343961885Z\"}}"
+  },
+  {
+    "n": 84,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1538}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1538,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.407968518Z\"}}"
+  },
+  {
+    "n": 85,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\"],\"elapsedActiveMs\":1624}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\"],\"elapsedActiveMs\":1624,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.494087512Z\"}}"
+  },
+  {
+    "n": 86,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\"],\"elapsedActiveMs\":1706}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\"],\"elapsedActiveMs\":1706,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.575664735Z\"}}"
+  },
+  {
+    "n": 87,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\"],\"elapsedActiveMs\":1773}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\"],\"elapsedActiveMs\":1773,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.642588497Z\"}}"
+  },
+  {
+    "n": 88,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1838}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1838,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.708767691Z\"}}"
+  },
+  {
+    "n": 89,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"wordorder-q3\",\"type\":\"word-order\",\"prompt\":\"Ordena las palabras para formar la frase\",\"word\":\"Er liest ein Buch\",\"words\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"answer\":\"Er liest ein Buch\",\"vocabulary\":{\"term\":\"ein Buch lesen\",\"translation\":\"leer un libro\"},\"hint\":\"El sujeto va primero.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 90,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1906}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1906,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.776528506Z\"}}"
+  },
+  {
+    "n": 91,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\",\"Er liest ein Buch\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1961}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\",\"Er liest ein Buch\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1961,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"updatedAt\":\"2026-11-16T22:21:29.834093124Z\"}}"
+  },
+  {
+    "n": 92,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\",\"Er liest ein Buch\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1993,\"completionPayload\":{\"lessonId\":\"word-order-basics\",\"activityId\":\"word-order-basics\",\"durationSeconds\":2,\"answers\":[\"Ich gehe heute ins Kino\",\"Wir tr",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"word-order-basics\",\"completionId\":\"1794867687864-1bhdriawhom\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\",\"Er liest ein Buch\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[\"Er\",\"liest\",\"ein\",\"Buch\"],\"elapsedActiveMs\":1993,\"completionPayload\":{\"lessonId\":\"word-order-basics\",\"activityId\":\"word-order-basics\",\"durationSeconds\":2,\"answers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\",\"Er liest ein Buch\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\"},{\"term\":\"Kaffee trinken\",\"translation\":\"beber café\"},{\"te"
+  },
+  {
+    "n": 93,
+    "metodo": "POST",
+    "ruta": "/lessons/word-order-basics/complete",
+    "estado": 200,
+    "cuerpoPeticion": "{\"lessonId\":\"word-order-basics\",\"activityId\":\"word-order-basics\",\"durationSeconds\":2,\"answers\":[\"Ich gehe heute ins Kino\",\"Wir trinken Kaffee\",\"Er liest ein Buch\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\"},{\"term\":\"Kaffee trinken\",\"translation\":\"beber café\"},{\"term\":\"ein Buch lesen\",\"translation\":\"leer un libro\"}],\"wordResults\":[{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Kaffee trinken\",\"translation\":\"be",
+    "cuerpoRespuesta": "{\"session\":{\"activityId\":\"word-order-basics\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:27.890335526Z\",\"completedAt\":\"2026-11-16T22:21:29.949245692Z\",\"durationSeconds\":2,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Kaffee trinken\",\"translation\":\"beber café\",\"correct\":true,\"hintUsed\":false},{\"term\":\"ein Buch lesen\",\"translation\":\"leer un libro\",\"correct\":true,\"hintUsed\":false}],\"id\":\"session-6add5870-d0b5-4296-9ab8-0156f00bfd97\",\"dailyGoalMinutes\":10,\"learnedWords\":[{\"term\":\"ins Kino gehen\",\"translation\":\"ir al cine\"},{\"term\":\"Kaffee t"
+  },
+  {
+    "n": 94,
+    "metodo": "GET",
+    "ruta": "/lessons/by-activity/write-response-basics",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"id\":\"write-response-basics\",\"title\":\"Escribe tu respuesta\",\"activityId\":\"write-response-basics\",\"durationMinutes\":8,\"questions\":[{\"id\":\"write-q1\",\"type\":\"write-response\",\"prompt\":\"¿Cómo te llamas? Escribe tu respuesta en alemán.\",\"word\":\"Wie heißt du?\",\"placeholder\":\"Ich heiße...\",\"answer\":\"Ich heiße\",\"vocabulary\":{\"term\":\"heißen\",\"translation\":\"llamarse\"},\"hint\":\"Usa \\\"Ich heiße\\\" seguido de tu nombre.\",\"feedback\":\"Puedes responder: Ich heiße [tu nombre] o Mein Name ist [tu nombre].\",\"explanation\":\"«Ich heiße» significa «me llamo»; heißen es el verbo alemán para decir tu nombre.\"},{\"id\":\"write-q2\",\"type\":\"write-response\",\"prompt\":\"¿De dónde eres? Escribe tu respuesta en alemán.\",\"word\":\"W"
+  },
+  {
+    "n": 95,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:30.980347116Z\"}}"
+  },
+  {
+    "n": 96,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":601}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":601,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.567824288Z\"}}"
+  },
+  {
+    "n": 97,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"write-q1\",\"type\":\"write-response\",\"prompt\":\"¿Cómo te llamas? Escribe tu respuesta en alemán.\",\"word\":\"Wie heißt du?\",\"placeholder\":\"Ich heiße...\",\"answer\":\"Ich heiße\",\"vocabulary\":{\"term\":\"heißen\",\"translation\":\"llamarse\"},\"hint\":\"Usa \\\"Ich heiße\\\" seguido de tu nombre.\",\"feedback\":\"Puedes responder: Ich heiße [tu nombre] o Mein Name ist [tu nombre].\",\"explanation\":\"«Ich heiße» significa «me llamo»; heißen es el verbo alemán para decir tu nombre.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 98,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":658}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"Ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":658,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.624334561Z\"}}"
+  },
+  {
+    "n": 99,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"Ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":709}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"Ich heiße\",\"orderedWords\":[],\"elapsedActiveMs\":709,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.676962899Z\"}}"
+  },
+  {
+    "n": 100,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":774}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":774,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.739716072Z\"}}"
+  },
+  {
+    "n": 101,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"Ich komme aus\",\"orderedWords\":[],\"elapsedActiveMs\":816}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"Ich komme aus\",\"orderedWords\":[],\"elapsedActiveMs\":816,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.781618179Z\"}}"
+  },
+  {
+    "n": 102,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"write-q2\",\"type\":\"write-response\",\"prompt\":\"¿De dónde eres? Escribe tu respuesta en alemán.\",\"word\":\"Woher kommst du?\",\"placeholder\":\"Ich komme aus...\",\"answer\":\"Ich komme aus\",\"vocabulary\":{\"term\":\"kommen aus\",\"translation\":\"ser de (origen)\"},\"hint\":\"Usa \\\"Ich komme aus\\\" seguido de tu país o ciudad.\",\"feedback\":\"La estructura es: Ich komme aus [país/ciudad].\",\"explanation\":\"«Ich komme aus» significa «soy de» y se usa para presentar el país o la ciudad de origen.\"},\"correct\":",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 103,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"Ich komme aus\",\"orderedWords\":[],\"elapsedActiveMs\":892}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\"],\"hintUsage\":[],\"textInputValue\":\"Ich komme aus\",\"orderedWords\":[],\"elapsedActiveMs\":892,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.858230169Z\"}}"
+  },
+  {
+    "n": 104,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"Ich komme aus\",\"orderedWords\":[],\"elapsedActiveMs\":944}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"Ich komme aus\",\"orderedWords\":[],\"elapsedActiveMs\":944,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.912146705Z\"}}"
+  },
+  {
+    "n": 105,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1025}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1025,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:31.991089675Z\"}}"
+  },
+  {
+    "n": 106,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1071}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1071,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:32.036619976Z\"}}"
+  },
+  {
+    "n": 107,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"write-q3\",\"type\":\"write-response\",\"prompt\":\"¿Cómo estás? Escribe tu respuesta en alemán.\",\"word\":\"Wie geht es dir?\",\"placeholder\":\"Mir geht es...\",\"answer\":\"Mir geht es\",\"vocabulary\":{\"term\":\"Wie geht es dir?\",\"translation\":\"¿Cómo estás?\"},\"hint\":\"Puedes decir \\\"Mir geht es gut\\\" (estoy bien) o \\\"Mir geht es nicht so gut\\\" (no estoy muy bien).\",\"feedback\":\"Respuestas comunes: Mir geht es gut / Mir geht es nicht so gut / Es geht mir gut.\",\"explanation\":\"«Mir geht es» inicia una",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 108,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1142}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1142,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:32.108038290Z\"}}"
+  },
+  {
+    "n": 109,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1193}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1193,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"updatedAt\":\"2026-11-16T22:21:32.161118374Z\"}}"
+  },
+  {
+    "n": 110,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1219,\"completionPayload\":{\"lessonId\":\"write-response-basics\",\"activityId\":\"write-response-basics\",\"durationSeconds\":1,\"answers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintsUsed\":[],\"le",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"write-response-basics\",\"completionId\":\"1794867690960-j9gw6h7gdr\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintUsage\":[],\"textInputValue\":\"Mir geht es\",\"orderedWords\":[],\"elapsedActiveMs\":1219,\"completionPayload\":{\"lessonId\":\"write-response-basics\",\"activityId\":\"write-response-basics\",\"durationSeconds\":1,\"answers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"kommen aus\",\"translation\":\"ser de (origen)\"},{\"term\":\"Wie geht es dir?\",\"translation\":\"¿Cómo estás?\"}],\"wordRes"
+  },
+  {
+    "n": 111,
+    "metodo": "POST",
+    "ruta": "/lessons/write-response-basics/complete",
+    "estado": 200,
+    "cuerpoPeticion": "{\"lessonId\":\"write-response-basics\",\"activityId\":\"write-response-basics\",\"durationSeconds\":1,\"answers\":[\"Ich heiße\",\"Ich komme aus\",\"Mir geht es\"],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"kommen aus\",\"translation\":\"ser de (origen)\"},{\"term\":\"Wie geht es dir?\",\"translation\":\"¿Cómo estás?\"}],\"wordResults\":[{\"term\":\"heißen\",\"translation\":\"llamarse\",\"correct\":true,\"hintUsed\":false},{\"term\":\"kommen aus\",\"translation\":\"ser de (origen)\",\"correct\":true,\"hintUsed",
+    "cuerpoRespuesta": "{\"session\":{\"activityId\":\"write-response-basics\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:30.980347116Z\",\"completedAt\":\"2026-11-16T22:21:32.255690750Z\",\"durationSeconds\":1,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"heißen\",\"translation\":\"llamarse\",\"correct\":true,\"hintUsed\":false},{\"term\":\"kommen aus\",\"translation\":\"ser de (origen)\",\"correct\":true,\"hintUsed\":false},{\"term\":\"Wie geht es dir?\",\"translation\":\"¿Cómo estás?\",\"correct\":true,\"hintUsed\":false}],\"id\":\"session-4b1ef8f0-cf7f-470c-93e1-c956880d97b5\",\"dailyGoalMinutes\":10,\"learnedWords\":[{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"kommen aus\",\"translati"
+  },
+  {
+    "n": 112,
+    "metodo": "GET",
+    "ruta": "/lessons/by-activity/listening-basics",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"id\":\"listening-basics\",\"title\":\"Comprensión auditiva\",\"activityId\":\"listening-basics\",\"durationMinutes\":8,\"questions\":[{\"id\":\"listening-q1\",\"type\":\"listening\",\"prompt\":\"Escucha el audio y responde\",\"word\":\"¿Qué dice la persona?\",\"audioWord\":\"heißen\",\"audioPhrase\":\"Ich heiße Thomas. Und du?\",\"scenario\":\"Alguien se presenta en una conversación informal.\",\"questions\":[{\"text\":\"¿Cómo se llama la persona?\",\"options\":[\"Thomas\",\"Peter\",\"Hans\",\"Klaus\"],\"correctAnswer\":\"Thomas\"}],\"vocabulary\":{\"term\":\"heißen\",\"translation\":\"llamarse\"},\"hint\":\"Escucha el nombre al principio de la frase.\"},{\"id\":\"listening-q2\",\"type\":\"listening\",\"prompt\":\"Escucha el audio y responde\",\"word\":\"¿Qué pregunta?\",\"audioWor"
+  },
+  {
+    "n": 113,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":0,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:33.222302454Z\"}}"
+  },
+  {
+    "n": 114,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":{\"0\":\"Thomas\"},\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":600}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":{\"0\":\"Thomas\"},\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":600,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:33.808521916Z\"}}"
+  },
+  {
+    "n": 115,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"listening-q1\",\"type\":\"listening\",\"prompt\":\"Escucha el audio y responde\",\"word\":\"¿Qué dice la persona?\",\"audioWord\":\"heißen\",\"audioPhrase\":\"Ich heiße Thomas. Und du?\",\"scenario\":\"Alguien se presenta en una conversación informal.\",\"questions\":[{\"text\":\"¿Cómo se llama la persona?\",\"options\":[\"Thomas\",\"Peter\",\"Hans\",\"Klaus\"],\"correctAnswer\":\"Thomas\"}],\"vocabulary\":{\"term\":\"heißen\",\"translation\":\"llamarse\"},\"hint\":\"Escucha el nombre al principio de la frase.\"},\"correct\":true}",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 116,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":{\"0\":\"Thomas\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":666}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":{\"0\":\"Thomas\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":666,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:33.875671495Z\"}}"
+  },
+  {
+    "n": 117,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":{\"0\":\"Thomas\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":720}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":0,\"selectedAnswer\":{\"0\":\"Thomas\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":720,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:33.932459453Z\"}}"
+  },
+  {
+    "n": 118,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":800}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":800,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.009737974Z\"}}"
+  },
+  {
+    "n": 119,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":{\"0\":\"De España\"},\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":883}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":{\"0\":\"De España\"},\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":883,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.092731896Z\"}}"
+  },
+  {
+    "n": 120,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"listening-q2\",\"type\":\"listening\",\"prompt\":\"Escucha el audio y responde\",\"word\":\"¿Qué pregunta?\",\"audioWord\":\"kommen\",\"audioPhrase\":\"Ich komme aus Spanien. Woher kommst du?\",\"scenario\":\"Dos personas hablan sobre su origen.\",\"questions\":[{\"text\":\"¿De dónde es la primera persona?\",\"options\":[\"De España\",\"De Alemania\",\"De Francia\",\"De Italia\"],\"correctAnswer\":\"De España\"}],\"vocabulary\":{\"term\":\"kommen aus\",\"translation\":\"ser de\"},\"hint\":\"La persona dice \\\"Ich komme aus Spanien\\\".\"",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 121,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":{\"0\":\"De España\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":968}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":{\"0\":\"De España\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":968,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.177464298Z\"}}"
+  },
+  {
+    "n": 122,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":{\"0\":\"De España\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1021}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":1,\"selectedAnswer\":{\"0\":\"De España\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1021,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.233320213Z\"}}"
+  },
+  {
+    "n": 123,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1099}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":null,\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1099,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.308878930Z\"}}"
+  },
+  {
+    "n": 124,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1183}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":false,\"answerFeedbackCorrect\":null,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1183,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.392080265Z\"}}"
+  },
+  {
+    "n": 125,
+    "metodo": "POST",
+    "ruta": "/progress/failed-word",
+    "estado": 200,
+    "cuerpoPeticion": "{\"question\":{\"id\":\"listening-q3\",\"type\":\"listening\",\"prompt\":\"Escucha el audio y responde\",\"word\":\"¿Qué pide?\",\"audioWord\":\"Haben Sie\",\"audioPhrase\":\"Haben Sie einen Tisch für zwei Personen?\",\"scenario\":\"Alguien entra en un restaurante.\",\"questions\":[{\"text\":\"¿Qué pide la persona?\",\"options\":[\"Una mesa para dos\",\"Una cuenta\",\"El menú\",\"Agua\"],\"correctAnswer\":\"Una mesa para dos\"}],\"vocabulary\":{\"term\":\"der Tisch\",\"translation\":\"la mesa\"},\"hint\":\"Escucha \\\"einen Tisch für zwei Personen\\\".\"},\"corre",
+    "cuerpoRespuesta": "{\"failedWords\":{}}"
+  },
+  {
+    "n": 126,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1251}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1251,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.460522379Z\"}}"
+  },
+  {
+    "n": 127,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa para dos\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1304}",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa para dos\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1304,\"status\":\"in_progress\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"updatedAt\":\"2026-11-16T22:21:34.516234522Z\"}}"
+  },
+  {
+    "n": 128,
+    "metodo": "PUT",
+    "ruta": "/lessons/draft",
+    "estado": 200,
+    "cuerpoPeticion": "{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa para dos\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1332,\"completionPayload\":{\"lessonId\":\"listening-basics\",\"activityId\":\"listening-basics\",\"durationSeconds\":1,\"answers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa ",
+    "cuerpoRespuesta": "{\"activeLessonProgress\":{\"activityId\":\"listening-basics\",\"completionId\":\"1794867693203-d30i62f5ww8\",\"questionIndex\":2,\"selectedAnswer\":{\"0\":\"Una mesa para dos\"},\"answered\":true,\"answerFeedbackCorrect\":true,\"submittedAnswers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa para dos\"}],\"hintUsage\":[],\"textInputValue\":\"\",\"orderedWords\":[],\"elapsedActiveMs\":1332,\"completionPayload\":{\"lessonId\":\"listening-basics\",\"activityId\":\"listening-basics\",\"durationSeconds\":1,\"answers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa para dos\"}],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"kommen aus\",\"translation\":\"ser de\"},{\"term\":\"der Tisch\",\"translation\":\"la mesa\"}]"
+  },
+  {
+    "n": 129,
+    "metodo": "POST",
+    "ruta": "/lessons/listening-basics/complete",
+    "estado": 200,
+    "cuerpoPeticion": "{\"lessonId\":\"listening-basics\",\"activityId\":\"listening-basics\",\"durationSeconds\":1,\"answers\":[{\"0\":\"Thomas\"},{\"0\":\"De España\"},{\"0\":\"Una mesa para dos\"}],\"hintsUsed\":[],\"learnedWords\":[{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"kommen aus\",\"translation\":\"ser de\"},{\"term\":\"der Tisch\",\"translation\":\"la mesa\"}],\"wordResults\":[{\"term\":\"heißen\",\"translation\":\"llamarse\",\"correct\":true,\"hintUsed\":false},{\"term\":\"kommen aus\",\"translation\":\"ser de\",\"correct\":true,\"hintUsed\":false},{\"term\":\"der T",
+    "cuerpoRespuesta": "{\"session\":{\"activityId\":\"listening-basics\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:33.222302454Z\",\"completedAt\":\"2026-11-16T22:21:34.628437180Z\",\"durationSeconds\":1,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"heißen\",\"translation\":\"llamarse\",\"correct\":true,\"hintUsed\":false},{\"term\":\"kommen aus\",\"translation\":\"ser de\",\"correct\":true,\"hintUsed\":false},{\"term\":\"der Tisch\",\"translation\":\"la mesa\",\"correct\":true,\"hintUsed\":false}],\"id\":\"session-cf17e179-b26b-4230-9c8f-d224a7eb4e7c\",\"dailyGoalMinutes\":10,\"learnedWords\":[{\"term\":\"heißen\",\"translation\":\"llamarse\"},{\"term\":\"kommen aus\",\"translation\":\"ser de\"},{\"term\":\"der"
+  },
+  {
+    "n": 130,
+    "metodo": "PUT",
+    "ruta": "/mascot/accessories",
+    "estado": 200,
+    "cuerpoPeticion": "{\"slot\":\"neck\",\"accessoryId\":\"scarf\"}",
+    "cuerpoRespuesta": "{\"mascot\":{\"unlockedAccessoryIds\":[\"scarf\"],\"selectedAccessories\":{\"neck\":\"scarf\"},\"newlyUnlockedAccessoryIds\":[\"scarf\"]}}"
+  },
+  {
+    "n": 131,
+    "metodo": "PUT",
+    "ruta": "/auth/profile",
+    "estado": 200,
+    "cuerpoPeticion": "{\"name\":\"Estudiante Demo (editado)\"}",
+    "cuerpoRespuesta": "{\"user\":{\"id\":\"usr-25170796-4b74-4671-9cee-d60e4e2d841c\",\"schemaVersion\":2,\"name\":\"Estudiante Demo (editado)\",\"email\":\"estudiante.demo@example.com\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"dailyGoal\":10,\"dailyGoalMinutes\":10,\"motivation\":\"Viajar\",\"avatar\":\"default\",\"sessions\":[{\"activityId\":\"vocabulary\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"completedAt\":\"2026-11-16T22:21:21.269339377Z\",\"durationSeconds\":2,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"term\":\"Haus\",\"translatio"
+  },
+  {
+    "n": 132,
+    "metodo": "GET",
+    "ruta": "/auth/export",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"exportedAt\":\"2026-11-16T22:21:44.480536807Z\",\"format\":\"sprache-export-v1\",\"user\":{\"id\":\"usr-25170796-4b74-4671-9cee-d60e4e2d841c\",\"schemaVersion\":2,\"name\":\"Estudiante Demo (editado)\",\"email\":\"estudiante.demo@example.com\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"dailyGoal\":10,\"dailyGoalMinutes\":10,\"motivation\":\"Viajar\",\"avatar\":\"default\",\"sessions\":[{\"activityId\":\"vocabulary\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"completedAt\":\"2026-11-16T22:21:21.269339377Z\",\"durationSeconds\":2,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQ"
+  },
+  {
+    "n": 133,
+    "metodo": "GET",
+    "ruta": "/readings?level=A1",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"reading-a1-first-day\",\"level\":\"A1\",\"topic\":\"Saludos y presentaciones\",\"title\":\"Ein neuer Tag in Berlin\",\"text\":\"Hallo! Ich heiße Mia. Ich komme aus Spanien. Heute wohne ich in Berlin. Am Morgen trinke ich Kaffee. Danach gehe ich zur Schule. Dort lerne ich Deutsch. Am Abend rufe ich meine Familie an.\",\"translation\":\"¡Hola! Me llamo Mia. Soy de España. Hoy vivo en Berlín. Por la mañana tomo café. Después voy a la escuela. Allí aprendo alemán. Por la tarde llamo a mi familia.\",\"vocabulary\":[{\"word\":\"heißen\",\"meaning\":\"llamarse\"},{\"word\":\"kommen aus\",\"meaning\":\"ser de / venir de\"},{\"word\":\"wohnen\",\"meaning\":\"vivir / residir\"},{\"word\":\"der Morgen\",\"meaning\":\"la mañana\"},{\"word\":\"danach\",\""
+  },
+  {
+    "n": 134,
+    "metodo": "GET",
+    "ruta": "/theory",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "[{\"id\":\"theory-foundations\",\"level\":\"A1\",\"title\":\"1. Fundamentos del alemán\",\"summary\":\"Pronuncia sonidos alemanes, saluda, preséntate y usa números, fechas y pronombres.\",\"lessons\":[{\"id\":\"alphabet-pronunciation\",\"title\":\"Alfabeto y sonidos\",\"explanation\":\"El alemán usa el alfabeto latino y añade ä, ö, ü y ß. Las vocales con umlaut son sonidos propios, no adornos. La ß se llama Eszett y suele representar una s larga y sorda.\",\"rules\":[\"ä se aproxima a la e de «mesa»; ö y ü se pronuncian redondeando los labios.\",\"La ß suena como ss: Straße (calle). En Suiza se escribe ss.\",\"La combinación ei suena «ai» y ie suena «ii»: mein (mi), Liebe (amor).\"],\"examples\":[{\"german\":\"Guten Tag!\",\"spanish\":\""
+  },
+  {
+    "n": 135,
+    "metodo": "POST",
+    "ruta": "/ai/chat",
+    "estado": 200,
+    "cuerpoPeticion": "{\"message\":\"Explícame el acusativo\",\"level\":\"A2\",\"topic\":null}",
+    "cuerpoRespuesta": "{\"reply\":\"Im Deutschen markiert der Akkusativ das direkte Objekt (¿qué o a quién?). Solo el artículo masculino cambia: der -> den, ein -> einen. Por ejemplo: «Ich habe einen Hund» (masculino) vs. «Ich habe ein Buch» (neutro).\",\"suggestions\":[\"¿Me das un ejemplo con femenino?\",\"¿Cuál es la diferencia con el dativo?\",\"Quiero practicar un ejercicio\"],\"grammarTip\":\"Regla de oro: der -> den en acusativo. Die y das no cambian.\"}"
+  },
+  {
+    "n": 136,
+    "metodo": "DELETE",
+    "ruta": "/auth/account",
+    "estado": 403,
+    "cuerpoPeticion": "{\"password\":\"<oculta>\"}",
+    "cuerpoRespuesta": "{\"error\":\"INVALID_PASSWORD\",\"message\":\"La contraseña no coincide. No se eliminó la cuenta.\"}"
+  },
+  {
+    "n": 137,
+    "metodo": "POST",
+    "ruta": "/auth/login",
+    "estado": 401,
+    "cuerpoPeticion": "{\"email\":\"estudiante.demo@example.com\",\"password\":\"<oculta>\"}",
+    "cuerpoRespuesta": "{\"error\":\"UNAUTHORIZED\",\"message\":\"Correo o contraseña incorrectos.\"}"
+  },
+  {
+    "n": 138,
+    "metodo": "POST",
+    "ruta": "/auth/forgot-password",
+    "estado": 200,
+    "cuerpoPeticion": "{\"email\":\"estudiante.demo@example.com\"}",
+    "cuerpoRespuesta": "{\"message\":\"Si el correo está registrado, se ha generado un código de recuperación.\",\"resetToken\":\"<código redactado>\"}"
+  },
+  {
+    "n": 139,
+    "metodo": "POST",
+    "ruta": "/auth/reset-password",
+    "estado": 200,
+    "cuerpoPeticion": "{\"email\":\"estudiante.demo@example.com\",\"token\":\"<redactado>\",\"newPassword\":\"<oculta>\"}",
+    "cuerpoRespuesta": "{\"message\":\"Contraseña actualizada con éxito.\"}"
+  },
+  {
+    "n": 140,
+    "metodo": "POST",
+    "ruta": "/auth/login",
+    "estado": 200,
+    "cuerpoPeticion": "{\"email\":\"estudiante.demo@example.com\",\"password\":\"<oculta>\"}",
+    "cuerpoRespuesta": "{\"token\":\"<redactado>\",\"user\":{\"id\":\"usr-25170796-4b74-4671-9cee-d60e4e2d841c\",\"schemaVersion\":2,\"name\":\"Estudiante Demo (editado)\",\"email\":\"estudiante.demo@example.com\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"dailyGoal\":10,\"dailyGoalMinutes\":10,\"motivation\":\"Viajar\",\"avatar\":\"default\",\"sessions\":[{\"activityId\":\"vocabulary\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"completedAt\":\"2026-11-16T22:21:21.269339377Z\",\"durationSeconds\":2,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"te"
+  },
+  {
+    "n": 141,
+    "metodo": "POST",
+    "ruta": "/auth/refresh",
+    "estado": 200,
+    "cuerpoPeticion": "",
+    "cuerpoRespuesta": "{\"token\":\"<redactado>\",\"user\":{\"id\":\"usr-25170796-4b74-4671-9cee-d60e4e2d841c\",\"schemaVersion\":2,\"name\":\"Estudiante Demo (editado)\",\"email\":\"estudiante.demo@example.com\",\"level\":\"A2\",\"placementAssessment\":{\"recommendedLevel\":\"A2\",\"correctAnswers\":3,\"totalQuestions\":3,\"assessedAt\":\"2026-11-16T22:21:12.887Z\",\"source\":\"assessment\",\"version\":1},\"dailyGoal\":10,\"dailyGoalMinutes\":10,\"motivation\":\"Viajar\",\"avatar\":\"default\",\"sessions\":[{\"activityId\":\"vocabulary\",\"status\":\"completed\",\"startedAt\":\"2026-11-16T22:21:18.525695423Z\",\"completedAt\":\"2026-11-16T22:21:21.269339377Z\",\"durationSeconds\":2,\"durationSource\":\"measured\",\"correctAnswers\":3,\"totalQuestions\":3,\"scorePercentage\":100,\"wordResults\":[{\"te"
+  },
+  {
+    "n": 142,
+    "metodo": "DELETE",
+    "ruta": "/auth/account",
+    "estado": 200,
+    "cuerpoPeticion": "{\"password\":\"<oculta>\"}",
+    "cuerpoRespuesta": "{\"deleted\":true}"
+  }
+]
