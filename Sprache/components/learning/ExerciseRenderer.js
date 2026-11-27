@@ -39,7 +39,7 @@ const RENDERERS = {
   ),
   'fill-blanks': ({ question, textInputValue, onChangeText, answered, isCorrect }) => (
     <FillBlanks
-      sentence={question.sentence}
+      sentence={fillBlanksSentence(question)}
       blankIndex={question.blankIndex || 0}
       value={textInputValue}
       onChangeText={onChangeText}
@@ -78,6 +78,14 @@ const RENDERERS = {
     />
   ),
 };
+
+// Los ejercicios generados pueden traer la frase solo dentro del enunciado («…___…»).
+function fillBlanksSentence(question) {
+  if (typeof question.sentence === 'string' && question.sentence) return question.sentence;
+  const prompt = String(question.prompt || '');
+  const quoted = prompt.match(/[«"“]([^»"”]*___[^»"”]*)[»"”]/);
+  return quoted ? quoted[1] : prompt.includes('___') ? prompt : `${prompt} ___`;
+}
 
 export default function ExerciseRenderer(props) {
   const type = getExerciseType(props.question?.type).type;

@@ -262,7 +262,7 @@ internal fun createUserRepository(log: Logger): UserRepository {
                 projectId,
                 emulatorHost ?: "no",
             )
-            FirestoreUserRepository.connect(projectId, emulatorHost)
+            FirestoreUserRepository.connect(projectId, emulatorHost, setting("FIRESTORE_DATABASE_ID"))
         }
         else -> throw IllegalStateException("SPRACHE_DATABASE_PROVIDER must be 'h2' or 'firestore'.")
     }

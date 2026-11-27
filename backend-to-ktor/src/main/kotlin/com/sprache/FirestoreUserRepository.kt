@@ -281,8 +281,9 @@ class FirestoreUserRepository(
         private const val MAX_DOCUMENT_BYTES = 900 * 1024
         private const val SESSIONS_COLLECTION = "sessions"
 
-        fun connect(projectId: String, emulatorHost: String? = null): FirestoreUserRepository {
+        fun connect(projectId: String, emulatorHost: String? = null, databaseId: String? = null): FirestoreUserRepository {
             val builder = FirestoreOptions.newBuilder().setProjectId(projectId)
+            if (!databaseId.isNullOrBlank()) builder.setDatabaseId(databaseId)
             if (!emulatorHost.isNullOrBlank()) {
                 builder.setEmulatorHost(emulatorHost)
                 builder.setCredentials(NoCredentials.getInstance())

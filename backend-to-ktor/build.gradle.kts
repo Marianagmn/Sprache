@@ -40,6 +40,8 @@ kotlin {
 
 application {
     mainClass.set("com.sprache.ApplicationKt")
+    // Algunas redes anuncian IPv6 sin enrutarlo y Firestore falla con NoRouteToHostException.
+    applicationDefaultJvmArgs = listOf("-Djava.net.preferIPv4Stack=true")
 }
 
 sourceSets {
